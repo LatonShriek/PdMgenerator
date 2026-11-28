@@ -7,6 +7,8 @@
 //   - modo «numero»: tastiera a schermo, «Non è corretto, ricontrolla» senza «di più/di meno», al secondo errore totale
 //     giusto e celle evidenziate; doppio conteggio con due caselle; «in quante righe»; riepilogo con eccessi e difetti
 //   - cambio di modo: subito se la consegna non ha tentativi, altrimenti dalla successiva; riepilogo diviso per modo
+//   - «prima conta, poi tocca»: due fasi per consegna, totale e celle coperti dopo il conteggio (anche se sbagliato),
+//     totale a fine tocco, passaggio al solo tocco, riepilogo con le due fasi separate
 //   - numeri di riga e colonna attorno alla griglia; consegne senza «metà», «prime», «ultime»
 //   - dall'app, con tocchi veri su tablet: scarica il file, lo apre senza rete e completa la serie a tutti i livelli provati,
 //     nei due modi e con cambi di modo
@@ -165,6 +167,57 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
   check('nessun errore nella pagina (numero)', !qErr.length, qErr);
   await q.close();
 
+  // 1c bis) «prima conta, poi tocca»
+  const e = await b.newPage({ viewport: { width: 1180, height: 820 } });
+  const eErr = []; e.on('pageerror', x => eErr.push(x.message));
+  await e.setContent((await hand('entrambi')).html); await e.click('#go');
+  const et = id => e.evaluate(i => document.getElementById(i).textContent, id);
+  const en = c => e.evaluate(k => document.querySelectorAll('#grid .s.' + k).length, c);
+  const etype = async str => { for (const d of str) await e.click(`#keys [data-d="${d}"]`); };
+  const eok = async () => { await e.click('#ok', { force: true }); await e.waitForTimeout(500); };
+  const etap = async ks => { for (const k of ks) await e.click(`#grid .s[data-k="${k}"]`, { force: true }); };
+  const ebox = () => e.evaluate(() => document.getElementById('boxes').innerText.replace(/\s+/g, ' '));
+  check('entrambi: si parte dal conteggio', (await et('task')) === 'Conta i cerchi.' && /· conta$/.test(await e.evaluate(() => prog.textContent)) && (await e.isVisible('#pad')), await et('task'));
+  check('entrambi: pulsante «Passa solo al tocco»', (await et('bm')) === 'Passa solo al tocco', await et('bm'));
+  await etype('8'); await eok(); await etype('3'); await eok();
+  const fbc = await et('fb'), bx = await ebox();
+  check('conteggio sbagliato due volte: niente totale né celle', fbc === 'Non è corretto. Premi Avanti: controlliamo toccando le celle.' && !/5/.test(bx) && /3/.test(bx) && (await en('found')) + (await en('dim')) === 0, [fbc, bx]);
+  await eok();
+  check('poi si toccano le stesse celle', (await et('task')) === 'Tocca i cerchi.' && !(await e.isVisible('#pad')) && (await et('fb')) === 'Ora tocca le celle.' && /· tocca$/.test(await e.evaluate(() => prog.textContent)), [await et('task'), await et('fb')]);
+  await etap([0, 1, 2, 3, 4]); await eok();
+  check('a fine tocco compare il totale', (await et('fb')) === 'Giusto!  Il totale era 5.', await et('fb'));
+  await eok();
+  check('consegna dopo: di nuovo dal conteggio', (await et('task')) === 'Conta la riga 1.' && (await e.isVisible('#pad')));
+  await etype('7'); await eok();
+  check('conteggio giusto: niente celle evidenziate', (await et('fb')) === 'Giusto! Premi Avanti e tocca le celle.' && (await en('found')) === 0, await et('fb'));
+  await eok(); await e.click('#bm');
+  check('nella fase tocco il cambio è rimandato', /Dalla prossima: solo tocco/.test(await et('bm')) && (await et('task')) === 'Tocca la riga 1.', await et('bm'));
+  await e.click('#bm');
+  await etap([0, 1]); await eok();
+  check('nel tocco, primo errore come sempre e senza totale', (await et('fb')) === 'Ne manca qualcuna. Riprova e premi Conferma.', await et('fb'));
+  await etap([2, 3, 4, 5, 6]); await eok(); await eok();
+  // doppio: due caselle nel conteggio, poi due passaggi a tocco
+  check('doppio: due caselle', (await e.locator('#boxes .box').count()) === 2);
+  await etype('2'); await e.locator('#boxes .box').nth(1).click(); await etype('3'); await eok(); await eok();
+  check('doppio: tocco, passaggio 1', /Passaggio 1 di 2/.test(await et('task')), await et('task'));
+  await etap([0, 7]); await eok();
+  check('doppio: totale del primo gruppo', (await et('fb')) === 'Giusto!  Il totale era 2.', await et('fb'));
+  await eok(); await etap([14, 21, 28]); await eok();
+  check('doppio: totale del secondo gruppo', (await et('fb')) === 'Giusto!  Il totale era 3.', await et('fb'));
+  await eok();
+  const em = (await e.evaluate(() => document.getElementById('msg').innerText)).replace(/\s+/g, ' ');
+  for (const [n, re] of [['principale', /primo tentativo 2 \/ 3 \(67%\)/], ['quante', /«conta e tocca» \/ solo tocco 3 \/ 0/], ['conteggio', /Conteggio: 1° · 2° · non risolte 2 · 0 · 1/],
+    ['tocco', /Tocco dopo il conteggio: 1° · 2° · non risolte 2 · 1 · 0/], ['nota', /riguardano il conteggio/], ['om', /1° tentativo: omissioni 5 /], ['eccesso', /1° tentativo: totali in eccesso 1 \(\+3 in tutto\)/]]) check('entrambi riepilogo ' + n, re.test(em), em);
+  // passaggio al solo tocco e ritorno
+  await e.click('#go2'); await e.click('#bm');
+  check('consegna non tentata: subito solo tocco', (await et('task')) === 'Tocca i cerchi.' && (await et('bm')) === 'Torna a conta e tocca', [await et('task'), await et('bm')]);
+  await etap([0, 1, 2, 3, 4]); await eok();
+  check('solo tocco: nessuna nota sul totale', (await et('fb')) === 'Giusto!', await et('fb'));
+  await e.click('#bm'); await eok();
+  check('si torna a conta e tocca dalla consegna dopo', (await et('task')) === 'Conta la riga 1.' && (await et('bm')) === 'Passa solo al tocco', [await et('task'), await et('bm')]);
+  check('entrambi: nessun errore nella pagina', !eErr.length, eErr);
+  await e.close();
+
   // 1d) la griglia resta intera anche quando messaggi e caselle si allungano (doppio conteggio con etichette lunghe)
   const lungo = await pg.evaluate(() => {
     for (let i = 0; i < 400; i++) { const d = genGriglie(26, []); if (griglieTaskPairs(d.slides[0], 26).some(p => p.num.vk === 'double')) return griglieBuildPlayerHtml(d, 26, 'numero'); }
@@ -191,6 +244,18 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
     }
     await z.close();
   }
+
+  const stesse = await pg.evaluate(() => {
+    let male = 0, n = 0, sost = 0;
+    for (let lv = 1; lv <= 32; lv++) for (let rep = 0; rep < 3; rep++) {
+      const s = genGriglie(lv, []).slides[0], pairs = griglieTaskPairs(s, lv), data = griglieTouchData({ slides: [s] }, lv)[0].tasks;
+      data.forEach((t, i) => { const c = t.both || t.num; n++; if (t.both) sost++;
+        const a = c.fields.map(f => f.set.join()), z = t.steps.map(x => x.set.join());
+        if (a.join('|') !== z.join('|') || c.lines || c.fields.some(f => f.n !== f.set.length)) male++; });
+    }
+    return { male, n, sost };
+  });
+  check(`«conta e tocca»: nelle due fasi le stesse celle (${stesse.n} consegne, ${stesse.sost} «in quante righe»)`, stesse.male === 0 && stesse.n > 500, stesse);
 
   // 2) generatore vero, tutti i livelli: sostituzioni, insiemi non vuoti, doppio conteggio, materiale invariato
   const gen = await pg.evaluate(() => {
@@ -231,14 +296,14 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
     const ctx = await b.newContext({ viewport: vp, hasTouch: true, acceptDownloads: true });
     const app = await ctx.newPage(); const aErr = []; app.on('pageerror', e => aErr.push(e.message));
     await app.goto('file://' + path.join(__dirname, '..', 'index.html'));
-    for (const [lv, modo] of [[1, 'tocco'], [1, 'numero'], [14, 'tocco'], [14, 'numero'], [24, 'numero'], [24, 'misto'], [32, 'misto'], [32, 'numero']]) {
-      const start = modo === 'numero' ? 'numero' : 'tocco';
+    for (const [lv, modo] of [[1, 'tocco'], [1, 'numero'], [14, 'tocco'], [14, 'numero'], [24, 'numero'], [24, 'misto'], [32, 'misto'], [32, 'numero'], [14, 'entrambi'], [32, 'entrambi']]) {
+      const start = modo === 'numero' || modo === 'entrambi' ? modo : 'tocco';
       const [dl] = await Promise.all([app.waitForEvent('download'), app.evaluate(([l, m]) => {
         state.exercise = 'griglie'; state.level = l; state.deck = genGriglie(l, []);
         const c = EX_CONTROLS.griglie(); const sl = c.querySelector('#griglieRisposta'); sl.value = m; sl.dispatchEvent(new Event('change'));
         [...c.querySelectorAll('button')].find(x => x.textContent === 'Scarica come pagina').click();
       }, [lv, start])]);
-      check('nome file', (start === 'numero' ? / col numero\.html$/ : / a tocco\.html$/).test(dl.suggestedFilename()), dl.suggestedFilename());
+      check('nome file', (start === 'numero' ? / col numero\.html$/ : start === 'entrambi' ? / conta e tocca\.html$/ : / a tocco\.html$/).test(dl.suggestedFilename()), dl.suggestedFilename());
       const f = path.join(os.tmpdir(), `griglie-${modo}-${lv}.html`); await dl.saveAs(f);
       check('nessun invio di dati', !/fetch\(|XMLHttpRequest|firebase|https?:\/\/(?!www\.w3\.org)/.test(fs.readFileSync(f, 'utf8')));
       const c2 = await b.newContext({ viewport: vp, hasTouch: true, offline: true });
@@ -250,7 +315,7 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
         if (modo === 'misto' && (await pl.evaluate(() => untouched())) && giro++ % 2 === 0) await touch('#bm');
         const info = await pl.evaluate(() => {
           const a = document.getElementById('area').getBoundingClientRect(), g = document.getElementById('grid').getBoundingClientRect(), btn = document.getElementById('ok').getBoundingClientRect();
-          return { m: mode, set: step().set, campi: fields().map(x => x.n), first: untouched(), fits: g.left >= a.left - 1 && g.right <= a.right + 1 && g.top >= a.top - 1 && g.bottom <= a.bottom + 1, btn: btn.bottom <= innerHeight, side: document.querySelector('#grid .s').getBoundingClientRect().width };
+          return { m: cur(), set: step().set, campi: fields().map(x => x.n), first: untouched(), fits: g.left >= a.left - 1 && g.right <= a.right + 1 && g.top >= a.top - 1 && g.bottom <= a.bottom + 1, btn: btn.bottom <= innerHeight, side: document.querySelector('#grid .s').getBoundingClientRect().width };
         });
         check(`liv ${lv} ${vp.width}: griglia e pulsante nello schermo`, info.fits && info.btn, info);
         if (info.m === 'tocco') {
@@ -271,13 +336,17 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
           }
         }
         await touch('#ok'); await pl.waitForTimeout(480);
-        check(`liv ${lv}: giusta`, (await pl.evaluate(() => document.getElementById('fb').textContent)) === 'Giusto!');
+        const atteso = modo !== 'entrambi' ? /^Giusto!$/ : info.m === 'numero' ? /^Giusto! Premi Avanti e tocca le celle\.$/ : /^Giusto!  Il totale era \d+\.$/;
+        check(`liv ${lv} ${modo}: giusta`, atteso.test(await pl.evaluate(() => document.getElementById('fb').textContent)));
         await touch('#ok'); await pl.waitForTimeout(480);
       }
       const t = await pl.evaluate(() => document.getElementById('msg').innerText.replace(/\s+/g, ' '));
       check(`liv ${lv} ${vp.width}: tutte al primo tentativo`, /primo tentativo (\d+) \/ \1 \(100%\)/.test(t), t);
       const mm = /a tocco \/ col numero (\d+) \/ (\d+)/.exec(t);
-      check(`liv ${lv} ${modo}: modi nel riepilogo`, !!mm && +mm[1] === nTocco && +mm[2] === nNumero && (modo !== 'misto' || (nTocco > 0 && nNumero > 0)) && (modo !== 'tocco' || nNumero === 0) && (modo !== 'numero' || nTocco === 0), [t, nTocco, nNumero]);
+      if (modo === 'entrambi') {
+        const ee = /«conta e tocca» \/ solo tocco (\d+) \/ 0/.exec(t), tt = /Tocco dopo il conteggio: 1° · 2° · non risolte (\d+) · 0 · 0/.exec(t);
+        check(`liv ${lv} entrambi: due fasi per ogni consegna`, !!ee && !!tt && ee[1] === tt[1] && nNumero === +ee[1] && nTocco === 0, [t, nTocco, nNumero]);
+      } else check(`liv ${lv} ${modo}: modi nel riepilogo`, !!mm && +mm[1] === nTocco && +mm[2] === nNumero && (modo !== 'misto' || (nTocco > 0 && nNumero > 0)) && (modo !== 'tocco' || nNumero === 0) && (modo !== 'numero' || nTocco === 0), [t, nTocco, nNumero]);
       const alto = await pl.evaluate(() => { const m = document.getElementById('msg'), r = document.getElementById('go2').getBoundingClientRect(); return { scorre: m.scrollHeight > m.clientHeight + 1, giu: r.bottom }; });
       check(`liv ${lv} ${vp.width}: «Ricomincia» raggiungibile`, alto.giu <= vp.height || alto.scorre, alto);
       check('nessun errore nel file', !e2.length, e2);
