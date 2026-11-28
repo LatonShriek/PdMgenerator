@@ -7,8 +7,8 @@
 //   - modo «numero»: tastiera a schermo, «Non è corretto, ricontrolla» senza «di più/di meno», al secondo errore totale
 //     giusto e celle evidenziate; doppio conteggio con due caselle; «in quante righe»; riepilogo con eccessi e difetti
 //   - cambio di modo: subito se la consegna non ha tentativi, altrimenti dalla successiva; riepilogo diviso per modo
-//   - «prima conta, poi tocca»: due fasi per consegna, totale e celle coperti dopo il conteggio (anche se sbagliato),
-//     totale a fine tocco, passaggio al solo tocco, riepilogo con le due fasi separate
+//   - aiuto a tocco: dopo un conteggio sbagliato si sceglie (riprova / tocco, poi tocco / soluzione), totale e celle
+//     coperti, due tentativi a tocco, nel doppio solo i totali sbagliati, assente in «in quante righe», riepilogo a parte
 //   - numeri di riga e colonna attorno alla griglia; consegne senza «metà», «prime», «ultime»
 //   - dall'app, con tocchi veri su tablet: scarica il file, lo apre senza rete e completa la serie a tutti i livelli provati,
 //     nei due modi e con cambi di modo
@@ -106,9 +106,16 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
   check('al massimo due cifre, Cancella toglie l\'ultima', /…|1/.test((await boxes())[0].t) && (await q.evaluate(() => typed[0])) === '1');
   await q.click('#keys [data-d="del"]'); await type('8'); await qok();
   const fb1 = await qt('fb');
-  check('primo errore: solo «ricontrolla»', fb1 === 'Non è corretto, ricontrolla.' && !/più|meno/.test(fb1), fb1);
+  const scelte = () => q.evaluate(() => [...document.querySelectorAll('#scelta button')].filter(x => x.offsetParent).map(x => x.textContent).join(' | '));
+  const scegli = async n => { await q.click('#s' + n, { force: true }); await q.waitForTimeout(500); };
+  check('primo errore: si sceglie, senza «di più/di meno»', fb1 === 'Non è corretto. Cosa vuoi fare?' && !/più|meno/.test(fb1) && (await scelte()) === 'Riprova a contare | Prova toccando le celle' && !(await q.isVisible('#ok')), [fb1, await scelte()]);
+  check('durante la scelta la tastiera è spenta', await q.isDisabled('#keys [data-d="1"]'));
   check('primo errore: niente celle evidenziate né numero giusto', (await qn('found')) === 0 && !/5/.test((await boxes())[0].t.replace('✕ 8', '')), await boxes());
+  await scegli(1);
+  check('«Riprova a contare»: secondo tentativo', (await qt('fb')) === 'Ricontrolla e premi Conferma.' && (await q.isVisible('#ok')) && (await scelte()) === '', await qt('fb'));
   await type('3'); await qok();
+  check('secondo errore: tocco o soluzione, ancora coperta', (await scelte()) === 'Prova toccando le celle | Mostra la soluzione' && (await qn('found')) + (await qn('dim')) === 0 && !/5/.test((await boxes())[0].t), [await scelte(), await boxes()]);
+  await scegli(2);
   check('secondo errore: totale giusto', /La risposta giusta è 5\./.test(await qt('fb')), await qt('fb'));
   check('secondo errore: celle evidenziate', (await qn('found')) === 5 && (await qn('dim')) === 30);
   check('tastiera spenta sulla soluzione', await q.isDisabled('#keys [data-d="1"]'));
@@ -120,10 +127,11 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
   check('doppio conteggio: due caselle', (await boxes()).length === 2 && (await qt('task')) === 'Conta in due totali separati: A e B.');
   await type('2'); check('Conferma spento con una casella vuota', await q.isDisabled('#ok'));
   await q.locator('#boxes .box').nth(1).click(); await type('1'); await qok();
-  check('un totale giusto resta segnato', (await qt('fb')) === 'Il totale con ✓ è giusto. L\'altro non è corretto, ricontrolla.' && /good/.test((await boxes())[0].c), await boxes());
+  check('un totale giusto resta segnato', (await qt('fb')) === 'Il totale con ✓ è giusto. L\'altro non è corretto. Cosa vuoi fare?' && /good/.test((await boxes())[0].c), await boxes());
+  await scegli(1);
   await q.locator('#boxes .box').nth(0).click(); await type('9');
   check('il totale giusto non si riscrive', (await q.evaluate(() => typed.join('|'))) === '2|9', await q.evaluate(() => typed.join('|')));
-  await qok();
+  await qok(); await scegli(2);
   check('doppio, secondo errore: due gruppi evidenziati', (await qn('found')) === 5 && (await q.locator('#grid .s.found .b').allTextContents()).sort().join() === '1,1,2,2,2');
   await qok();
   const qfin = (await q.evaluate(() => document.getElementById('msg').innerText)).replace(/\s+/g, ' ');
@@ -146,7 +154,7 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
   check('consegna già tentata: il cambio è rimandato', (await qt('task')) === 'Conta i cerchi.' && /Dalla prossima: tocco/.test(await bm()), await bm());
   await q.click('#bm');
   check('si può annullare', (await bm()) === 'Passa al tocco');
-  await q.click('#bm'); await type('5'); await qok();
+  await q.click('#bm'); await scegli(1); await type('5'); await qok();
   check('si finisce la consegna nel modo iniziale', (await qt('fb')) === 'Giusto!');
   await qok();
   check('la consegna dopo è a tocco', (await qt('task')) === 'Tocca la riga 1.' && (await bm()) === 'Passa al numero', await qt('task'));
@@ -167,56 +175,67 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
   check('nessun errore nella pagina (numero)', !qErr.length, qErr);
   await q.close();
 
-  // 1c bis) «prima conta, poi tocca»
+  // 1c bis) aiuto a tocco dopo un conteggio sbagliato
   const e = await b.newPage({ viewport: { width: 1180, height: 820 } });
   const eErr = []; e.on('pageerror', x => eErr.push(x.message));
-  await e.setContent((await hand('entrambi')).html); await e.click('#go');
+  await e.setContent(h.html); await e.click('#go');
   const et = id => e.evaluate(i => document.getElementById(i).textContent, id);
   const en = c => e.evaluate(k => document.querySelectorAll('#grid .s.' + k).length, c);
   const etype = async str => { for (const d of str) await e.click(`#keys [data-d="${d}"]`); };
-  const eok = async () => { await e.click('#ok', { force: true }); await e.waitForTimeout(500); };
+  const eclick = async id => { await e.click(id, { force: true }); await e.waitForTimeout(500); };
   const etap = async ks => { for (const k of ks) await e.click(`#grid .s[data-k="${k}"]`, { force: true }); };
-  const ebox = () => e.evaluate(() => document.getElementById('boxes').innerText.replace(/\s+/g, ' '));
-  check('entrambi: si parte dal conteggio', (await et('task')) === 'Conta i cerchi.' && /· conta$/.test(await e.evaluate(() => prog.textContent)) && (await e.isVisible('#pad')), await et('task'));
-  check('entrambi: pulsante «Passa solo al tocco»', (await et('bm')) === 'Passa solo al tocco', await et('bm'));
-  await etype('8'); await eok(); await etype('3'); await eok();
-  const fbc = await et('fb'), bx = await ebox();
-  check('conteggio sbagliato due volte: niente totale né celle', fbc === 'Non è corretto. Premi Avanti: controlliamo toccando le celle.' && !/5/.test(bx) && /3/.test(bx) && (await en('found')) + (await en('dim')) === 0, [fbc, bx]);
-  await eok();
-  check('poi si toccano le stesse celle', (await et('task')) === 'Tocca i cerchi.' && !(await e.isVisible('#pad')) && (await et('fb')) === 'Ora tocca le celle.' && /· tocca$/.test(await e.evaluate(() => prog.textContent)), [await et('task'), await et('fb')]);
-  await etap([0, 1, 2, 3, 4]); await eok();
-  check('a fine tocco compare il totale', (await et('fb')) === 'Giusto!  Il totale era 5.', await et('fb'));
-  await eok();
-  check('consegna dopo: di nuovo dal conteggio', (await et('task')) === 'Conta la riga 1.' && (await e.isVisible('#pad')));
-  await etype('7'); await eok();
-  check('conteggio giusto: niente celle evidenziate', (await et('fb')) === 'Giusto! Premi Avanti e tocca le celle.' && (await en('found')) === 0, await et('fb'));
-  await eok(); await e.click('#bm');
-  check('nella fase tocco il cambio è rimandato', /Dalla prossima: solo tocco/.test(await et('bm')) && (await et('task')) === 'Tocca la riga 1.', await et('bm'));
+  // consegna 1: tocco scelto dopo il primo errore
+  await etype('8'); await eclick('#ok'); await eclick('#s2');
+  check('aiuto: stessa regola a tocco', (await et('task')) === 'Tocca i cerchi.' && !(await e.isVisible('#pad')) && !(await e.isVisible('#scelta')) && (await e.isVisible('#ok')) && (await et('fb')) === 'Ora tocca le celle.' && /Consegna 1 di 3 · aiuto a tocco/.test(await e.evaluate(() => prog.textContent)), [await et('task'), await et('fb')]);
+  check('aiuto: niente celle suggerite', (await en('found')) + (await en('dim')) + (await en('sel')) === 0);
+  await etap([0, 1]); await eclick('#ok');
+  check('aiuto: due tentativi, ancora senza totale', (await et('fb')) === 'Ne manca qualcuna. Riprova e premi Conferma.', await et('fb'));
+  await etap([2, 3, 4]); await eclick('#ok');
+  check('aiuto: alla fine compare il totale', (await et('fb')) === 'Giusto!  Il totale era 5.', await et('fb'));
+  await eclick('#ok');
+  check('consegna dopo: di nuovo dal conteggio', (await et('task')) === 'Conta la riga 1.' && (await e.isVisible('#pad')) && (await et('bm')) === 'Passa al tocco');
+  // consegna 2: tocco scelto dopo due errori, non risolto
+  await etype('9'); await eclick('#ok'); await eclick('#s1'); await etype('6'); await eclick('#ok'); await eclick('#s1');
+  check('aiuto dopo due errori', (await et('task')) === 'Tocca la riga 1.', await et('task'));
   await e.click('#bm');
-  await etap([0, 1]); await eok();
-  check('nel tocco, primo errore come sempre e senza totale', (await et('fb')) === 'Ne manca qualcuna. Riprova e premi Conferma.', await et('fb'));
-  await etap([2, 3, 4, 5, 6]); await eok(); await eok();
-  // doppio: due caselle nel conteggio, poi due passaggi a tocco
-  check('doppio: due caselle', (await e.locator('#boxes .box').count()) === 2);
-  await etype('2'); await e.locator('#boxes .box').nth(1).click(); await etype('3'); await eok(); await eok();
-  check('doppio: tocco, passaggio 1', /Passaggio 1 di 2/.test(await et('task')), await et('task'));
-  await etap([0, 7]); await eok();
-  check('doppio: totale del primo gruppo', (await et('fb')) === 'Giusto!  Il totale era 2.', await et('fb'));
-  await eok(); await etap([14, 21, 28]); await eok();
-  check('doppio: totale del secondo gruppo', (await et('fb')) === 'Giusto!  Il totale era 3.', await et('fb'));
-  await eok();
+  check('durante l\'aiuto il cambio di modo è rimandato', /Dalla prossima: tocco/.test(await et('bm')) && (await et('task')) === 'Tocca la riga 1.', await et('bm'));
+  await e.click('#bm');
+  await etap([0, 10]); await eclick('#ok'); await eclick('#ok');
+  check('aiuto non risolto: soluzione a tocco e totale', /Ecco la soluzione/.test(await et('fb')) && /Il totale era 7\./.test(await et('fb')) && (await en('missed')) === 6, await et('fb'));
+  await eclick('#ok');
+  // consegna 3 (doppio): sbagliato solo il secondo totale, si tocca solo quello
+  await etype('2'); await e.locator('#boxes .box').nth(1).click(); await etype('1'); await eclick('#ok'); await eclick('#s2');
+  check('doppio: aiuto solo sul totale sbagliato', (await et('task')) === 'Tocca quanti B.', await et('task'));
+  await etap([14, 21, 28]); await eclick('#ok');
+  check('doppio: totale di quel gruppo', (await et('fb')) === 'Giusto!  Il totale era 3.', await et('fb'));
+  await eclick('#ok');
   const em = (await e.evaluate(() => document.getElementById('msg').innerText)).replace(/\s+/g, ' ');
-  for (const [n, re] of [['principale', /primo tentativo 2 \/ 3 \(67%\)/], ['quante', /«conta e tocca» \/ solo tocco 3 \/ 0/], ['conteggio', /Conteggio: 1° · 2° · non risolte 2 · 0 · 1/],
-    ['tocco', /Tocco dopo il conteggio: 1° · 2° · non risolte 2 · 1 · 0/], ['nota', /riguardano il conteggio/], ['om', /1° tentativo: omissioni 5 /], ['eccesso', /1° tentativo: totali in eccesso 1 \(\+3 in tutto\)/]]) check('entrambi riepilogo ' + n, re.test(em), em);
-  // passaggio al solo tocco e ritorno
-  await e.click('#go2'); await e.click('#bm');
-  check('consegna non tentata: subito solo tocco', (await et('task')) === 'Tocca i cerchi.' && (await et('bm')) === 'Torna a conta e tocca', [await et('task'), await et('bm')]);
-  await etap([0, 1, 2, 3, 4]); await eok();
-  check('solo tocco: nessuna nota sul totale', (await et('fb')) === 'Giusto!', await et('fb'));
-  await e.click('#bm'); await eok();
-  check('si torna a conta e tocca dalla consegna dopo', (await et('task')) === 'Conta la riga 1.' && (await et('bm')) === 'Passa solo al tocco', [await et('task'), await et('bm')]);
-  check('entrambi: nessun errore nella pagina', !eErr.length, eErr);
+  for (const [n, re] of [['principale', /primo tentativo 0 \/ 3 \(0%\)/], ['non risolte', /Non risolte 3 /], ['modi', /a tocco \/ col numero 0 \/ 3/], ['scelto', /scelto dopo 1 \/ 2 errori 2 \/ 1/],
+    ['esiti', /Aiuto a tocco: 1° · 2° · non risolte 1 · 1 · 0|Aiuto a tocco: 1° · 2° · non risolte 1 · 1 · 1/], ['om', /Aiuto a tocco: omissioni \(1° \/ 2° tentativo\) /], ['nota', /l'esito dell'aiuto è a parte/]]) check('aiuto riepilogo ' + n, re.test(em), em);
+  check('aiuto: esiti esatti', /Aiuto a tocco: 1° · 2° · non risolte 1 · 1 · 1/.test(em), em);
+  await e.click('#go2');
+  check('Ricomincia azzera l\'aiuto', (await et('task')) === 'Conta i cerchi.' && (await e.isVisible('#pad')) && (await e.evaluate(() => help === null && !res.length)));
+  // due tocchi ravvicinati su «Conferma» non scelgono per sbaglio
+  await etype('8'); const bx = await e.locator('#ok').boundingBox();
+  await e.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2); await e.mouse.click(bx.x + bx.width / 2, bx.y + bx.height / 2);
+  check('doppio tocco: la scelta resta aperta', (await e.evaluate(() => phase)) === 'choice', await e.evaluate(() => phase));
+  check('aiuto: nessun errore nella pagina', !eErr.length, eErr);
   await e.close();
+  // «in quante righe»: il tocco porrebbe un'altra domanda, quindi niente aiuto
+  const r4 = await b.newPage({ viewport: { width: 1180, height: 820 } });
+  const soloRighe = await pg.evaluate(() => {
+    const d = (() => { for (let i = 0; i < 600; i++) { const x = genGriglie(1 + i % 32, []); if (griglieTaskPairs(x.slides[0], 1 + i % 32).some(p => p.num.vk === 'rows')) return griglieBuildPlayerHtml(x, 1 + i % 32, 'numero'); } return null; })();
+    return d;
+  });
+  check('trovata una griglia con «in quante righe»', !!soloRighe);
+  await r4.setContent(soloRighe); await r4.click('#go');
+  await r4.evaluate(() => { ti = TASKS.findIndex(t => t.noHelp); newTask(); });
+  const r4w = async () => { await r4.click('#keys [data-d="9"]'); await r4.click('#keys [data-d="9"]'); await r4.click('#ok', { force: true }); await r4.waitForTimeout(500); };
+  await r4w();
+  check('righe: nessuna scelta al primo errore', !(await r4.isVisible('#scelta')) && /ricontrolla/.test(await r4.evaluate(() => fb.textContent)));
+  await r4w();
+  check('righe: soluzione al secondo errore', !(await r4.isVisible('#scelta')) && /La risposta giusta è/.test(await r4.evaluate(() => fb.textContent)));
+  await r4.close();
 
   // 1d) la griglia resta intera anche quando messaggi e caselle si allungano (doppio conteggio con etichette lunghe)
   const lungo = await pg.evaluate(() => {
@@ -230,13 +249,14 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
       await z.evaluate(mm => { ti = TASKS.findIndex(t => t.num.fields.length === 2); want = mm; newTask(); }, m);
       for (let tent = 0; tent <= 2; tent++) {
         if (tent) {
+          if (m === 'numero' && tent === 2 && (await z.isVisible('#s1'))) { await z.click('#s1', { force: true }); await z.waitForTimeout(500); }
           if (m === 'numero') { await z.click('#keys [data-d="1"]'); await z.locator('#boxes .box').nth(1).click(); await z.click('#keys [data-d="2"]'); }
           else await z.evaluate(() => { const k = SL[TASKS[ti].g].cells.findIndex((c, i) => !step().set.includes(i) && !flagged.includes(i)); document.querySelector(`#grid .s[data-k="${k}"]`).click(); });
           await z.click('#ok', { force: true }); await z.waitForTimeout(500);
         }
         const st = await z.evaluate(() => {
           const a = document.getElementById('area').getBoundingClientRect(), cells = [...document.querySelectorAll('#grid .s, #grid .n')].map(e => e.getBoundingClientRect());
-          return { intera: cells.every(r => r.top >= a.top - 1 && r.bottom <= a.bottom + 1 && r.left >= a.left - 1 && r.right <= a.right + 1), ok: document.getElementById('ok').getBoundingClientRect().bottom <= innerHeight + 1,
+          return { intera: cells.every(r => r.top >= a.top - 1 && r.bottom <= a.bottom + 1 && r.left >= a.left - 1 && r.right <= a.right + 1), ok: [...document.querySelectorAll('#ok, #scelta button')].filter(e => e.offsetParent).every(e => { const r = e.getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && r.left >= 0; }),
             largo: document.documentElement.scrollWidth <= innerWidth };
         });
         check(`${vp.width}×${vp.height} ${m} dopo ${tent} tentativi: griglia intera e comandi visibili`, st.intera && st.ok && st.largo, st);
@@ -249,13 +269,13 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
     let male = 0, n = 0, sost = 0;
     for (let lv = 1; lv <= 32; lv++) for (let rep = 0; rep < 3; rep++) {
       const s = genGriglie(lv, []).slides[0], pairs = griglieTaskPairs(s, lv), data = griglieTouchData({ slides: [s] }, lv)[0].tasks;
-      data.forEach((t, i) => { const c = t.both || t.num; n++; if (t.both) sost++;
+      data.forEach((t, i) => { const c = t.num; if (t.noHelp) { sost++; if (!c.lines) male++; return; } n++;
         const a = c.fields.map(f => f.set.join()), z = t.steps.map(x => x.set.join());
         if (a.join('|') !== z.join('|') || c.lines || c.fields.some(f => f.n !== f.set.length)) male++; });
     }
     return { male, n, sost };
   });
-  check(`«conta e tocca»: nelle due fasi le stesse celle (${stesse.n} consegne, ${stesse.sost} «in quante righe»)`, stesse.male === 0 && stesse.n > 500, stesse);
+  check(`aiuto a tocco: stesse celle del conteggio (${stesse.n} consegne; ${stesse.sost} «in quante righe» senza aiuto)`, stesse.male === 0 && stesse.n > 500, stesse);
 
   // 2) generatore vero, tutti i livelli: sostituzioni, insiemi non vuoti, doppio conteggio, materiale invariato
   const gen = await pg.evaluate(() => {
@@ -296,21 +316,21 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
     const ctx = await b.newContext({ viewport: vp, hasTouch: true, acceptDownloads: true });
     const app = await ctx.newPage(); const aErr = []; app.on('pageerror', e => aErr.push(e.message));
     await app.goto('file://' + path.join(__dirname, '..', 'index.html'));
-    for (const [lv, modo] of [[1, 'tocco'], [1, 'numero'], [14, 'tocco'], [14, 'numero'], [24, 'numero'], [24, 'misto'], [32, 'misto'], [32, 'numero'], [14, 'entrambi'], [32, 'entrambi']]) {
-      const start = modo === 'numero' || modo === 'entrambi' ? modo : 'tocco';
+    for (const [lv, modo] of [[1, 'tocco'], [1, 'numero'], [14, 'tocco'], [14, 'numero'], [24, 'numero'], [24, 'misto'], [32, 'misto'], [32, 'numero'], [14, 'aiuto'], [32, 'aiuto']]) {
+      const start = modo === 'numero' || modo === 'aiuto' ? 'numero' : 'tocco';
       const [dl] = await Promise.all([app.waitForEvent('download'), app.evaluate(([l, m]) => {
         state.exercise = 'griglie'; state.level = l; state.deck = genGriglie(l, []);
         const c = EX_CONTROLS.griglie(); const sl = c.querySelector('#griglieRisposta'); sl.value = m; sl.dispatchEvent(new Event('change'));
         [...c.querySelectorAll('button')].find(x => x.textContent === 'Scarica come pagina').click();
       }, [lv, start])]);
-      check('nome file', (start === 'numero' ? / col numero\.html$/ : start === 'entrambi' ? / conta e tocca\.html$/ : / a tocco\.html$/).test(dl.suggestedFilename()), dl.suggestedFilename());
+      check('nome file', (start === 'numero' ? / col numero\.html$/ : / a tocco\.html$/).test(dl.suggestedFilename()), dl.suggestedFilename());
       const f = path.join(os.tmpdir(), `griglie-${modo}-${lv}.html`); await dl.saveAs(f);
       check('nessun invio di dati', !/fetch\(|XMLHttpRequest|firebase|https?:\/\/(?!www\.w3\.org)/.test(fs.readFileSync(f, 'utf8')));
       const c2 = await b.newContext({ viewport: vp, hasTouch: true, offline: true });
       const pl = await c2.newPage(); const e2 = []; pl.on('pageerror', e => e2.push(e.message));
       await pl.goto('file://' + f);
       const touch = async sel => { const bx = await pl.locator(sel).boundingBox(); await pl.touchscreen.tap(bx.x + bx.width / 2, bx.y + bx.height / 2); };
-      await touch('#go'); let guard = 0, giro = 0, nTocco = 0, nNumero = 0;
+      await touch('#go'); let guard = 0, giro = 0, nTocco = 0, nNumero = 0, aiuti = 0;
       while (guard++ < 60 && !(await pl.evaluate(() => document.getElementById('msg').classList.contains('on')))) {
         if (modo === 'misto' && (await pl.evaluate(() => untouched())) && giro++ % 2 === 0) await touch('#bm');
         const info = await pl.evaluate(() => {
@@ -318,6 +338,29 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
           return { m: cur(), set: step().set, campi: fields().map(x => x.n), first: untouched(), fits: g.left >= a.left - 1 && g.right <= a.right + 1 && g.top >= a.top - 1 && g.bottom <= a.bottom + 1, btn: btn.bottom <= innerHeight, side: document.querySelector('#grid .s').getBoundingClientRect().width };
         });
         check(`liv ${lv} ${vp.width}: griglia e pulsante nello schermo`, info.fits && info.btn, info);
+        // «aiuto»: si sbaglia apposta il conteggio e si passa al tocco, alternando dopo uno o due errori
+        if (modo === 'aiuto' && info.m === 'numero' && (await pl.evaluate(() => canHelp()))) {
+          nNumero++;
+          const dopo = 1 + aiuti++ % 2;
+          for (let k = 1; k <= dopo; k++) {
+            for (let n = 0; n < info.campi.length; n++) { if (info.campi.length > 1) await touch(`#boxes .box:nth-child(${n + 1})`); await touch('#keys [data-d="9"]'); await touch('#keys [data-d="9"]'); }
+            await touch('#ok'); await pl.waitForTimeout(480);
+            if (k < dopo) { await touch('#s1'); await pl.waitForTimeout(480); }
+          }
+          await touch(dopo === 1 ? '#s2' : '#s1'); await pl.waitForTimeout(480);
+          let passi = 0;
+          while (passi++ < 3) {
+            const st = await pl.evaluate(() => ({ set: step().set, h: !!help, fit: document.getElementById('grid').offsetHeight <= document.getElementById('area').clientHeight + 1, side: document.querySelector('#grid .s').getBoundingClientRect().width }));
+            check(`liv ${lv} ${vp.width}: aiuto con griglia intera e celle toccabili`, st.h && st.fit && st.side >= 44, st);
+            for (const k of st.set) await touch(`#grid .s[data-k="${k}"]`);
+            await touch('#ok'); await pl.waitForTimeout(480);
+            check(`liv ${lv} aiuto: giusta`, /^Giusto!  Il totale era \d+\.$/.test(await pl.evaluate(() => document.getElementById('fb').textContent)));
+            const altro = await pl.evaluate(() => si + 1 < steps().length);
+            await touch('#ok'); await pl.waitForTimeout(480);
+            if (!altro) break;
+          }
+          continue;
+        }
         if (info.m === 'tocco') {
           if (info.first) nTocco++;
           check(`liv ${lv} ${vp.width}: celle toccabili (>=44px)`, info.side >= 44, info.side);
@@ -336,16 +379,15 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
           }
         }
         await touch('#ok'); await pl.waitForTimeout(480);
-        const atteso = modo !== 'entrambi' ? /^Giusto!$/ : info.m === 'numero' ? /^Giusto! Premi Avanti e tocca le celle\.$/ : /^Giusto!  Il totale era \d+\.$/;
-        check(`liv ${lv} ${modo}: giusta`, atteso.test(await pl.evaluate(() => document.getElementById('fb').textContent)));
+        check(`liv ${lv} ${modo}: giusta`, /^Giusto!$/.test(await pl.evaluate(() => document.getElementById('fb').textContent)));
         await touch('#ok'); await pl.waitForTimeout(480);
       }
       const t = await pl.evaluate(() => document.getElementById('msg').innerText.replace(/\s+/g, ' '));
-      check(`liv ${lv} ${vp.width}: tutte al primo tentativo`, /primo tentativo (\d+) \/ \1 \(100%\)/.test(t), t);
+      if (modo !== 'aiuto') check(`liv ${lv} ${vp.width}: tutte al primo tentativo`, /primo tentativo (\d+) \/ \1 \(100%\)/.test(t), t);
       const mm = /a tocco \/ col numero (\d+) \/ (\d+)/.exec(t);
-      if (modo === 'entrambi') {
-        const ee = /«conta e tocca» \/ solo tocco (\d+) \/ 0/.exec(t), tt = /Tocco dopo il conteggio: 1° · 2° · non risolte (\d+) · 0 · 0/.exec(t);
-        check(`liv ${lv} entrambi: due fasi per ogni consegna`, !!ee && !!tt && ee[1] === tt[1] && nNumero === +ee[1] && nTocco === 0, [t, nTocco, nNumero]);
+      if (modo === 'aiuto') {
+        const sc = /scelto dopo 1 \/ 2 errori (\d+) \/ (\d+)/.exec(t), es = /Aiuto a tocco: 1° · 2° · non risolte (\d+) · 0 · 0/.exec(t);
+        check(`liv ${lv} aiuto: riepilogo coerente`, !!sc && !!es && +sc[1] + +sc[2] === aiuti && +es[1] === aiuti && aiuti > 1 && !!mm && +mm[2] === nNumero, [t, aiuti, nNumero]);
       } else check(`liv ${lv} ${modo}: modi nel riepilogo`, !!mm && +mm[1] === nTocco && +mm[2] === nNumero && (modo !== 'misto' || (nTocco > 0 && nNumero > 0)) && (modo !== 'tocco' || nNumero === 0) && (modo !== 'numero' || nTocco === 0), [t, nTocco, nNumero]);
       const alto = await pl.evaluate(() => { const m = document.getElementById('msg'), r = document.getElementById('go2').getBoundingClientRect(); return { scorre: m.scrollHeight > m.clientHeight + 1, giu: r.bottom }; });
       check(`liv ${lv} ${vp.width}: «Ricomincia» raggiungibile`, alto.giu <= vp.height || alto.scorre, alto);
