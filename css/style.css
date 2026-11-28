@@ -248,6 +248,7 @@
     display:grid;
     gap:6px;
   }
+  .grid-num{display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:700; color:var(--ink-soft); line-height:1;}
   .cell{
     display:flex;
     align-items:center;

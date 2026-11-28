@@ -26,8 +26,9 @@ function showEnd(rows, note, restart){
 }
 `;
 
-// Compone la pagina: title (titolo), intro (istruzione di avvio, HTML), css, body (HTML dell'esercizio), script.
-function touchPlayerPage({ title, intro, css, body, script }){
+// Compone la pagina: title (titolo), intro (istruzione di avvio, HTML), css, body (HTML dell'esercizio), script e,
+// se serve, tools (pulsanti propri dell'esercizio nella barra in alto).
+function touchPlayerPage({ title, intro, css, body, script, tools }){
   return `<!DOCTYPE html>
 <html lang="it"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>${title}</title>
@@ -45,7 +46,7 @@ ${css}
 #msg td+td{text-align:right;font-weight:700}
 #msg small{font-size:max(14px,2vh);color:#8a948f}
 </style></head><body>
-<div id="top"><span id="prog"></span><span><button id="bf" type="button" title="Schermo intero">⛶ Schermo intero</button></span></div>
+<div id="top"><span id="prog"></span><span>${tools||""}<button id="bf" type="button" title="Schermo intero">⛶ Schermo intero</button></span></div>
 ${body}
 <div id="msg" class="on"><div>${title}</div><div style="font-size:.8em;color:#5c6b65">${intro}</div><button class="big" id="go" type="button">Inizia</button></div>
 <script>
@@ -57,6 +58,6 @@ ${script}
 function touchPlayerOpen(html){
   window.open(URL.createObjectURL(new Blob([html], {type:"text/html"})), "_blank");
 }
-function touchPlayerDownload(html, exId, level){
-  saveAs(new Blob([html], {type:"text/html;charset=utf-8"}), exportFileName(exId, level, "html").replace(/\.html$/, " a tocco.html"));
+function touchPlayerDownload(html, exId, level, suffix){
+  saveAs(new Blob([html], {type:"text/html;charset=utf-8"}), exportFileName(exId, level, "html").replace(/\.html$/, (suffix||" a tocco")+".html"));
 }

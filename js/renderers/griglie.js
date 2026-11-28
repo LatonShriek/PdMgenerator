@@ -36,8 +36,13 @@ function renderOneGrid(s){
   const rule = s.rules[s.ruleIndex];
   const grid = document.createElement("div");
   grid.className = "grid-wrap";
-  grid.style.gridTemplateColumns = `repeat(${s.cols}, minmax(0,1fr))`;
-  s.cells.forEach(c=>{
+  grid.style.gridTemplateColumns = `22px repeat(${s.cols}, minmax(0,1fr))`;
+  // numeri sopra le colonne e a sinistra delle righe: sono quelli citati nelle consegne
+  const num = (n, cls)=>{ const d = document.createElement("div"); d.className = "grid-num " + cls; d.setAttribute("aria-hidden","true"); d.textContent = n; grid.appendChild(d); };
+  grid.appendChild(document.createElement("div"));
+  for(let k=1; k<=s.cols; k++) num(k, "grid-num-col");
+  s.cells.forEach((c,ci)=>{
+    if(ci % s.cols === 0) num(ci/s.cols+1, "grid-num-row");
     const div = document.createElement("div");
     const isAns = state.reveal && rule.matches(c);
     div.className = "cell circle-cell" + (isAns ? " answer":"");

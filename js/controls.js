@@ -139,12 +139,24 @@ const EX_CONTROLS = {
     gridNote.className = "level-note";
     gridNote.textContent = "Ogni consegna conta da 4 a 14 elementi: con più celle aumentano gli elementi «di disturbo», non i numeri da contare. Il numero di consegne (di norma 10) si può portare fino a 30: la rampa di difficoltà si allunga in proporzione.";
     wrap.appendChild(gridNote);
-    // Lettore a tocco per l'uso individuale (tablet): si toccano le celle richieste e si conferma; due tentativi.
+    // Lettore per l'uso individuale (tablet): si toccano le celle o si scrive il numero, poi si conferma; due tentativi.
+    const ansLabel = document.createElement("label");
+    ansLabel.style.cssText = "display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; font-weight:600;";
+    ansLabel.appendChild(document.createTextNode("Nel lettore il paziente"));
+    const ansSel = document.createElement("select");
+    ansSel.id = "griglieRisposta";
+    [["tocco","tocca le celle (più semplice)"],["numero","scrive il numero totale"]].forEach(([v,t])=>{
+      const o = document.createElement("option"); o.value = v; o.textContent = t; ansSel.appendChild(o);
+    });
+    ansSel.value = state.griglieRisposta === "numero" ? "numero" : "tocco";
+    ansSel.addEventListener("change", e=>{ state.griglieRisposta = e.target.value; });
+    ansLabel.appendChild(ansSel);
+    wrap.appendChild(ansLabel);
     const touchRow = document.createElement("div");
     touchRow.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;";
     const touchBtn = document.createElement("button");
     touchBtn.className = "action primary"; touchBtn.style.cssText = "width:auto; margin:0;";
-    touchBtn.textContent = "▶ Avvia il lettore a tocco";
+    touchBtn.textContent = "▶ Avvia il lettore";
     touchBtn.addEventListener("click", ()=>griglieOpenPlayer());
     const touchDl = document.createElement("button");
     touchDl.className = "action ghost"; touchDl.style.cssText = "width:auto; margin:0;";
@@ -154,7 +166,7 @@ const EX_CONTROLS = {
     wrap.appendChild(touchRow);
     const touchNote = document.createElement("div");
     touchNote.className = "level-note";
-    touchNote.textContent = "Per l'uso individuale su tablet (meglio in orizzontale): il paziente tocca tutte le celle richieste e preme «Conferma». Al primo errore le celle sbagliate vengono segnalate e tolte, e se ne mancano compare «Ne manca qualcuna»; al secondo errore si vede la soluzione. Il confronto fra gruppi e le domande su righe o colonne sono sostituiti da altre consegne sulla stessa griglia; il doppio conteggio si fa in due passaggi. Per la % di riuscita conta solo il primo tentativo. Il file scaricato si apre senza rete e non salva né invia dati.";
+    touchNote.textContent = "Per l'uso individuale su tablet (meglio in orizzontale), con due tentativi. A tocco: il paziente tocca le celle richieste; al primo errore le sbagliate vengono segnalate e tolte, e se ne mancano compare «Ne manca qualcuna»; al secondo errore si vede la soluzione; il doppio conteggio si fa in due passaggi. Col numero: scrive il totale (due totali nel doppio conteggio); al primo errore compare «Non è corretto, ricontrolla», al secondo il totale giusto con le celle evidenziate. Nel lettore un pulsante in alto cambia modo: subito se la consegna non ha ancora tentativi, altrimenti dalla successiva. Il confronto fra gruppi e «quale riga/colonna» sono sostituiti da altre consegne sulla stessa griglia; «in quante righe/colonne» resta col numero ed è sostituita a tocco. Per la % di riuscita conta solo il primo tentativo. Il file scaricato contiene entrambi i modi, si apre senza rete e non salva né invia dati.";
     wrap.appendChild(touchNote);
     return wrap;
   },
