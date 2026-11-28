@@ -31,10 +31,12 @@ function exportGriglie(deck, level){
     // griglia, s.rows×s.cols — cresce col livello, vedi gridRowsForLevel/gridColsForLevel),
     // il diametro è il 96% del passo (margine minimo, cerchi quasi a contatto).
     const cols = s.cols, rows = s.rows;
-    const PITCH = Math.min(SLIDE_W/cols, SLIDE_H/rows);
+    const L = GRID_PPT_NUM;
+    const PITCH = Math.min((SLIDE_W-L)/cols, (SLIDE_H-L)/rows);
     const CIRCLE = PITCH*0.96;
     const gridW = (cols-1)*PITCH + CIRCLE, gridH = (rows-1)*PITCH + CIRCLE;
-    const marginX = (SLIDE_W - gridW)/2, marginY = (SLIDE_H - gridH)/2;
+    const marginX = L + (SLIDE_W - L - gridW)/2, marginY = L + (SLIDE_H - L - gridH)/2;
+    drawGriglieNumbers(slide, rows, cols, marginX, marginY, PITCH, CIRCLE);
     const fontSize = Math.round(CIRCLE*46);
     const lineWidth = Math.max(4, Math.round(CIRCLE*5.45));
     s.cells.forEach(c=>{
@@ -77,13 +79,23 @@ function exportGriglie(deck, level){
   return p.writeFile({fileName:exportFileName("griglie", level, "pptx")});
 }
 
+// Numeri di colonna (sopra) e di riga (a sinistra): sono quelli citati nelle consegne. `L` = spazio riservato ai numeri.
+const GRID_PPT_NUM = 0.34;
+function drawGriglieNumbers(slide, rows, cols, marginX, marginY, PITCH, CIRCLE){
+  const L = GRID_PPT_NUM, opts = { align:"center", valign:"middle", fontSize:16, bold:true, color:"5A6B65", margin:0 };
+  for(let c=0;c<cols;c++) slide.addText(String(c+1), Object.assign({ x:marginX + c*PITCH, y:marginY-L, w:CIRCLE, h:L }, opts));
+  for(let r=0;r<rows;r++) slide.addText(String(r+1), Object.assign({ x:marginX-L, y:marginY + r*PITCH, w:L, h:CIRCLE }, opts));
+}
+
 // Disegna la griglia di una slide. `solution` = regola di cui evidenziare le celle corrette (le altre vengono sbiadite), oppure null.
 function drawGriglieGrid(p, slide, s, SLIDE_W, areaH, solution){
   const cols = s.cols, rows = s.rows;
-  const PITCH = Math.min(SLIDE_W/cols, areaH/rows);
+  const L = GRID_PPT_NUM;
+  const PITCH = Math.min((SLIDE_W-L)/cols, (areaH-L)/rows);
   const CIRCLE = PITCH*0.96;
   const gridW = (cols-1)*PITCH + CIRCLE, gridH = (rows-1)*PITCH + CIRCLE;
-  const marginX = (SLIDE_W - gridW)/2, marginY = (areaH - gridH)/2;
+  const marginX = L + (SLIDE_W - L - gridW)/2, marginY = L + (areaH - L - gridH)/2;
+  drawGriglieNumbers(slide, rows, cols, marginX, marginY, PITCH, CIRCLE);
   const fontSize = Math.round(CIRCLE*46);
   const lineWidth = Math.max(4, Math.round(CIRCLE*5.45));
   s.cells.forEach(c=>{

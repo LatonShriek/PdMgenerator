@@ -19,7 +19,8 @@ function stylesHash() {
   for (const el of document.querySelectorAll('body, body *')) {
     const cs = getComputedStyle(el);
     let s = el.tagName + '#' + el.id + '.' + (el.getAttribute('class') || '') + '|';
-    for (let i = 0; i < cs.length; i++) s += cs[i] + ':' + cs.getPropertyValue(cs[i]) + ';';
+    // in ordine alfabetico: Chrome elenca le variabili CSS in un ordine che può cambiare da solo (era la causa degli esiti instabili)
+    for (const p of Array.from(cs).sort()) s += p + ':' + cs.getPropertyValue(p) + ';';
     for (const ps of ['::before', '::after']) { const p = getComputedStyle(el, ps); s += ps + p.getPropertyValue('content') + p.getPropertyValue('display'); }
     add(s); n++;
   }

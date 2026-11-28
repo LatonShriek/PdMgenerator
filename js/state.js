@@ -28,6 +28,7 @@ const state = {
   intrusoSolutionSlides:true,
   intrusoHintAfter:2,
   griglieSlidePerRegola:false,
+  griglieRisposta:"tocco",
   classificazioniItemsOverride:null,
   intrusoconcItemsOverride:null,
   analogieItemsOverride:null,
