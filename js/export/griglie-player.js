@@ -8,10 +8,11 @@
 // Prima di «Conferma» non c'è nessun riscontro; si va avanti solo con «Avanti». Il modo di partenza si sceglie nel
 // generatore; nel lettore un pulsante in alto lo cambia: vale subito se la consegna non ha ancora tentativi, altrimenti
 // dalla successiva, così il modo non cambia mai a consegna iniziata.
-//   «entrambi» («prima conta, poi tocca») — ogni consegna ha due fasi con la stessa regola: prima il numero, poi il tocco
-//   delle celle, ciascuna con due tentativi. Dopo il conteggio NON si mostrano totale giusto né celle (anche se sbagliato):
-//   la risposta del paziente viene prima dell'aiuto e il tocco non è suggerito; il totale compare a fine tocco. Qui il
-//   pulsante in alto alterna con il solo tocco. Per la % di riuscita conta il primo tentativo del conteggio.
+//   Aiuto a tocco: dopo un conteggio sbagliato il paziente sceglie. Al primo errore «Riprova a contare» o «Prova toccando
+//   le celle»; al secondo «Prova toccando le celle» o «Mostra la soluzione». L'aiuto resta sulla stessa griglia e con la
+//   stessa regola, con due tentativi propri (nel doppio conteggio solo per i totali sbagliati). Finché non si sceglie la
+//   soluzione, totali giusti e celle restano coperti. Non c'è dove la domanda a tocco sarebbe diversa («in quante
+//   righe/colonne»). Per la % di riuscita conta il conteggio; l'aiuto è riportato a parte.
 // La cornice (avvio, schermo intero, riepilogo, download) è in player-base.js.
 
 // Consegne a cui non si risponde toccando le celle: confronto fra due gruppi, «in quante righe/colonne» e
@@ -128,24 +129,23 @@ function griglieTouchData(deck, level){
         ink, k: c.size==="piccolo" ? 0.42 : 1
       };
     }),
-    // both: conteggio della stessa regola del tocco, per «prima conta, poi tocca» (serve solo dove num è una regola diversa)
+    // noHelp: il tocco porrebbe una domanda diversa dal conteggio, quindi non può fare da aiuto
     tasks: griglieTaskPairs(s, level).map(p=>Object.assign(griglieTouchTask(p.tap, s.cells), { num: griglieNumberTask(p.num, s.cells) },
-      p.num!==p.tap ? { both: griglieNumberTask(p.tap, s.cells) } : {}))
+      p.num!==p.tap ? { noHelp:true } : {}))
   }));
 }
 
 // Modi di risposta del lettore e coda del nome del file scaricato.
-const GRID_ANSWER_MODES = { tocco:" a tocco", numero:" col numero", entrambi:" conta e tocca" };
-function griglieRispostaMode(v){ return Object.prototype.hasOwnProperty.call(GRID_ANSWER_MODES, v) ? v : "tocco"; }
+const GRID_ANSWER_MODES = { tocco:" a tocco", numero:" col numero" };
+// «entrambi» è la scelta «prima conta, poi tocca», durata poco: chi l'aveva salvata passa al numero con aiuto a tocco
+function griglieRispostaMode(v){ return v==="numero"||v==="entrambi" ? "numero" : "tocco"; }
 
 function griglieBuildPlayerHtml(deck, level, risposta){
   const mode = griglieRispostaMode(risposta || state.griglieRisposta);
   const data = JSON.stringify(griglieTouchData(deck, level)).replace(/</g, "\\u003c");
   return touchPlayerPage({
     title: `Griglie — livello ${level}`,
-    intro: mode==="entrambi"
-      ? "Per ogni consegna: prima conta e scrivi il numero, poi tocca le celle.<br>Dopo ogni risposta premi <b>Conferma</b>. Hai due tentativi ogni volta."
-      : mode==="numero"
+    intro: mode==="numero"
       ? "Conta quello che chiede la consegna, scrivi il numero, poi premi <b>Conferma</b>.<br>Hai due tentativi."
       : "Tocca <b>tutte</b> le celle richieste, poi premi <b>Conferma</b>.<br>Se tocchi di nuovo una cella la togli.",
     tools: `<button id="bm" type="button"></button> `,
@@ -201,6 +201,11 @@ function griglieBuildPlayerHtml(deck, level, risposta){
 #fb{flex:1;font-size:clamp(16px,2.6vh,24px);line-height:1.3}
 #ok{flex:none;font:inherit;font-size:clamp(20px,3vh,28px);min-width:180px;min-height:60px;padding:8px 24px;border:0;border-radius:12px;background:#4f7a68;color:#fff;cursor:pointer}
 #ok:disabled{background:#c9d1cd;cursor:default}
+#scelta{display:none;flex:none;flex-wrap:wrap;justify-content:flex-end;gap:12px}
+#scelta button{font:inherit;font-size:clamp(18px,2.7vh,25px);min-width:180px;min-height:60px;padding:8px 18px;border:2px solid #4f7a68;border-radius:12px;background:#fff;color:#274a3c;cursor:pointer}
+.choose #ok{display:none}
+.choose #scelta{display:flex}
+.choose #bar{flex-wrap:wrap}
 #msg{overflow:auto;justify-content:safe center}
 #top button{white-space:nowrap}
 @media (max-width:520px){
@@ -212,26 +217,29 @@ function griglieBuildPlayerHtml(deck, level, risposta){
 .box small{font-size:12px}
 .box b{font-size:24px}
 #fb{font-size:14px}
+.choose #fb{flex-basis:100%}
+#scelta{width:100%;gap:8px}
+#scelta button{flex:1;min-width:0;font-size:16px;padding:6px}
 #ok{min-width:120px;font-size:19px}
 }`,
-    body: `<div id="play"><div id="task"></div><div id="mid"><div id="area"><div id="grid"></div></div><div id="pad"><div id="boxes"></div><div id="keys"></div></div></div><div id="bar"><div id="fb" aria-live="polite"></div><button id="ok" type="button">Conferma</button></div></div>`,
+    body: `<div id="play"><div id="task"></div><div id="mid"><div id="area"><div id="grid"></div></div><div id="pad"><div id="boxes"></div><div id="keys"></div></div></div><div id="bar"><div id="fb" aria-live="polite"></div><button id="ok" type="button">Conferma</button><div id="scelta"><button id="s1" type="button"></button><button id="s2" type="button"></button></div></div></div>`,
     script: `var SL=${data}, START="${mode}";
-var TASKS=[]; SL.forEach(function(s,g){ s.tasks.forEach(function(t){ TASKS.push({g:g, steps:t.steps, num:t.num, both:t.both}); }); });
+var TASKS=[]; SL.forEach(function(s,g){ s.tasks.forEach(function(t){ TASKS.push({g:g, steps:t.steps, num:t.num, noHelp:t.noHelp}); }); });
 var grid=document.getElementById("grid"), area=document.getElementById("area"), taskEl=document.getElementById("task"), fb=document.getElementById("fb"), okBtn=document.getElementById("ok"), play=document.getElementById("play");
-var boxes=document.getElementById("boxes"), keys=document.getElementById("keys"), modeBtn=document.getElementById("bm");
+var boxes=document.getElementById("boxes"), keys=document.getElementById("keys"), modeBtn=document.getElementById("bm"), s1=document.getElementById("s1"), s2=document.getElementById("s2");
 // mode = modo della consegna in corso; want = modo scelto col pulsante (vale dalla prima consegna senza tentativi)
-var ti=0, si=0, attempt=1, sel=[], flagged=[], phase="answer", tS=0, res=[], stepRes=[], tapSt=null, numSt=null, locked=false;
-// fase = nelle consegne «entrambi», quale delle due si sta facendo; countRes = esito del conteggio, tenuto per il riepilogo
-var mode=START, want=START, typed=[], good=[], last=[], fi=0, fase="numero", countRes=0;
-function cur(){ return mode==="entrambi" ? fase : mode; }   // come si risponde adesso: "tocco" o "numero"
-// nel conteggio che precede il tocco la soluzione resta coperta
-function covered(){ return mode==="entrambi"&&fase==="numero"; }
-function step(){ return TASKS[ti].steps[si]; }
-function numTask(){ return mode==="entrambi"&&TASKS[ti].both ? TASKS[ti].both : TASKS[ti].num; }
+var ti=0, si=0, attempt=1, sel=[], flagged=[], phase="answer", tS=0, res=[], stepRes=[], tapSt=null, helpSt=null, numSt=null, locked=false;
+// help = aiuto a tocco in corso dopo un conteggio sbagliato: passaggi da fare e casella a cui si riferisce ciascuno
+var mode=START, want=START, typed=[], good=[], last=[], fi=0, help=null;
+function cur(){ return help ? "tocco" : mode; }   // come si risponde adesso
+function steps(){ return help ? help.steps : TASKS[ti].steps; }
+function step(){ return steps()[si]; }
+function numTask(){ return TASKS[ti].num; }
 function fields(){ return numTask().fields; }
 function has(a,k){ return a.indexOf(k)>=0; }
 function over(){ return phase==="solved"||phase==="shown"; }
-function untouched(){ return phase==="answer"&&attempt===1&&si===0&&!stepRes.length&&!(mode==="entrambi"&&fase==="tocco"); }
+function untouched(){ return phase==="answer"&&attempt===1&&si===0&&!stepRes.length&&!help; }
+function canHelp(){ return !TASKS[ti].noHelp; }
 
 // celle quadrate, della misura più grande che sta nello spazio disponibile; attorno i numeri di righe e colonne
 function build(){
@@ -265,7 +273,7 @@ function build(){
 function refit(){ if(grid.offsetHeight>area.clientHeight+1||grid.offsetWidth>area.clientWidth+1) build(); }
 function cellMark(k){
   if(cur()==="numero"){
-    if(phase!=="shown"||covered()) return ["",""];
+    if(phase!=="shown") return ["",""];
     var f=fields(), hit=[]; f.forEach(function(x,n){ if(has(x.set,k)) hit.push(n+1); });
     if(!hit.length) return ["dim",""];
     return ["found", f.length>1 ? hit.join("·") : "✓"];
@@ -288,7 +296,7 @@ function paintPad(){
     var b=document.createElement("button"); b.type="button"; b.className="box";
     var title=(f.length>1 ? (n+1)+") " : "")+x.label, value=typed[n], note="";
     if(good[n]){ b.className+=" good"; note=" ✓"; value=String(x.n); }
-    else if(phase==="shown"&&covered()){ value=last[n]; note=" ✕"; }
+    else if(phase==="choice"){ value=last[n]; note=" ✕"; }
     else if(phase==="shown"){ b.className+=" sol"; value=String(x.n); note=" (avevi scritto "+last[n]+")"; }
     else { if(f.length===1||n===fi) b.className+=" on"; if(attempt===2&&!typed[n]) note=" (✕ "+last[n]+")"; }
     var t=document.createElement("small"); t.textContent=title+note;
@@ -297,40 +305,50 @@ function paintPad(){
     b.addEventListener("click",function(){ if(phase==="answer"&&!good[n]){ fi=n; paintPad(); } });
     boxes.appendChild(b);
   });
-  [].forEach.call(keys.children,function(k){ k.disabled=over(); });
+  [].forEach.call(keys.children,function(k){ k.disabled=phase!=="answer"; });
 }
 function paint(){
   play.classList.toggle("done", over());
+  play.classList.toggle("choose", phase==="choice");
+  s1.textContent = attempt===1 ? "Riprova a contare" : "Prova toccando le celle";
+  s2.textContent = attempt===1 ? "Prova toccando le celle" : "Mostra la soluzione";
   [].forEach.call(grid.querySelectorAll(".s"),function(d){
     var k=+d.getAttribute("data-k"), m=cellMark(k);
     d.className="s"+(m[0] ? " "+m[0] : ""); d.lastChild.textContent=m[1];
     if(cur()==="tocco") d.setAttribute("aria-pressed", has(sel,k)?"true":"false");
   });
   paintPad();
-  prog.textContent="Consegna "+(ti+1)+" di "+TASKS.length+(mode==="entrambi" ? (fase==="numero" ? " · conta" : " · tocca") : "");
+  prog.textContent="Consegna "+(ti+1)+" di "+TASKS.length+(help ? " · aiuto a tocco" : "");
   okBtn.textContent = over() ? "Avanti" : "Conferma";
   var vuota = cur()==="numero" ? fields().some(function(x,n){ return !good[n]&&!typed[n]; }) : sel.length===0;
   okBtn.disabled = !over() && vuota;
   modeBtn.textContent = want!==mode ? "Dalla prossima: "+modeName(want)+" (annulla)" : switchLabel(mode);
 }
-// il pulsante in alto alterna tocco e numero; se si è partiti da «conta, poi tocca», alterna quello con il solo tocco
-function otherMode(m){ if(START==="entrambi") return m==="tocco" ? "entrambi" : "tocco"; return m==="tocco" ? "numero" : "tocco"; }
-function modeName(m){ if(m==="entrambi") return "conta e tocca"; if(START==="entrambi") return "solo tocco"; return m; }
-function switchLabel(m){
-  if(START==="entrambi") return m==="tocco" ? "Torna a conta e tocca" : "Passa solo al tocco";
-  return m==="tocco" ? "Passa al numero" : "Passa al tocco";
-}
+function otherMode(m){ return m==="tocco" ? "numero" : "tocco"; }
+function modeName(m){ return m; }
+function switchLabel(m){ return m==="tocco" ? "Passa al numero" : "Passa al tocco"; }
 function newStep(){ attempt=1; sel=[]; flagged=[]; phase="answer"; fb.textContent=""; typed=fields().map(function(){ return ""; }); good=fields().map(function(){ return false; }); last=typed.slice(); fi=0; build(); }
-function newTask(){ si=0; stepRes=[]; fase="numero"; mode=want; newStep(); }
+function newTask(){ si=0; stepRes=[]; help=null; mode=want; newStep(); }
 function outcome(){ return stepRes.indexOf(0)>=0 ? 0 : Math.max.apply(null,stepRes); }
-// dopo il tocco di «conta, poi tocca» si dice il totale, rimasto coperto finora
-function totalNote(){ return mode==="entrambi" ? "  Il totale era "+fields()[TASKS[ti].steps.length>1 ? si : 0].n+"." : ""; }
-function begin(){ ti=0; res=[]; want=mode=START; tapSt=[{om:0,fp:0,n:0},{om:0,fp:0,n:0}]; numSt=[{piu:0,diPiu:0,meno:0,diMeno:0,n:0},{piu:0,diPiu:0,meno:0,diMeno:0,n:0}]; tS=Date.now(); newTask(); }
+// il tocco di aiuto riparte da due tentativi; i totali scritti restano memorizzati
+function newHelpStep(){ attempt=1; sel=[]; flagged=[]; phase="answer"; fb.textContent="Ora tocca le celle."; build(); }
+function startHelp(){
+  var t=TASKS[ti], idx=[];
+  if(t.steps.length>1) good.forEach(function(ok,n){ if(!ok) idx.push(n); }); else idx=[0];
+  help={ dopo:attempt, idx:idx, steps:idx.map(function(n){
+    var x=t.steps[n];
+    return { set:x.set, text: idx.length<t.steps.length ? x.text.replace(/^Passaggio \\d di \\d: t/,"T") : x.text };
+  }) };
+  stepRes=[]; si=0; newHelpStep(); refit();
+}
+// dopo il tocco di aiuto si dice il totale, rimasto coperto finora
+function totalNote(){ return help ? "  Il totale era "+fields()[help.idx[si]].n+"." : ""; }
+function begin(){ ti=0; res=[]; want=mode=START; tapSt=[{om:0,fp:0,n:0},{om:0,fp:0,n:0}]; helpSt=[{om:0,fp:0,n:0},{om:0,fp:0,n:0}]; numSt=[{piu:0,diPiu:0,meno:0,diMeno:0,n:0},{piu:0,diPiu:0,meno:0,diMeno:0,n:0}]; tS=Date.now(); newTask(); }
 function confirmTouch(){
   var set=step().set;
   var extra=sel.filter(function(k){ return !has(set,k); });
   var miss=set.filter(function(k){ return !has(sel,k); });
-  var st=tapSt[attempt-1]; st.n++; st.om+=miss.length; st.fp+=extra.length;
+  var st=(help ? helpSt : tapSt)[attempt-1]; st.n++; st.om+=miss.length; st.fp+=extra.length;
   if(!extra.length&&!miss.length){
     phase="solved"; stepRes.push(attempt); fb.textContent="Giusto!"+totalNote();
   } else if(attempt===1){
@@ -354,55 +372,66 @@ function confirmNumber(){
     if(d===0) good[n]=true; else { wrong++; last[n]=typed[n]; }
   });
   if(!wrong){
-    phase="solved"; stepRes.push(attempt); fb.textContent = covered() ? "Giusto! Premi Avanti e tocca le celle." : "Giusto!";
-  } else if(attempt===1){
-    attempt=2; typed=typed.map(function(v,n){ return good[n] ? v : ""; });
-    for(var n=0;n<f.length;n++){ if(!good[n]){ fi=n; break; } }
-    fb.textContent = wrong<f.length ? "Il totale con ✓ è giusto. L'altro non è corretto, ricontrolla." : "Non è corretto, ricontrolla.";
-  } else {
-    phase="shown"; stepRes.push(0);
-    if(covered()){ fb.textContent="Non è corretto. Premi Avanti: controlliamo toccando le celle."; return; }
-    fb.textContent = f.length>1 ? "Ecco i totali giusti. Nelle celle evidenziate: 1 = primo totale, 2 = secondo."
-      : "La risposta giusta è "+f[0].n+". Sono evidenziate le celle "+(numTask().lines ? "cercate." : "da contare.");
+    phase="solved"; stepRes.push(attempt); fb.textContent="Giusto!";
+    return;
   }
+  var parte = wrong<f.length ? "Il totale con ✓ è giusto. L'altro non è corretto" : "Non è corretto";
+  if(canHelp()){ phase="choice"; fb.textContent=parte+". Cosa vuoi fare?"; }
+  else if(attempt===1) retry(parte+", ricontrolla.");
+  else showSolution();
+}
+function retry(msg){
+  attempt=2; phase="answer"; typed=typed.map(function(v,n){ return good[n] ? v : ""; });
+  for(var n=0;n<good.length;n++){ if(!good[n]){ fi=n; break; } }
+  fb.textContent=msg;
+}
+function showSolution(){
+  var f=fields();
+  phase="shown"; stepRes.push(0);
+  fb.textContent = f.length>1 ? "Ecco i totali giusti. Nelle celle evidenziate: 1 = primo totale, 2 = secondo."
+    : "La risposta giusta è "+f[0].n+". Sono evidenziate le celle "+(numTask().lines ? "cercate." : "da contare.");
+}
+function choose(n){
+  if(phase!=="choice") return;
+  if(attempt===1&&n===1) retry("Ricontrolla e premi Conferma.");
+  else if(attempt===2&&n===2) showSolution();
+  else return startHelp();
+  paint(); refit();
 }
 function advance(){
-  if(covered()){ countRes=outcome(); fase="tocco"; si=0; stepRes=[]; newStep(); fb.textContent="Ora tocca le celle."; refit(); return; }
-  if(cur()==="tocco"&&si+1<TASKS[ti].steps.length){ si++; return newStep(); }
-  res.push(mode==="entrambi" ? {m:mode, rc:countRes, r:outcome()} : {m:mode, r:outcome()});
+  if(cur()==="tocco"&&si+1<steps().length){ si++; if(help){ newHelpStep(); return refit(); } return newStep(); }
+  // con l'aiuto il conteggio resta non risolto; h = esito del tocco, dopo = errori di conteggio fatti prima di sceglierlo
+  res.push(help ? { m:mode, r:0, h:outcome(), dopo:help.dopo } : { m:mode, r:outcome() });
   ti++;
   if(ti>=TASKS.length) return finish();
   newTask();
 }
 function finish(){
-  // k = quale esito leggere: "r" (della consegna o del tocco) oppure "rc" (del conteggio in «conta, poi tocca»)
   var n=function(list,v,k){ return list.filter(function(x){ return x[k||"r"]===v; }).length; };
-  var E=res.filter(function(x){ return x.m==="entrambi"; });
-  // esito principale = primo modo con cui il paziente ha risposto
-  var P=res.map(function(x){ return {r: x.m==="entrambi" ? x.rc : x.r}; });
   var T=res.filter(function(x){ return x.m==="tocco"; }), N=res.filter(function(x){ return x.m==="numero"; });
+  var H=res.filter(function(x){ return x.dopo; });
   var rows=[
-    ["Risolte al primo tentativo", n(P,1)+" / "+TASKS.length+" ("+Math.round(100*n(P,1)/TASKS.length)+"%)"],
-    ["Risolte al secondo tentativo", n(P,2)],
-    ["Non risolte", n(P,0)],
-    E.length ? ["Consegne «conta e tocca» / solo tocco", E.length+" / "+T.length] : ["Consegne a tocco / col numero", T.length+" / "+N.length]
+    ["Risolte al primo tentativo", n(res,1)+" / "+TASKS.length+" ("+Math.round(100*n(res,1)/TASKS.length)+"%)"],
+    ["Risolte al secondo tentativo", n(res,2)],
+    ["Non risolte", n(res,0)],
+    ["Consegne a tocco / col numero", T.length+" / "+N.length]
   ];
   var tre=function(l,k){ return n(l,1,k)+" · "+n(l,2,k)+" · "+n(l,0,k); };
-  if(E.length){
-    rows.push(["Conteggio: 1° · 2° · non risolte", tre(E,"rc")], ["Tocco dopo il conteggio: 1° · 2° · non risolte", tre(E)]);
-    if(T.length) rows.push(["Solo tocco: 1° · 2° · non risolte", tre(T)]);
-  } else if(T.length&&N.length){
-    rows.push(["A tocco: 1° · 2° · non risolte", tre(T)], ["Col numero: 1° · 2° · non risolte", tre(N)]);
-  }
-  if(T.length||E.length) rows.push(["1° tentativo: omissioni", tapSt[0].om], ["1° tentativo: falsi positivi", tapSt[0].fp],
+  if(T.length&&N.length) rows.push(["A tocco: 1° · 2° · non risolte", tre(T)], ["Col numero: 1° · 2° · non risolte", tre(N)]);
+  if(H.length) rows.push(
+    ["Aiuto a tocco scelto dopo 1 / 2 errori", n(H,1,"dopo")+" / "+n(H,2,"dopo")],
+    ["Aiuto a tocco: 1° · 2° · non risolte", tre(H,"h")],
+    ["Aiuto a tocco: omissioni (1° / 2° tentativo)", helpSt[0].om+" / "+helpSt[1].om],
+    ["Aiuto a tocco: falsi positivi (1° / 2° tentativo)", helpSt[0].fp+" / "+helpSt[1].fp]);
+  if(T.length) rows.push(["1° tentativo: omissioni", tapSt[0].om], ["1° tentativo: falsi positivi", tapSt[0].fp],
     ["2° tentativo: omissioni", tapSt[1].om], ["2° tentativo: falsi positivi", tapSt[1].fp]);
-  if(N.length||E.length){
+  if(N.length){
     var q=function(k,tot,segno){ return k ? k+" ("+segno+tot+" in tutto)" : 0; };
     [0,1].forEach(function(a){ var c=numSt[a]; rows.push([(a+1)+"° tentativo: totali in eccesso", q(c.piu,c.diPiu,"+")], [(a+1)+"° tentativo: totali in difetto", q(c.meno,c.diMeno,"−")]); });
   }
   rows.push(["Tempo", clock(Date.now()-tS)]);
-  grid.innerHTML=""; taskEl.textContent=""; fb.textContent=""; play.classList.remove("num");
-  showEnd(rows, "Livello ${level}. "+(E.length ? "Nelle consegne «conta e tocca» i primi tre valori riguardano il conteggio. " : "")+"Il riepilogo resta solo su questo schermo.", begin);
+  grid.innerHTML=""; taskEl.textContent=""; fb.textContent=""; play.classList.remove("num"); play.classList.remove("choose");
+  showEnd(rows, "Livello ${level}. "+(H.length ? "Una consegna risolta con l'aiuto a tocco conta tra le «non risolte»: l'esito dell'aiuto è a parte. " : "")+"Il riepilogo resta solo su questo schermo.", begin);
 }
 grid.addEventListener("click",function(ev){
   if(!started||cur()!=="tocco"||phase!=="answer") return;
@@ -439,6 +468,12 @@ okBtn.addEventListener("click",function(){
   if(cur()==="numero") confirmNumber(); else confirmTouch();
   paint(); refit();
 });
+// la stessa pausa vale per i due pulsanti di scelta, che compaiono dove c'era «Conferma»
+[s1,s2].forEach(function(b,n){ b.addEventListener("click",function(){
+  if(locked) return;
+  locked=true; setTimeout(function(){ locked=false; },450);
+  choose(n+1);
+}); });
 modeBtn.textContent = switchLabel(START);
 onStart(begin);
 onRedraw(build);`

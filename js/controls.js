@@ -145,7 +145,7 @@ const EX_CONTROLS = {
     ansLabel.appendChild(document.createTextNode("Nel lettore il paziente"));
     const ansSel = document.createElement("select");
     ansSel.id = "griglieRisposta";
-    [["tocco","tocca le celle (più semplice)"],["numero","scrive il numero totale"],["entrambi","prima scrive il numero, poi tocca"]].forEach(([v,t])=>{
+    [["tocco","tocca le celle (più semplice)"],["numero","scrive il numero (se sbaglia, può passare al tocco)"]].forEach(([v,t])=>{
       const o = document.createElement("option"); o.value = v; o.textContent = t; ansSel.appendChild(o);
     });
     ansSel.value = griglieRispostaMode(state.griglieRisposta);
@@ -166,7 +166,7 @@ const EX_CONTROLS = {
     wrap.appendChild(touchRow);
     const touchNote = document.createElement("div");
     touchNote.className = "level-note";
-    touchNote.textContent = "Per l'uso individuale su tablet (meglio in orizzontale), con due tentativi. A tocco: il paziente tocca le celle richieste; al primo errore le sbagliate vengono segnalate e tolte, e se ne mancano compare «Ne manca qualcuna»; al secondo errore si vede la soluzione; il doppio conteggio si fa in due passaggi. Col numero: scrive il totale (due totali nel doppio conteggio); al primo errore compare «Non è corretto, ricontrolla», al secondo il totale giusto con le celle evidenziate. Nel lettore un pulsante in alto cambia modo: subito se la consegna non ha ancora tentativi, altrimenti dalla successiva. Il confronto fra gruppi e «quale riga/colonna» sono sostituiti da altre consegne sulla stessa griglia; «in quante righe/colonne» resta col numero ed è sostituita a tocco. Con «prima scrive il numero, poi tocca» ogni consegna si fa due volte; dopo il conteggio non si mostrano totale né celle, il totale compare a fine tocco, e nel lettore si può passare al solo tocco. Per la % di riuscita conta solo il primo tentativo (qui quello del conteggio). Il file scaricato contiene entrambi i modi, si apre senza rete e non salva né invia dati.";
+    touchNote.textContent = "Per l'uso individuale su tablet (meglio in orizzontale), con due tentativi. A tocco: il paziente tocca le celle richieste; al primo errore le sbagliate vengono segnalate e tolte, e se ne mancano compare «Ne manca qualcuna»; al secondo errore si vede la soluzione; il doppio conteggio si fa in due passaggi. Col numero: scrive il totale (due totali nel doppio conteggio). Se il primo è sbagliato sceglie «Riprova a contare» o «Prova toccando le celle»; dopo il secondo errore «Prova toccando le celle» o «Mostra la soluzione» (totale e celle). Il tocco di aiuto usa la stessa griglia e la stessa regola, con due tentativi. Nel lettore un pulsante in alto cambia modo: subito se la consegna non ha ancora tentativi, altrimenti dalla successiva. Il confronto fra gruppi e «quale riga/colonna» sono sostituiti da altre consegne sulla stessa griglia; «in quante righe/colonne» resta col numero (due tentativi, senza aiuto a tocco) ed è sostituita a tocco. Per la % di riuscita conta solo il primo tentativo; l'aiuto a tocco è riportato a parte. Il file scaricato contiene entrambi i modi, si apre senza rete e non salva né invia dati.";
     wrap.appendChild(touchNote);
     return wrap;
   },
