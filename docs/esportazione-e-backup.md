@@ -31,3 +31,16 @@ In fondo alla barra laterale ci sono due pulsanti: **Salva copia di sicurezza** 
 - **Sicurezza del file importato**: è trattato come dato non fidato. Si accettano solo le chiavi note, ogni contenuto viene controllato, nessuna parte del file viene eseguita; file di un'altra app, danneggiati o creati da una versione più recente vengono rifiutati con un messaggio chiaro.
 - **Privacy**: il file contiene i nomi dei gruppi. Va tenuto al sicuro e nei nomi non vanno mai dati che identificano i pazienti.
 - **Dove sta il codice**: logica pura in `js/backup/backup.js` (provata da `tests/backup.test.js`), collegamento alla pagina in `js/backup/backup-ui.js`, pulsanti e loro eventi nello script principale di `index.html`.
+
+## Esportazione dei profili attivi (29 nov 2026)
+
+Pulsante **Esporta profili attivi** (`js/profili/`): scarica un file `.json` per la preparazione settimanale. Si spuntano i profili attivi (l'app non ha uno stato attivo/concluso: la scelta è ricordata solo in questo browser, chiave `pdm_export_profili`).
+
+- **Dentro:** codice del profilo, ultimo livello impostato per esercizio, ultime 5 sessioni registrate (data, livello, %), opzioni del gruppo, materiale già proposto, catalogo degli esercizi con opzioni e formati.
+- **Fuori:** nomi di gruppo/paziente (al loro posto un codice modificabile, P01, P02…) e ogni campo non previsto. La corrispondenza nome–codice resta nel browser: su un altro dispositivo i codici proposti possono essere diversi, vanno controllati.
+- «Ultimo livello impostato» non significa «raggiunto».
+- **Solo lettura:** non scrive su Firestore e non cambia i dati dei gruppi. Se i dati online non si leggono, il pannello avvisa e il file lo indica (`datiOnline`).
+- Il file serve solo per leggere: l'app non lo reimporta (per quello c'è la copia di sicurezza).
+- Il file può contenere dati sanitari: non va caricato nel repository.
+- Se si cambiano le opzioni in `js/controls.js`, aggiornare `OPTIONS` e `FORMATS` in `js/profili/profili-export.js` (il test controlla i limiti numerici, non i formati).
+

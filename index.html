@@ -59,6 +59,12 @@
   <div id="passaggioPanel" style="display:none;"></div>
 
   <div class="field" style="margin-top:18px;">
+    <label>Preparazione settimanale</label>
+    <button class="action ghost" id="btnProfiliExport" style="margin-top:6px;">Esporta profili attivi</button>
+    <div class="level-note" style="margin-top:6px;">Scarica livelli, opzioni e materiale già proposto dei profili scelti, con un codice al posto del nome. Il file può contenere dati sanitari: conservalo con cura.</div>
+  </div>
+
+  <div class="field" style="margin-top:18px;">
     <label>Copia di sicurezza (dati di questo browser)</label>
     <button class="action ghost" id="btnBackupExport" style="margin-top:6px;">Salva copia di sicurezza</button>
     <button class="action ghost" id="btnBackupImport" style="margin-top:8px;">Ripristina da una copia di sicurezza</button>
@@ -67,7 +73,7 @@
     <div class="level-note" style="margin-top:6px;">Salva in un file la memoria dei gruppi, i livelli e lo storico. Ripristinando non si cancella niente: si aggiunge solo ciò che manca. Il file contiene i nomi dei gruppi: tienilo al sicuro.</div>
   </div>
 
-  <div class="level-note" id="appVersion" style="margin-top:14px;">Versione 24 — 12 novembre 2026</div>
+  <div class="level-note" id="appVersion" style="margin-top:14px;">Versione 25 — 29 novembre 2026</div>
 </div>
 
 <div id="historyPanel" style="display:none;">
@@ -203,6 +209,8 @@ window.addEventListener("load", function(){
 <script src="js/registry.js"></script>
 <script src="js/controls.js"></script>
 <script src="js/app.js"></script>
+<script src="js/profili/profili-export.js"></script>
+<script src="js/profili/profili-export-ui.js"></script>
 
 </body>
 </html>
