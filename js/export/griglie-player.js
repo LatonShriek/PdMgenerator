@@ -221,6 +221,32 @@ function griglieBuildPlayerHtml(deck, level, risposta){
 #scelta{width:100%;gap:8px}
 #scelta button{flex:1;min-width:0;font-size:16px;padding:6px}
 #ok{min-width:120px;font-size:19px}
+}
+/* Tablet in orizzontale: qui il limite è l'altezza. Contatore, consegna, tastiera e pulsanti vanno in una colonna
+   a destra, così la griglia usa tutta l'altezza dello schermo. */
+@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
+:root{--side:clamp(210px,19vw,300px)}
+:root:has(#play.num){--side:clamp(250px,23vw,320px)}
+#top{left:auto;right:8px;width:var(--side);top:4px;height:auto;padding:0;flex-direction:column;gap:4px}
+#top span:last-child{display:flex;gap:4px;width:100%}
+#top button{flex:1 1 auto;font-size:13px;padding:0 4px;white-space:normal;line-height:1.1}
+#play{top:6px;bottom:6px;display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr) auto;column-gap:10px;row-gap:6px}
+#mid{display:contents}
+#area{grid-column:1;grid-row:1/-1}
+#task{grid-column:2;grid-row:1;margin-top:64px;font-size:clamp(17px,2.9vh,26px);padding:0}
+#pad{grid-column:2;grid-row:2;width:100%;gap:8px;justify-content:safe center;overflow:auto}
+#boxes{gap:6px}
+.box{padding:2px 6px}
+.box b{font-size:clamp(24px,4vh,40px)}
+#keys{gap:6px}
+#keys button{min-height:clamp(46px,6.8vh,60px);font-size:clamp(22px,3.4vh,32px)}
+#bar{grid-column:2;grid-row:3;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;min-height:0}
+#fb{flex:none;text-align:center;font-size:clamp(15px,2.3vh,21px)}
+#ok{min-width:0;width:100%}
+.choose #bar{flex-wrap:nowrap}
+#scelta{flex-direction:column;flex-wrap:nowrap;gap:8px}
+.choose #keys{display:none}
+#scelta button{min-width:0;min-height:52px;font-size:clamp(16px,2.4vh,22px);padding:4px 8px}
 }`,
     body: `<div id="play"><div id="task"></div><div id="mid"><div id="area"><div id="grid"></div></div><div id="pad"><div id="boxes"></div><div id="keys"></div></div></div><div id="bar"><div id="fb" aria-live="polite"></div><button id="ok" type="button">Conferma</button><div id="scelta"><button id="s1" type="button"></button><button id="s2" type="button"></button></div></div></div>`,
     script: `var SL=${data}, START="${mode}";
@@ -250,7 +276,7 @@ function build(){
   paintPad();   // le caselle occupano spazio: vanno disegnate prima di misurare quello che resta alla griglia
   var gap=4, NW=26, NH=24, W=area.clientWidth, H=area.clientHeight;
   var T=Math.floor(Math.min((W-NW-gap*s.cols)/s.cols, (H-NH-gap*s.rows)/s.rows));
-  var D=Math.max(16, T-12), NF=Math.max(13,Math.min(22,Math.round(T*0.22)));
+  var D=Math.max(16, T-8), NF=Math.max(13,Math.min(22,Math.round(T*0.22)));
   grid.style.gap=gap+"px";
   grid.style.gridTemplateColumns=NW+"px repeat("+s.cols+","+T+"px)";
   grid.style.gridTemplateRows=NH+"px repeat("+s.rows+","+T+"px)";
