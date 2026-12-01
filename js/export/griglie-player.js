@@ -114,6 +114,24 @@ function griglieNumberTask(r, cells){
   return { text:r.text, fields:[{ label:"quanti", n:set.length, set }] };
 }
 
+// Simboli più spessi nel lettore, perché il colore si veda anche in quelli piccoli (a schermo e in PowerPoint restano
+// come prima). Le frecce sono disegnate (asta e punta piene): come carattere di testo risultano sottili.
+const GRID_PLAYER_ARROWS = { "↑":0, "↗":45, "→":90, "↘":135, "↓":180, "↙":225, "←":270, "↖":315 };
+function griglieThickSvg(sym, color){
+  if(sym in GRID_PLAYER_ARROWS)
+    return `<svg viewBox="0 0 100 100" width="1.5em" height="1.5em" style="display:block"><polygon fill="${color}" points="50,5 82,44 62,44 62,95 38,95 38,44 18,44" transform="rotate(${GRID_PLAYER_ARROWS[sym]} 50 50)"/></svg>`;
+  const svg = gridShapeSvg(sym, color);
+  if(!svg) return null;
+  // contorno delle forme vuote da 14 a 18; la stella resta com'è, altrimenti il centro si chiude e sembra piena
+  return sym==="☆" ? svg : svg.replace('stroke-width="14"', 'stroke-width="18"');
+}
+// Quanto ingrossare un carattere (in frazione del corpo). Poco per ideogrammi e ge'ez: i loro segni si distinguono
+// per dettagli minuti (土/士, 己/已/巳), che un tratto troppo grosso cancellerebbe.
+function griglieStroke(sym){
+  const u = sym.codePointAt(0);
+  return u>=0x2E80 ? 0.015 : u>=0x1200 && u<0x1400 ? 0.02 : 0.055;
+}
+
 // Dati per il lettore: le celle disegnate come a schermo (stesse forme e colori) e le consegne.
 function griglieTouchData(deck, level){
   const esc = t => String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;");
@@ -121,9 +139,9 @@ function griglieTouchData(deck, level){
     rows: s.rows, cols: s.cols,
     cells: s.cells.map(c=>{
       const ink = colorHex(c.symColor) || "#101010";
-      const svg = gridShapeSvg(c.sym, ink);
+      const svg = griglieThickSvg(c.sym, ink);
       return {
-        h: svg || esc(c.sym), svg: !!svg,
+        h: svg || esc(c.sym), svg: !!svg, sw: svg ? 0 : griglieStroke(c.sym),
         bg: colorHex(c.fill) || "#FFFFFF", bd: colorHex(c.border) || "#000000",
         bs: ({continuo:"solid", tratteggiato:"dashed", puntinato:"dotted"})[c.bStyle] || "solid",
         ink, k: c.size==="piccolo" ? 0.42 : 1
@@ -136,6 +154,8 @@ function griglieTouchData(deck, level){
 }
 
 // Modi di risposta del lettore e coda del nome del file scaricato.
+// Quando usare il layout per tablet in orizzontale (esclude i telefoni coricati, troppo bassi).
+const GRID_WIDE_QUERY = "(orientation:landscape) and (min-width:700px) and (min-height:430px)";
 const GRID_ANSWER_MODES = { tocco:" a tocco", numero:" col numero" };
 // «entrambi» è la scelta «prima conta, poi tocca», durata poco: chi l'aveva salvata passa al numero con aiuto a tocco
 function griglieRispostaMode(v){ return v==="numero"||v==="entrambi" ? "numero" : "tocco"; }
@@ -222,34 +242,37 @@ function griglieBuildPlayerHtml(deck, level, risposta){
 #scelta button{flex:1;min-width:0;font-size:16px;padding:6px}
 #ok{min-width:120px;font-size:19px}
 }
-/* Tablet in orizzontale: qui il limite è l'altezza. Contatore, consegna, tastiera e pulsanti vanno in una colonna
-   a destra, così la griglia usa tutta l'altezza dello schermo. */
-@media (orientation:landscape) and (min-width:900px) and (min-height:600px){
-:root{--side:clamp(210px,19vw,300px)}
-:root:has(#play.num){--side:clamp(250px,23vw,320px)}
-#top{left:auto;right:8px;width:var(--side);top:4px;height:auto;padding:0;flex-direction:column;gap:4px}
-#top span:last-child{display:flex;gap:4px;width:100%}
-#top button{flex:1 1 auto;font-size:13px;padding:0 4px;white-space:normal;line-height:1.1}
-#play{top:6px;bottom:6px;display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr) auto;column-gap:10px;row-gap:6px}
+/* Tablet in orizzontale: contatore, consegna, tastiera e pulsanti vanno in una colonna stretta a destra, così la
+   griglia usa tutta l'altezza e quasi tutta la larghezza. La soglia di altezza è bassa perché sui tablet le barre
+   del browser tolgono molto spazio. */
+@media ${GRID_WIDE_QUERY}{
+:root{--side:clamp(132px,13vw,190px)}
+:root:has(#play.num){--side:clamp(168px,17vw,230px)}
+#top{left:auto;right:4px;width:var(--side);top:2px;height:auto;padding:0;flex-direction:column;gap:3px;font-size:13px}
+#top span:last-child{display:flex;flex-wrap:wrap;gap:3px;width:100%}
+#top button{flex:1 1 64px;font-size:12px;min-height:34px;padding:0 3px;white-space:normal;line-height:1.1}
+#play{left:2px;right:4px;top:3px;bottom:3px;display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr) auto;column-gap:6px;row-gap:4px}
 #mid{display:contents}
 #area{grid-column:1;grid-row:1/-1}
-#task{grid-column:2;grid-row:1;margin-top:64px;font-size:clamp(17px,2.9vh,26px);padding:0}
-#pad{grid-column:2;grid-row:2;width:100%;gap:8px;justify-content:safe center;overflow:auto}
-#boxes{gap:6px}
-.box{padding:2px 6px}
-.box b{font-size:clamp(24px,4vh,40px)}
-#keys{gap:6px}
-#keys button{min-height:clamp(46px,6.8vh,60px);font-size:clamp(22px,3.4vh,32px)}
-#bar{grid-column:2;grid-row:3;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:8px;min-height:0}
-#fb{flex:none;text-align:center;font-size:clamp(15px,2.3vh,21px)}
-#ok{min-width:0;width:100%}
+#task{grid-column:2;grid-row:1;margin-top:clamp(54px,11vh,92px);font-size:clamp(14px,2.5vh,20px);line-height:1.2;padding:0;overflow-wrap:break-word}
+#pad{grid-column:2;grid-row:2;width:100%;gap:4px;justify-content:safe center;overflow:auto}
+#boxes{flex-direction:row;gap:4px}
+.box{padding:1px 3px;border-width:2px;min-width:0}
+.box small{font-size:11px;line-height:1.1}
+.box b{font-size:clamp(20px,3.6vh,34px)}
+#keys{gap:4px}
+#keys button{min-height:clamp(36px,7vh,56px);font-size:clamp(20px,3.2vh,28px);padding:0}
+#keys .del{font-size:14px}
+#bar{grid-column:2;grid-row:3;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:5px;min-height:0}
+#fb{flex:none;text-align:center;font-size:clamp(13px,2.1vh,18px);line-height:1.2}
+#ok{min-width:0;width:100%;min-height:clamp(44px,8vh,60px);font-size:clamp(17px,2.8vh,24px);padding:4px}
 .choose #bar{flex-wrap:nowrap}
-#scelta{flex-direction:column;flex-wrap:nowrap;gap:8px}
+#scelta{flex-direction:column;flex-wrap:nowrap;gap:6px}
 .choose #keys{display:none}
-#scelta button{min-width:0;min-height:52px;font-size:clamp(16px,2.4vh,22px);padding:4px 8px}
+#scelta button{min-width:0;min-height:48px;font-size:clamp(14px,2.2vh,19px);padding:3px 6px}
 }`,
     body: `<div id="play"><div id="task"></div><div id="mid"><div id="area"><div id="grid"></div></div><div id="pad"><div id="boxes"></div><div id="keys"></div></div></div><div id="bar"><div id="fb" aria-live="polite"></div><button id="ok" type="button">Conferma</button><div id="scelta"><button id="s1" type="button"></button><button id="s2" type="button"></button></div></div></div>`,
-    script: `var SL=${data}, START="${mode}";
+    script: `var SL=${data}, START="${mode}", WIDE="${GRID_WIDE_QUERY}";
 var TASKS=[]; SL.forEach(function(s,g){ s.tasks.forEach(function(t){ TASKS.push({g:g, steps:t.steps, num:t.num, noHelp:t.noHelp}); }); });
 var grid=document.getElementById("grid"), area=document.getElementById("area"), taskEl=document.getElementById("task"), fb=document.getElementById("fb"), okBtn=document.getElementById("ok"), play=document.getElementById("play");
 var boxes=document.getElementById("boxes"), keys=document.getElementById("keys"), modeBtn=document.getElementById("bm"), s1=document.getElementById("s1"), s2=document.getElementById("s2");
@@ -274,9 +297,10 @@ function build(){
   taskEl.textContent= cur()==="numero" ? numTask().text : step().text;
   grid.innerHTML="";
   paintPad();   // le caselle occupano spazio: vanno disegnate prima di misurare quello che resta alla griglia
-  var gap=4, NW=26, NH=24, W=area.clientWidth, H=area.clientHeight;
+  var wide=window.matchMedia(WIDE).matches;
+  var gap=wide?2:4, NW=wide?18:26, NH=wide?18:24, W=area.clientWidth, H=area.clientHeight;
   var T=Math.floor(Math.min((W-NW-gap*s.cols)/s.cols, (H-NH-gap*s.rows)/s.rows));
-  var D=Math.max(16, T-8), NF=Math.max(13,Math.min(22,Math.round(T*0.22)));
+  var D=Math.max(16, T-6), NF=Math.max(13,Math.min(22,Math.round(T*0.22)));
   grid.style.gap=gap+"px";
   grid.style.gridTemplateColumns=NW+"px repeat("+s.cols+","+T+"px)";
   grid.style.gridTemplateRows=NH+"px repeat("+s.rows+","+T+"px)";
@@ -288,7 +312,7 @@ function build(){
     var d=document.createElement("div"); d.className="s"; d.setAttribute("data-k",k);
     var o=document.createElement("div"); o.className="o";
     o.style.cssText="width:"+D+"px;height:"+D+"px;background:"+c.bg+";color:"+c.ink+";border:"+Math.max(3,Math.round(D*0.07))+"px "+c.bs+" "+c.bd;
-    var g=document.createElement("span"); g.style.display="block"; g.style.fontSize=Math.round(D*(c.svg?0.42:0.56)*c.k)+"px"; g.innerHTML=c.h;
+    var g=document.createElement("span"); g.style.display="block"; g.style.fontSize=Math.round(D*(c.svg?0.42:0.56)*c.k)+"px"; g.innerHTML=c.h; if(c.sw) g.style.webkitTextStroke=Math.max(0.3,parseFloat(g.style.fontSize)*c.sw).toFixed(2)+"px "+c.ink;
     o.appendChild(g); d.appendChild(o);
     var b=document.createElement("span"); b.className="b"; var bz=Math.max(14,Math.round(T*0.28)); b.style.cssText="min-width:"+bz+"px;height:"+bz+"px;font-size:"+Math.round(bz*0.72)+"px";
     d.appendChild(b); grid.appendChild(d);
