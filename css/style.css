@@ -516,3 +516,24 @@
     .single-word{font-size:9vw !important; letter-spacing:1px; max-width:100%; text-align:center; overflow-wrap:anywhere;}
     .fasc-title-row{flex-wrap:wrap;}
   }
+
+  /* Risposte dei pazienti (modalità operatore): pannello nella barra laterale, solo a schermo */
+  @media screen{
+    #pazientiPanel{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#F8FAF8;}
+    #pazientiPanel h3{font-size:14px;margin:0 0 2px 0;}
+    .pz-qbar{display:flex;align-items:center;gap:6px;margin-top:10px;flex-wrap:wrap;font-size:12.5px;}
+    .pz-qbar b{flex:1;text-align:center;min-width:96px;}
+    .pz-rows{margin-top:8px;display:flex;flex-direction:column;gap:6px;}
+    .pz-row{display:flex;align-items:center;gap:6px;}
+    .pz-code{width:30px;height:30px;border-radius:50%;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;font-size:14px;}
+    .pz-val{width:58px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font-size:14px;flex:none;}
+    .pz-btn{width:40px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:16px;cursor:pointer;color:var(--ink-soft);flex:none;}
+    .pz-btn.on-ok{background:var(--accent);border-color:var(--accent);color:#fff;}
+    .pz-btn.on-ko{background:var(--warn);border-color:var(--warn);color:#fff;}
+    .pz-tally{margin-left:auto;font-size:11px;color:var(--ink-soft);white-space:nowrap;}
+  }
+  @media screen and (max-width:900px), screen and (pointer:coarse){
+    .pz-btn{width:48px;height:44px;}
+    .pz-val{min-height:44px;width:64px;}
+    .pz-code{width:34px;height:34px;}
+  }
