@@ -152,6 +152,25 @@ const EX_CONTROLS = {
     ansSel.addEventListener("change", e=>{ state.griglieRisposta = e.target.value; });
     ansLabel.appendChild(ansSel);
     wrap.appendChild(ansLabel);
+    // altre scelte di partenza del lettore (si possono cambiare anche dalla schermata di avvio, prima di cominciare)
+    const optRow = document.createElement("div");
+    optRow.style.cssText = "display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:8px; font-weight:600;";
+    const helpLab = document.createElement("label"); helpLab.style.cssText = "display:flex; align-items:center; gap:6px;";
+    const helpCb = document.createElement("input"); helpCb.type = "checkbox"; helpCb.id = "griglieAiuto"; helpCb.checked = state.griglieAiuto!==false;
+    helpCb.addEventListener("change", e=>{ state.griglieAiuto = e.target.checked; });
+    helpLab.append(helpCb, document.createTextNode("dopo un errore di conteggio può passare al tocco"));
+    const istrLab = document.createElement("label"); istrLab.style.cssText = "display:flex; align-items:center; gap:6px;";
+    const istrSel = document.createElement("select"); istrSel.id = "griglieIstruzione";
+    [["sempre","sempre visibile"],["nascosta","nascosta appena si risponde («Rileggi»)"]].forEach(([v,t])=>{ const o = document.createElement("option"); o.value = v; o.textContent = t; istrSel.appendChild(o); });
+    istrSel.value = state.griglieIstruzione==="nascosta" ? "nascosta" : "sempre";
+    istrSel.addEventListener("change", e=>{ state.griglieIstruzione = e.target.value; reLab.style.display = e.target.value==="nascosta" ? "flex" : "none"; });
+    istrLab.append(document.createTextNode("La consegna è"), istrSel);
+    const reLab = document.createElement("label"); reLab.style.cssText = "display:" + (state.griglieIstruzione==="nascosta" ? "flex" : "none") + "; align-items:center; gap:6px;";
+    const reIn = document.createElement("input"); reIn.type = "number"; reIn.id = "griglieRileggi"; reIn.min = 0; reIn.max = 99; reIn.placeholder = "libere"; reIn.style.width = "5em"; reIn.value = state.griglieRileggi;
+    reIn.addEventListener("change", e=>{ state.griglieRileggi = e.target.value; });
+    reLab.append(document.createTextNode("riletture per consegna"), reIn);
+    optRow.append(helpLab, istrLab, reLab);
+    wrap.appendChild(optRow);
     const touchRow = document.createElement("div");
     touchRow.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;";
     const touchBtn = document.createElement("button");
