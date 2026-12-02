@@ -56,3 +56,9 @@ Pannello dedicato (per ogni esercizio a livelli, non per il Fascicolo):
 - Il terapista può confermare o forzare la scelta opposta con l'interruttore; la decisione vale finché non arriva una nuova registrazione.
 - I dati (log delle sedute, soglie, livello corrente per esercizio e per gruppo) sono salvati per gruppo, in locale, e sincronizzati su Firestore se la cronologia condivisa è attiva.
 - L'app ricorda anche, per ogni gruppo, l'ultimo livello generato per ciascun esercizio (e l'ultima settimana per il Fascicolo, comprese le singole parti se fatte avanzare separatamente): riaprendo l'app con lo stesso nome gruppo si riparte da dove si era arrivati.
+
+## Griglie: consegne contingenti e opzioni del lettore (2 dic 2026, v27)
+
+- **Testi più brevi** («Conta X, tranne Y.», «Due totali: X e Y.»), eccezioni «tranne nelle colonne 1–3 / tranne quelli con sfondo…».
+- **Nuove regole**, solo ai livelli alti: somma (liv. 14), differenza (20), «solo nelle righe che contengono almeno un Y» (24), «Se in riga r ci sono più X che Y, conta…; altrimenti…» (26). Tolte «saltando i primi k» e «righe dispari + colonne pari».
+- **Opzioni del lettore HTML** (valori di partenza nel generatore e per profilo/gruppo; modificabili alla schermata di avvio): modo di risposta (tocco/numero), passaggio al tocco dopo un errore, consegna sempre visibile o nascosta appena si risponde con «Rileggi» a numero libero; le riletture compaiono nel riepilogo.
