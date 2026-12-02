@@ -378,7 +378,7 @@ function specToRule(sp){
     if(sp.ink) text += ` di colore ${or(sp.ink)}`;
     const withs = [];
     if(sp.fill) withs.push(`sfondo ${or(sp.fill)}`);
-    else if(sp.fillState) withs.push(sp.fillState==="vuoto" ? "sfondo vuoto (nessun colore)" : "sfondo pieno (un colore qualsiasi)");
+    else if(sp.fillState) withs.push(sp.fillState==="vuoto" ? "sfondo vuoto" : "sfondo pieno (un colore qualsiasi)");
     if(sp.border || sp.bstyle) withs.push("bordo " + [sp.border ? or(sp.border) : null, sp.bstyle ? or(sp.bstyle) : null].filter(Boolean).join(" "));
     if(sp.size) withs.push(`simbolo ${or(sp.size)}`);
     if(withs.length) text += " con " + (withs.length===1 ? withs[0] : withs.slice(0,-1).join(", ") + " e " + withs[withs.length-1]);
@@ -540,7 +540,7 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
       () => { const x = pick(I).name; return { axis:"ink", key:"i"+x, np:`di colore ${x}`, f:c=>c.symColor===x }; }
     ];
     if(feat.sizes) opts.push(() => { const x = pick(feat.sizes); return { axis:"size", key:"z"+x, np:`con simbolo ${x}`, f:c=>c.size===x }; });
-    if(feat.fillVoid) opts.push(() => ({ axis:"fill", key:"fvoid", np:"con sfondo vuoto (nessun colore)", f:c=>!c.fill }));
+    if(feat.fillVoid) opts.push(() => ({ axis:"fill", key:"fvoid", np:"con sfondo vuoto", f:c=>!c.fill }));
     return pick(opts)();
   };
   const noun = a => a.axis==="sym" ? `gli elementi ${a.np}` : `gli elementi ${a.np}`;
@@ -612,8 +612,8 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
     if(ca===cb || ca+cb<2) return null;
     const f = ca>cb ? X.f : Y.f, n = cnt(f);
     if(!inRange(n)) return null;
-    return mk({ vk, text:`Se nella riga ${r+1} ci sono più ${those(A)} che ${those(Bt)}, conta ${noun(X)}; altrimenti ${noun(Y)}.`,
-      touchText:`Se nella riga ${r+1} ci sono più ${those(A)} che ${those(Bt)}, tocca ${noun(X)}; altrimenti ${noun(Y)}.`,
+    return mk({ vk, text:`Se nella riga ${r+1} ci sono più ${A.np} che ${Bt.np}, conta ${noun(X)}; altrimenti ${noun(Y)}.`,
+      touchText:`Se nella riga ${r+1} ci sono più ${A.np} che ${Bt.np}, tocca ${noun(X)}; altrimenti ${noun(Y)}.`,
       matches:f, count:n, answer:`nella riga ${r+1}: ${ca} contro ${cb}, quindi ${ca>cb ? noun(X) : noun(Y)} (${n})` });
   }
   if(vk==="sum"){
