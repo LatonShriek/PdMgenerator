@@ -7,9 +7,10 @@
 //   { n: numero di pazienti,
 //     cur: seduta in corso oppure null,
 //     log: sedute chiuse (le ultime 60), in forma compatta }
-// Seduta in corso: { t, ex, exName, level, n, q:[ { v:[ "ok" | "ko" | null, … ], x:[ testo digitato, … ] }, … ] }
-//   (v e x hanno un posto per paziente, nell'ordine dei numeri.)
-// Seduta chiusa: { t, ex, exName, level, n, q: quesiti con almeno una risposta, pts:[ {ok,ko}, … ], pct: % del gruppo | null }
+// Seduta in corso: { t, ex, exName, level, n, sid, q:[ { v:[ "ok" | "ko" | null, … ], x:[ testo digitato, … ], e: risposta attesa | null }, … ] }
+//   (v e x hanno un posto per paziente, nell'ordine dei numeri; `sid` è l'identificativo della seduta online, null finché non è salvata online;
+//    `e` è il numero giusto del quesito, se l'app lo conosceva quando il quesito era a schermo: serve a controllare le risposte arrivate dal telefono.)
+// Seduta chiusa: { t, ex, exName, level, n, sid, q: quesiti con almeno una risposta, pts:[ {ok,ko}, … ], pct: % del gruppo | null }
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else root.PdmPazienti = factory();
@@ -31,12 +32,15 @@
   }
   function isObj(x) { return x !== null && typeof x === "object" && !Array.isArray(x); }
   function blank() { return { n: DEFAULT_N, cur: null, log: [] }; }
-  function blankQuestion(n) { return { v: new Array(n).fill(null), x: new Array(n).fill("") }; }
+  function blankQuestion(n) { return { v: new Array(n).fill(null), x: new Array(n).fill(""), e: null }; }
+  const SID_RE = /^[A-Za-z0-9]{8,40}$/;
+  function validSid(x) { return typeof x === "string" && SID_RE.test(x) ? x : null; }
+  function validExpected(e) { return typeof e === "number" && isFinite(e) && e >= 0 && e <= 9999 && Math.floor(e) === e ? e : null; }
 
   // Nuova seduta, con un primo quesito vuoto.
   function newSession(n, ex, exName, level, now) {
     n = clampN(n);
-    return { t: now, ex: String(ex), exName: String(exName), level: Number(level) || 1, n: n, q: [blankQuestion(n)] };
+    return { t: now, ex: String(ex), exName: String(exName), level: Number(level) || 1, n: n, sid: null, q: [blankQuestion(n)] };
   }
 
   // Aggiunge un quesito in fondo; restituisce il suo indice (oppure -1 se si è al massimo).
@@ -98,6 +102,51 @@
     return g;
   }
 
+  // Ricorda la risposta giusta del quesito a schermo (o null se non è un numero solo): serve a controllare le risposte dal telefono.
+  function setExpected(s, qi, expected) {
+    const q = s.q[qi];
+    if (!q) return false;
+    q.e = validExpected(expected);
+    return true;
+  }
+
+  // Risposta arrivata dal telefono di un paziente. Restituisce true solo se CAMBIA qualcosa: la stessa risposta riconsegnata
+  // (succede ogni volta che la connessione si riprende) non rimette a posto un esito che l'operatore ha corretto a mano.
+  // Accetta solo numeri interi fino a 4 cifre, quesiti e pazienti che esistono; il resto è ignorato.
+  function applyAnswer(s, qi, pi, text) {
+    if (!Number.isInteger(qi) || !Number.isInteger(pi)) return false;
+    const q = s.q[qi];
+    if (!q || pi < 0 || pi >= s.n) return false;
+    const t = String(text == null ? "" : text).trim();
+    if (!/^\d{1,4}$/.test(t)) return false;
+    if (q.x[pi] === t) return false;
+    enterValue(s, qi, pi, t, q.e);
+    return true;
+  }
+
+  // Quante risposte ci sono già nel quesito (testo digitato o esito segnato).
+  function answeredCount(s, qi) {
+    const q = s.q[qi];
+    if (!q) return 0;
+    let n = 0;
+    for (let i = 0; i < s.n; i++) if (q.x[i] || q.v[i]) n++;
+    return n;
+  }
+
+  // Identificativo del documento di una risposta online: «quesito_paziente» (numeri da zero), come chiedono le regole di Firestore.
+  function answerDocId(qi, pi) { return qi + "_" + pi; }
+
+  // Indirizzo da mettere nel QR code: la pagina risposta.html accanto a quella da cui si sta lavorando, con l'identificativo
+  // della seduta. Con la pagina aperta da file (doppio clic) l'indirizzo non servirebbe a nessun telefono: restituisce null.
+  function buildJoinUrl(pageHref, sid) {
+    if (!validSid(sid)) return null;
+    let u;
+    try { u = new URL("risposta.html", pageHref); } catch (e) { return null; }
+    if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+    u.search = ""; u.hash = "s=" + sid;
+    return u.toString();
+  }
+
   // Riepilogo: per paziente (giuste, sbagliate, %) e per tutto il gruppo.
   function summary(s) {
     const pts = [];
@@ -125,7 +174,7 @@
     const sum = summary(s);
     if (!sum.ok && !sum.ko) return null;
     const entry = {
-      t: s.t, ex: s.ex, exName: s.exName, level: s.level, n: s.n,
+      t: s.t, ex: s.ex, exName: s.exName, level: s.level, n: s.n, sid: s.sid || null,
       q: sum.questions,
       pts: sum.pts.map(function (p) { return { ok: p.ok, ko: p.ko }; }),
       pct: sum.pct
@@ -143,11 +192,12 @@
       const v = Array.isArray(row && row.v) ? row.v : [], x = Array.isArray(row && row.x) ? row.x : [];
       return {
         v: fit(v.map(validVerdict), n, null),
-        x: fit(x.map(function (t) { return typeof t === "string" ? t.slice(0, MAX_TEXT) : ""; }), n, "")
+        x: fit(x.map(function (t) { return typeof t === "string" ? t.slice(0, MAX_TEXT) : ""; }), n, ""),
+        e: validExpected(row && row.e)
       };
     });
     if (!q.length) q.push(blankQuestion(n));
-    return { t: Number(s.t) || 0, ex: String(s.ex || ""), exName: String(s.exName || ""), level: Number(s.level) || 1, n: n, q: q };
+    return { t: Number(s.t) || 0, ex: String(s.ex || ""), exName: String(s.exName || ""), level: Number(s.level) || 1, n: n, sid: validSid(s.sid), q: q };
   }
   function sanitizeEntry(e) {
     if (!isObj(e) || !Array.isArray(e.pts)) return null;
@@ -157,7 +207,7 @@
     });
     let ok = 0, tot = 0;
     pts.forEach(function (p) { ok += p.ok; tot += p.ok + p.ko; });
-    return { t: Number(e.t) || 0, ex: String(e.ex || ""), exName: String(e.exName || ""), level: Number(e.level) || 1, n: pts.length, q: Math.max(0, Math.floor(Number(e.q)) || 0), pts: pts, pct: pct(ok, tot) };
+    return { t: Number(e.t) || 0, ex: String(e.ex || ""), exName: String(e.exName || ""), level: Number(e.level) || 1, n: pts.length, sid: validSid(e.sid), q: Math.max(0, Math.floor(Number(e.q)) || 0), pts: pts, pct: pct(ok, tot) };
   }
   function sanitize(obj) {
     const out = blank();
@@ -186,6 +236,7 @@
     KEY_PREFIX: KEY_PREFIX, MIN_N: MIN_N, MAX_N: MAX_N, DEFAULT_N: DEFAULT_N, COLORS: COLORS,
     clampN: clampN, blank: blank, newSession: newSession, addQuestion: addQuestion,
     setPatients: setPatients, toggleVerdict: toggleVerdict, gradeNumeric: gradeNumeric, enterValue: enterValue,
+    setExpected: setExpected, applyAnswer: applyAnswer, answeredCount: answeredCount, answerDocId: answerDocId, buildJoinUrl: buildJoinUrl, validSid: validSid,
     summary: summary, closeSession: closeSession, sanitize: sanitize, load: load, save: save, key: key
   };
 });

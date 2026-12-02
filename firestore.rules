@@ -1,0 +1,42 @@
+// Regole Firestore da AGGIUNGERE a quelle già presenti (console Firebase → Firestore → Regole). NON toccare i blocchi esistenti
+// (catHistory, accessoHistory, fascicoloHistory, materialHistory, groupProgress). Spiegazione in docs/pazienti.md.
+// ATTENZIONE: queste regole NON sono state provate con il Firebase vero (l'emulatore non era raggiungibile): vanno verificate
+// col «Simulatore di regole» della console prima di fidarsi.
+
+    // Seduta: il documento è leggibile da chi ha il link (id casuale di 20 caratteri); l'elenco delle sedute solo dal proprietario.
+    match /pazientiSedute/{sid} {
+      allow get: if request.auth != null;
+      allow list: if request.auth != null && resource.data.owner == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.owner == request.auth.uid
+        && sid.matches('[A-Za-z0-9]{8,40}')
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 12
+        && request.resource.data.q is int && request.resource.data.q >= 0 && request.resource.data.q < 200;
+      allow update: if request.auth != null
+        && resource.data.owner == request.auth.uid
+        && request.resource.data.owner == resource.data.owner
+        && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 12
+        && request.resource.data.q is int && request.resource.data.q >= 0 && request.resource.data.q < 200;
+      allow delete: if request.auth != null && resource.data.owner == request.auth.uid;
+
+      // Risposte: scrive chi ha il link, finché la seduta è aperta; legge e cancella solo il proprietario.
+      match /risposte/{rid} {
+        allow read, delete: if request.auth != null
+          && get(/databases/$(database)/documents/pazientiSedute/$(sid)).data.owner == request.auth.uid;
+        allow create, update: if request.auth != null
+          && rid.matches('[0-9]{1,3}_[0-9]{1,2}')
+          && request.resource.data.keys().hasOnly(['q', 'p', 'x', 't'])
+          && request.resource.data.q is int && request.resource.data.p is int
+          && rid == string(request.resource.data.q) + '_' + string(request.resource.data.p)
+          && request.resource.data.p >= 0 && request.resource.data.p < 12
+          && request.resource.data.x is string && request.resource.data.x.matches('[1-4]')
+          && get(/databases/$(database)/documents/pazientiSedute/$(sid)).data.closed == false;
+      }
+    }
+
+    // Dati completi della seduta: solo il proprietario.
+    match /pazientiDati/{sid} {
+      allow read, delete: if request.auth != null && resource.data.owner == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.owner == request.auth.uid;
+      allow update: if request.auth != null && resource.data.owner == request.auth.uid && request.resource.data.owner == resource.data.owner;
+    }

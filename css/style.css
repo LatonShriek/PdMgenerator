@@ -537,3 +537,14 @@
     .pz-val{min-height:44px;width:64px;}
     .pz-code{width:34px;height:34px;}
   }
+
+  /* Risposte dei pazienti, fase 2: risposte da smartphone (QR code) e QR a tutto schermo */
+  @media screen{
+    .pz-phone{margin-top:10px;}
+    .pz-phone-body{margin-top:8px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;}
+    .pz-qr{background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px;line-height:0;}
+    .pz-link{word-break:break-all;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;user-select:all;}
+    #pazQrOverlay{position:fixed;inset:0;z-index:100;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;cursor:pointer;}
+    #pazQrOverlay .pz-qr-title{font-size:28px;font-weight:700;color:var(--ink);text-align:center;padding:0 20px;}
+    #pazQrOverlay .pz-qr-hint{font-size:14px;color:var(--ink-soft);}
+  }
