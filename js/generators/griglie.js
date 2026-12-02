@@ -224,8 +224,8 @@ function familyPredicates(symbols){
   const both = (set) => symbols.some(s=>set.includes(s)) && symbols.some(s=>!set.includes(s));
   if (isAllDigits) {
     out.push(
-      { plain:"Conta tutti gli elementi con cifra pari.", np:"le cifre pari", f:c=>Number(c.sym)%2===0 },
-      { plain:"Conta tutti gli elementi con cifra dispari.", np:"le cifre dispari", f:c=>Number(c.sym)%2===1 });
+      { plain:"Conta le cifre pari.", np:"le cifre pari", f:c=>Number(c.sym)%2===0 },
+      { plain:"Conta le cifre dispari.", np:"le cifre dispari", f:c=>Number(c.sym)%2===1 });
     if (symbols.some(s=>Number(s)>5) && symbols.some(s=>Number(s)<5)) out.push(
       mk("le cifre maggiori di 5", c=>Number(c.sym)>5),
       mk("le cifre minori di 5", c=>Number(c.sym)<5));
@@ -234,29 +234,29 @@ function familyPredicates(symbols){
       mk("le cifre multiple di 3", c=>["3","6","9"].includes(c.sym)));
   }
   if (isAllLetters && symbols.some(s=>VOWELS.includes(s.toUpperCase())) && symbols.some(s=>!VOWELS.includes(s.toUpperCase()))) out.push(
-    { plain:"Conta tutte le vocali.", np:"le vocali", f:c=>VOWELS.includes(c.sym.toUpperCase()) },
-    { plain:"Conta tutte le consonanti.", np:"le consonanti", f:c=>!VOWELS.includes(c.sym.toUpperCase()) });
+    { plain:"Conta le vocali.", np:"le vocali", f:c=>VOWELS.includes(c.sym.toUpperCase()) },
+    { plain:"Conta le consonanti.", np:"le consonanti", f:c=>!VOWELS.includes(c.sym.toUpperCase()) });
   if (isAllLetters && symbols.some(s=>s===s.toUpperCase()) && symbols.some(s=>s===s.toLowerCase())) out.push(
     mk("le lettere maiuscole", c=>c.sym===c.sym.toUpperCase()),
     mk("le lettere minuscole", c=>c.sym===c.sym.toLowerCase()));
   if (isAllLetters && symbols.some(s=>ITAL.indexOf(s.toUpperCase())<10) && symbols.some(s=>ITAL.indexOf(s.toUpperCase())>=10)) out.push(
-    mk("le lettere della prima metà dell'alfabeto (A–L)", c=>ITAL.indexOf(c.sym.toUpperCase())<10),
-    mk("le lettere della seconda metà dell'alfabeto (M–Z)", c=>ITAL.indexOf(c.sym.toUpperCase())>=10));
+    mk("le lettere A–L", c=>ITAL.indexOf(c.sym.toUpperCase())<10),
+    mk("le lettere M–Z", c=>ITAL.indexOf(c.sym.toUpperCase())>=10));
   if (isDigitOrLetter && !isAllDigits && !isAllLetters) out.push(
     mk("le lettere", c=>/[A-Za-z]/.test(c.sym)),
     mk("le cifre", c=>/[0-9]/.test(c.sym)));
   if (isAllArrows) {
     const upSet = ["↑","↖","↗"], downSet = ["↓","↙","↘"];
     out.push(
-      { plain:"Conta le frecce che puntano verso l'alto (↑ ↖ ↗).", np:"le frecce verso l'alto", f:c=>upSet.includes(c.sym) },
-      { plain:"Conta le frecce che puntano verso il basso (↓ ↙ ↘).", np:"le frecce verso il basso", f:c=>downSet.includes(c.sym) });
+      { plain:"Conta le frecce verso l'alto (↑ ↖ ↗).", np:"le frecce verso l'alto", f:c=>upSet.includes(c.sym) },
+      { plain:"Conta le frecce verso il basso (↓ ↙ ↘).", np:"le frecce verso il basso", f:c=>downSet.includes(c.sym) });
     const horiz = ["←","→"], vert = ["↑","↓"], diag = ["↖","↗","↘","↙"], right = ["→","↗","↘"], left = ["←","↖","↙"];
     if (both(horiz)) out.push(mk("le frecce orizzontali (← →)", c=>horiz.includes(c.sym)));
     if (both(vert)) out.push(mk("le frecce verticali (↑ ↓)", c=>vert.includes(c.sym)));
     if (both(diag)) out.push(mk("le frecce oblique (↖ ↗ ↘ ↙)", c=>diag.includes(c.sym)));
     if (both(right) && both(left)) out.push(
-      mk("le frecce che puntano verso destra (→ ↗ ↘)", c=>right.includes(c.sym)),
-      mk("le frecce che puntano verso sinistra (← ↖ ↙)", c=>left.includes(c.sym)));
+      mk("le frecce verso destra (→ ↗ ↘)", c=>right.includes(c.sym)),
+      mk("le frecce verso sinistra (← ↖ ↙)", c=>left.includes(c.sym)));
   }
   const FULL = ["●","■","▲","▼","◆","★"], EMPTY = ["○","□","△","▽","◇","☆"];
   if (symbols.every(s=>FULL.includes(s)||EMPTY.includes(s)) && both(FULL)) out.push(
@@ -304,12 +304,8 @@ function buildPosOptions(rows, cols){
     { w:1, text:posSpan("colonna", Math.max(1,cols-2), cols), f:c=>c.col>=cols-3 },
     { w:1, text:`nelle righe centrali (${rMid+1}–${rMid+3})`, f:c=>c.row>=rMid && c.row<=rMid+2 },
     { w:1, text:`nelle colonne centrali (${cMid+1}–${cMid+3})`, f:c=>c.col>=cMid && c.col<=cMid+2 },
-    { w:1, text:`sulla cornice della griglia (righe 1 e ${rows}, colonne 1 e ${cols})`, f:c=>isFrame(c) },
-    { w:1, text:`nelle celle interne, non sulla cornice (righe ${posRange(2,rows-1)}, colonne ${posRange(2,cols-1)})`, f:c=>!isFrame(c) },
-    { w:2, text:"nelle celle in riga dispari e colonna dispari", f:c=>(c.row+1)%2===1 && (c.col+1)%2===1 },
-    { w:2, text:"nelle celle in riga dispari e colonna pari", f:c=>(c.row+1)%2===1 && (c.col+1)%2===0 },
-    { w:2, text:"nelle celle in riga pari e colonna dispari", f:c=>(c.row+1)%2===0 && (c.col+1)%2===1 },
-    { w:2, text:"nelle celle in riga pari e colonna pari", f:c=>(c.row+1)%2===0 && (c.col+1)%2===0 },
+    { w:1, text:`sulla cornice (righe 1 e ${rows}, colonne 1 e ${cols})`, f:c=>isFrame(c) },
+    { w:1, text:`al centro (righe ${posRange(2,rows-1)}, colonne ${posRange(2,cols-1)})`, f:c=>!isFrame(c) },
     { w:2, text:posPair("riga", 1, rows), f:c=>c.row===0 || c.row===rows-1 },
     { w:2, text:`nelle colonne 1, ${colMid} e ${cols}`, f:c=>c.col===0 || c.col===colMid-1 || c.col===cols-1 },
     { w:1, text:posSpan("colonna", 1, Math.floor(cols/2)), f:c=>c.col < Math.floor(cols/2) },
@@ -318,7 +314,7 @@ function buildPosOptions(rows, cols){
     { w:1, text:posSpan("riga", Math.ceil(rows/2)+1, rows), f:c=>c.row >= Math.ceil(rows/2) },
     { w:2, text:posPair("colonna", 1, cols), f:c=>c.col===0 || c.col===cols-1 },
     { w:2, text:posPair("riga", 2, rows-1), f:c=>c.row===1 || c.row===rows-2 },
-    { w:2, text:"né sulla riga 1 né sulla colonna 1", f:c=>c.row>0 && c.col>0 },
+    { w:2, text:"fuori da riga 1 e colonna 1", f:c=>c.row>0 && c.col>0 },
     { w:2, text:`${posSpan("riga", 1, 2)} oppure ${posSpan("colonna", cols-1, cols)}`, f:c=>c.row<2 || c.col>=cols-2 }
   ];
 }
@@ -329,11 +325,13 @@ function buildPosOptions(rows, cols){
 // in modo lineare col livello; l'astrazione massima ammessa, la quota di consegne con colori e le ripetizioni
 // dello stesso criterio sono regolate qui sotto.
 const GRID_SCORE_W = { symAlt:1, pred:0.5, fill:1, border:1, ink:1.5, size:1.5, bstyle:2, fillState:1, alt:0.5, cond:1, adj:2.5, neg:2 };
-const GRID_VAR_ABSTRACTION = { skip:1.5, either:1.5, rows:2, exclude:2, whichrow:3, double:3, sameNb:3.5, compare:3.5, dirRel:4 };
+const GRID_VAR_ABSTRACTION = { exclude:1.5, either:1.5, rows:2, sum:2.5, whichrow:3, double:3, diff:3, sameNb:3.5, compare:3.5, dirRel:4 };
 const GRID_SCORE_MU = [1.0, 6.0];       // punteggio medio per consegna: livello 1 → 32 (lineare)
 const GRID_SCORE_SPREAD = [1.0, 2.4];   // semi-ampiezza della rampa dentro la griglia (prima consegna = media − spread, ultima = media + spread)
 const GRID_COLOR_SHARE = [0.5, 0.7];    // quota minima di consegne che usano sfondo/bordo/colore del simbolo
 const GRID_ABSTRACTION_MAX = [1, 4.2];  // astrazione massima ammessa a livello 1 → 32
+// Quante consegne della stessa forma può avere una griglia (di norma 1; più spazio a eccezioni, somme e differenze).
+const GRID_VAR_CAP = { exclude:3, sum:2, diff:2 };
 function gridTierFromScore(sc){ return sc<1.5 ? 1 : sc<3.5 ? 2 : sc<5.5 ? 3 : 4; }
 function gridScoreTargets(effLevel, N=10){
   const t = levelT(effLevel);
@@ -367,11 +365,12 @@ function specToRule(sp){
     if(sp.notFill && inList(sp.notFill, c.fill)) return false;
     if(sp.notBorder && inList(sp.notBorder, c.border)) return false;
     if(sp.notInk && inList(sp.notInk, c.symColor)) return false;
+    if(sp.notPos && sp.notPos.f(c)) return false;
     return true;
   };
   const or = list => list.join(" o ");
   const clauses = (sp.fill?1:0) + (sp.fillState?1:0) + (sp.border?1:0) + (sp.ink?1:0) + (sp.bstyle?1:0) + (sp.size?1:0) + (sp.pos?1:0)
-                + (sp.adj?1:0) + (sp.notFill||sp.notBorder||sp.notInk ? 1 : 0);
+                + (sp.adj?1:0) + (sp.notFill||sp.notBorder||sp.notInk||sp.notPos ? 1 : 0);
   let text;
   if(clauses===0 && sp.pred) text = sp.pred.plain;
   else {
@@ -384,12 +383,13 @@ function specToRule(sp){
     if(sp.size) withs.push(`simbolo ${or(sp.size)}`);
     if(withs.length) text += " con " + (withs.length===1 ? withs[0] : withs.slice(0,-1).join(", ") + " e " + withs[withs.length-1]);
     if(sp.pos) text += `, ${sp.pos.text}`;
-    if(sp.adj) text += `, adiacenti a una cella con ${sp.adj.kind==="fill" ? "sfondo" : "bordo"} ${sp.adj.name}`;
+    if(sp.adj) text += `, accanto a una cella con ${sp.adj.kind==="fill" ? "sfondo" : "bordo"} ${sp.adj.name}`;
     const negs = [];
-    if(sp.notFill) negs.push(`non con sfondo ${or(sp.notFill)}`);
-    if(sp.notBorder) negs.push(`non con bordo ${or(sp.notBorder)}`);
-    if(sp.notInk) negs.push(`non di colore ${or(sp.notInk)}`);
-    if(negs.length) text += `, ma ${negs.join(" e ")}`;
+    if(sp.notFill) negs.push(`con sfondo ${or(sp.notFill)}`);
+    if(sp.notBorder) negs.push(`con bordo ${or(sp.notBorder)}`);
+    if(sp.notInk) negs.push(`di colore ${or(sp.notInk)}`);
+    if(negs.length) text += `, tranne quelli ${negs.join(" e ")}`;
+    if(sp.notPos) text += `, tranne ${sp.notPos.text}`;   // «Conta le cifre pari, tranne nelle righe 1–2»
     text += ".";
   }
   // PUNTEGGIO UNICO di difficoltà = STIMOLO + MOLTEPLICITÀ + ASTRAZIONE (Rodrigo):
@@ -408,19 +408,19 @@ function specToRule(sp){
     if(k==="fill" || k==="border" || k==="ink") l.forEach(n=>ck.push(k+":"+n));
   }
   if(sp.fillState){ S += W.fillState; axes.push("fillState"); }
-  const hasNeg = !!(sp.notFill || sp.notBorder || sp.notInk);
+  const hasNeg = !!(sp.notFill || sp.notBorder || sp.notInk || sp.notPos);
   if(hasNeg){
     axes.push("neg");
     (sp.notFill||[]).forEach(n=>ck.push("fill:"+n)); (sp.notBorder||[]).forEach(n=>ck.push("border:"+n)); (sp.notInk||[]).forEach(n=>ck.push("ink:"+n));
   }
-  if(sp.pos) axes.push("pos");
+  if(sp.pos || sp.notPos) axes.push("pos");
   if(sp.adj){ axes.push("adj"); ck.push((sp.adj.kind==="fill"?"fill:":"border:")+sp.adj.name); }
   const nCond = (sp.pred && sp.pred.any ? 0 : 1) + axes.length;
   const M = Math.max(0, nCond-1) * W.cond;
-  const A = (sp.pos ? (sp.pos.w||1) : 0) + (sp.adj ? W.adj : 0) + (hasNeg ? W.neg : 0);
+  const A = (sp.pos ? (sp.pos.w||1) : 0) + (sp.notPos ? (sp.notPos.w||1) : 0) + (sp.adj ? W.adj : 0) + (hasNeg ? W.neg : 0);
   const score = S + M + A;
   // Tipo di regola: 'pos' = usa un criterio di POSIZIONE; 'rel' = relazione con le celle vicine; 'stim' = solo stimoli.
-  const kind = sp.pos ? "pos" : (sp.adj ? "rel" : "stim");
+  const kind = sp.pos || sp.notPos ? "pos" : (sp.adj ? "rel" : "stim");
   const base = sp.pred ? (sp.pred.any ? "any" : "p:"+sp.pred.np) : "s:"+[...sp.syms].sort().join("|");
   return { text, matches, tier: gridTierFromScore(score), kind, score, parts:{S, M, A}, base, axes, ck };
 }
@@ -428,7 +428,7 @@ function specToRule(sp){
 // Estrae a caso una specifica. Il filtro sui conteggi (4-14) è a valle. `feat` elenca gli
 // attributi extra attivi in questa griglia (stile del bordo, dimensione: dipendono dal livello).
 function sampleSpec(symbols, famPreds, F, B, I, feat){
-  const sp = { syms:null, pred:null, fill:null, fillState:null, border:null, ink:null, bstyle:null, size:null, pos:null, adj:null, rel:null, notFill:null, notBorder:null, notInk:null };
+  const sp = { syms:null, pred:null, fill:null, fillState:null, border:null, ink:null, bstyle:null, size:null, pos:null, adj:null, rel:null, notFill:null, notBorder:null, notInk:null, notPos:null };
   const r = Math.random();
   // Criterio "intermedio": simbolo (o proprietà della famiglia) + UNA sola caratteristica, a
   // valore singolo. Richiesti in numero maggiore da Rodrigo (prima i criteri con 3+ caratteristiche
@@ -469,7 +469,7 @@ function sampleSpec(symbols, famPreds, F, B, I, feat){
   if(Math.random()<0.60) feats.push("border");
   if(Math.random()<0.30) feats.push("ink");
   if(Math.random()<0.50) feats.push("pos");
-  if(Math.random()<0.25) feats.push("neg");
+  if(Math.random()<0.38) feats.push("neg");   // più eccezioni «tranne…» (richiesta di Rodrigo, 2 dic 2026)
   if(feat.bStyles && Math.random()<0.30) feats.push("bstyle");
   if(feat.sizes && Math.random()<0.35) feats.push("size");
   if(Math.random()<0.10) feats.push("adj");
@@ -495,9 +495,14 @@ function sampleSpec(symbols, famPreds, F, B, I, feat){
   }
   // (adiacenza e negazione nella stessa regola non si combinano: troppo pesante da applicare)
   if(feats.includes("neg") && !sp.adj){
-    // la negazione riguarda un asse su cui non c'è già un vincolo positivo
-    const axes = [["notFill",F,sp.fill],["notBorder",B,sp.border],["notInk",I,sp.ink]].filter(a=>!a[2]);
-    if(axes.length){ const [key,pool] = pick(axes); sp[key] = [pick(pool).name]; }
+    // l'eccezione riguarda un asse su cui non c'è già un vincolo positivo; un terzo delle volte è di POSIZIONE
+    // («tranne nelle righe 1–2»), purché la regola non abbia già una posizione
+    const posEx = (feat.posOptions||[]).filter(o => /^(nell|sull|al centro)/.test(o.text) && !/oppure/.test(o.text));
+    if(!sp.pos && posEx.length && Math.random()<0.35) sp.notPos = pick(posEx);
+    else {
+      const axes = [["notFill",F,sp.fill],["notBorder",B,sp.border],["notInk",I,sp.ink]].filter(a=>!a[2]);
+      if(axes.length){ const [key,pool] = pick(axes); sp[key] = [pick(pool).name]; }
+    }
   }
   return sp;
 }
@@ -525,7 +530,7 @@ const BORDER_STYLE_POOL = [{name:"continuo"}, {name:"tratteggiato"}, {name:"punt
 //    "identici alla cella a destra/sotto".
 // Ogni regola porta `answer` (testo mostrato con "Mostra risposta") e `count` = celle evidenziate
 // (sempre 4-14, come le altre). kind 'var' (o 'rel' per le relazionali): vedi selectRules.
-const GRID_VAR_MIN_LEVEL = { skip:8, rows:10, either:12, exclude:14, whichrow:16, double:18, sameNb:20, compare:22, dirRel:24 };
+const GRID_VAR_MIN_LEVEL = { exclude:8, rows:10, either:12, sum:14, whichrow:16, double:18, diff:20, sameNb:20, compare:22, dirRel:24 };
 function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const attr = () => {
     const opts = [
@@ -545,15 +550,18 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const kinds = Object.keys(GRID_VAR_MIN_LEVEL).filter(inLevel);
   if(!kinds.length) return null;
   const vk = pick(kinds);
-  const A = attr(), Bt = attr();
-  if(vk!=="skip" && vk!=="rows" && vk!=="whichrow" && vk!=="sameNb" && (A.key===Bt.key || A.axis===Bt.axis)) return null;
+  const A = attr();
+  let Bt = attr();
+  if(vk==="sum" || vk==="diff"){ for(let i=0; i<14 && (Bt.axis!==A.axis || Bt.key===A.key); i++) Bt = attr(); }   // due valori dello stesso attributo
+  if(vk==="sum" || vk==="diff"){ if(A.key===Bt.key || A.axis!==Bt.axis) return null; }   // somma e differenza: due valori dello STESSO attributo (gruppi separati)
+  else if(vk!=="rows" && vk!=="whichrow" && vk!=="sameNb" && (A.key===Bt.key || A.axis===Bt.axis)) return null;
   const cnt = f => cells.filter(f).length;
   const reading = cells; // già in ordine di lettura (riga per riga, da sinistra a destra)
   const attrS = a => ({ sym:0.5, fill:1, border:1, ink:1.5, size:1.5 }[a.axis] || 1);
   const ckOf = a => (a.axis==="fill"||a.axis==="border"||a.axis==="ink") && a.key!=="fvoid" ? [a.axis+":"+a.key.slice(1)] : [];
   const baseOf = a => a.axis==="sym" ? "s:"+a.key.slice(1) : "v:"+vk+":"+a.key;
   const mk = (o) => {
-    const two = ["exclude","either","double","compare","dirRel"].includes(vk);
+    const two = ["exclude","either","double","compare","dirRel","sum","diff"].includes(vk);
     const S = vk==="sameNb" ? ({ fill:1, border:1, sym:0.5 }[o.nbKey.split("-")[0]]) : attrS(A) + (two ? attrS(Bt) : 0);
     const M = two ? GRID_SCORE_W.cond : 0;
     const Ab = GRID_VAR_ABSTRACTION[vk];
@@ -565,17 +573,17 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   if(vk==="exclude"){
     const f = c => A.f(c) && !Bt.f(c), n = cnt(f);
     if(!inRange(n) || cnt(A.f)===n) return null;
-    return mk({ vk, text:`Conta ${noun(A)}, esclusi ${those(Bt)}.`, matches:f, count:n });
+    return mk({ vk, text:`Conta ${noun(A)}, tranne ${those(Bt)}.`, matches:f, count:n });
   }
   if(vk==="either"){
     const f = c => A.f(c) || Bt.f(c), n = cnt(f);
     if(!inRange(n)) return null;
-    return mk({ vk, text:`Conta ${noun(A)} oppure ${those(Bt)} (chi rispetta entrambe le condizioni si conta una volta sola).`, matches:f, count:n });
+    return mk({ vk, text:`Conta ${noun(A)} o ${those(Bt)} (ognuno una volta sola).`, matches:f, count:n });
   }
   if(vk==="double"){
     const a = cnt(A.f), b = cnt(Bt.f);
     if(!inRange(a) || !inRange(b)) return null;
-    const rule = mk({ vk, text:`Conta separatamente, tenendo due totali: quanti sono ${noun(A)} e quanti ${those(Bt)}.`,
+    const rule = mk({ vk, text:`Due totali: ${noun(A)} e ${those(Bt)}.`,
       matches:c=>A.f(c)||Bt.f(c), count:Math.max(a,b), answer:`${a} e ${b}` });
     // i due gruppi separati servono al lettore a tocco (due passaggi); non elencabile: non entra nel materiale salvato
     Object.defineProperty(rule, "groups", { value:[{ label:noun(A), f:A.f }, { label:noun(Bt), f:Bt.f }] });
@@ -584,24 +592,34 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   if(vk==="compare"){
     const a = cnt(A.f), b = cnt(Bt.f);
     if(!inRange(a) || !inRange(b) || Math.abs(a-b)<2) return null;
-    return mk({ vk, text:`Quali sono più numerosi: ${noun(A)} o ${those(Bt)}? Di quanti?`,
+    return mk({ vk, text:`Più numerosi: ${noun(A)} o ${those(Bt)}? Di quanti?`,
       matches:c=>A.f(c)||Bt.f(c), count:Math.max(a,b),
       answer:`${a>b ? A.np : Bt.np} (${Math.max(a,b)} contro ${Math.min(a,b)}, differenza ${Math.abs(a-b)})` });
   }
-  if(vk==="skip"){
-    const k = 1 + rnd(3), base = cells.filter(A.f);
-    const n = base.length - k;
-    if(!inRange(n)) return null;
-    const keep = new Set(base.slice(k));
-    return mk({ vk, text:`Conta ${noun(A)}, saltando ${k===1 ? "il primo che incontri" : "i primi "+k+" che incontri"} (si legge da sinistra a destra, riga per riga).`,
-      matches:c=>keep.has(c), count:n });
+  if(vk==="sum"){
+    // somma di due conteggi su gruppi SEPARATI (nessuna cella in comune: altrimenti il totale non sarebbe la somma)
+    const a = cnt(A.f), b = cnt(Bt.f), both = cnt(c=>A.f(c)&&Bt.f(c)), r = a+b;
+    if(both || a<3 || b<3 || r>14) return null;
+    const rule = mk({ vk, text:`Somma: quanti ${A.np} + quanti ${Bt.np}.`, touchText:`Tocca ${noun(A)} e ${those(Bt)}.`,
+      matches:c=>A.f(c)||Bt.f(c), count:r, result:r, answer:`${a} + ${b} = ${r}` });
+    Object.defineProperty(rule, "groups", { value:[{ label:A.np, f:A.f }, { label:Bt.np, f:Bt.f }] });
+    return rule;
+  }
+  if(vk==="diff"){
+    // sottrazione fra due conteggi: il risultato è sempre tra 2 e 10 (mai nullo né negativo)
+    const a = cnt(A.f), b = cnt(Bt.f), r = a-b;
+    if(a<5 || a>14 || b<2 || r<2 || r>10) return null;
+    const rule = mk({ vk, text:`Differenza: quanti ${A.np} meno quanti ${Bt.np}.`,
+      matches:c=>A.f(c)||Bt.f(c), count:Math.max(a,b), result:r, answer:`${a} − ${b} = ${r}` });
+    Object.defineProperty(rule, "groups", { value:[{ label:noun(A), f:A.f }, { label:those(Bt), f:Bt.f }] });
+    return rule;
   }
   if(vk==="rows"){
     const byRow = Math.random()<0.6, lines = byRow ? rows : cols;
     const set = new Set(cells.filter(A.f).map(c=>byRow ? c.row : c.col));
     const n = set.size, total = cnt(A.f);
     if(!inRange(total) || n<3 || n>=lines) return null;
-    return mk({ vk, text:`In quante ${byRow?"righe":"colonne"} compare almeno un elemento ${A.axis==="sym"?A.np:A.np}?`,
+    return mk({ vk, text:`In quante ${byRow?"righe":"colonne"} compare almeno un elemento ${A.np}?`,
       matches:A.f, count:total, answer:`${n} ${byRow?"righe":"colonne"} (${total} elementi in tutto)` });
   }
   if(vk==="whichrow"){
@@ -610,7 +628,7 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
     const mx = Math.max(...per), total = per.reduce((x,y)=>x+y,0);
     if(!inRange(total) || mx<2 || per.filter(v=>v===mx).length!==1) return null;
     const li = per.indexOf(mx);
-    return mk({ vk, text:`Quale ${byRow?"riga":"colonna"} contiene più elementi ${A.np}? (contali ${byRow?"riga per riga":"colonna per colonna"}).`,
+    return mk({ vk, text:`Quale ${byRow?"riga":"colonna"} ha più elementi ${A.np}?`,
       matches:A.f, count:total, answer:`${byRow?"riga":"colonna"} ${li+1} (${mx} elementi)` });
   }
   if(vk==="sameNb"){
@@ -619,15 +637,15 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
     const eq = t==="sym" ? (c,n)=>c.sym===n.sym : (t==="fill" ? (c,n)=>c.fill && c.fill===n.fill : (c,n)=>c.border===n.border);
     const f = c => c[dir] && eq(c, c[dir]), n = cnt(f);
     if(!inRange(n)) return null;
-    const what = t==="sym" ? "lo stesso simbolo" : (t==="fill" ? "lo stesso colore di sfondo" : "lo stesso colore di bordo");
-    return mk({ vk, kind:"rel", nbKey:t+"-"+dir, text:`Conta gli elementi che hanno ${what} della cella subito ${w}.`, matches:f, count:n });
+    const what = t==="sym" ? "lo stesso simbolo" : (t==="fill" ? "lo stesso sfondo" : "lo stesso bordo");
+    return mk({ vk, kind:"rel", nbKey:t+"-"+dir, text:`Conta chi ha ${what} della cella ${w}.`, matches:f, count:n });
   }
   if(vk==="dirRel"){
     const dirs = [["right","subito a destra"],["left","subito a sinistra"],["below","subito sotto"],["above","subito sopra"]];
     const [dk, dw] = pick(dirs);
     const f = c => A.f(c) && c[dk] && Bt.f(c[dk]), n = cnt(f);
     if(!inRange(n)) return null;
-    return mk({ vk, kind:"rel", text:`Conta ${noun(A)} che hanno ${dw} un elemento ${Bt.axis==="sym"?Bt.np:Bt.np}.`, matches:f, count:n });
+    return mk({ vk, kind:"rel", text:`Conta ${noun(A)} con ${dw} un elemento ${Bt.np}.`, matches:f, count:n });
   }
   return null;
 }
@@ -745,7 +763,7 @@ function selectRulesByScore(evaluated, effLevel, N=10){
   const pool = evaluated.filter(r => r.count>=4 && r.count<=14 && r.parts.A <= amax+1e-9);
   let best = null;
   for(let rep=0; rep<4; rep++){
-    const chosen = [], usedCount = {}, baseUse = {}, ckUse = {}, vks = new Set();
+    const chosen = [], usedCount = {}, baseUse = {}, ckUse = {}, vks = {};
     let nPos = 0, nStim = 0, nColor = 0, nA2 = 0, nA3 = 0, nRel = 0, cost = 0;
     for(let i=0; i<N; i++){
       const need = cmin - nColor, mustColor = need >= N - i;
@@ -754,7 +772,7 @@ function selectRulesByScore(evaluated, effLevel, N=10){
         if(chosen.includes(r)) continue;
         const colored = r.ck.length>0;
         if(mustColor && !colored) continue;
-        if(r.vk && vks.has(r.vk)) continue;
+        if(r.vk && (vks[r.vk]||0) >= (GRID_VAR_CAP[r.vk]||1)) continue;
         if(r.parts.A>=2 && nA2>=capA2) continue;
         if(r.parts.A>=3 && nA3>=capA3) continue;
         if(r.kind==="rel" && nRel>=capRel) continue;
@@ -772,7 +790,7 @@ function selectRulesByScore(evaluated, effLevel, N=10){
       usedCount[bi.count] = (usedCount[bi.count]||0)+1;
       baseUse[bi.base] = (baseUse[bi.base]||0)+1;
       bi.ck.forEach(k=>{ ckUse[k] = (ckUse[k]||0)+1; });
-      if(bi.vk) vks.add(bi.vk);
+      if(bi.vk) vks[bi.vk] = (vks[bi.vk]||0)+1;
       if(bi.kind==="pos") nPos++; else if(bi.kind==="stim") nStim++; else if(bi.kind==="rel") nRel++;
       if(bi.ck.length) nColor++;
       if(bi.parts.A>=2) nA2++; if(bi.parts.A>=3) nA3++;

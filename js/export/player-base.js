@@ -7,7 +7,8 @@
 // Codice che finisce DENTRO la pagina prodotta, prima di quello del singolo esercizio.
 const TOUCH_PLAYER_BASE_JS = `var started=false, wl=null;
 var msg=document.getElementById("msg"), prog=document.getElementById("prog");
-function fs(){ var d=document,e=d.documentElement; if(d.fullscreenElement||d.webkitFullscreenElement){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); } else { var r=e.requestFullscreen||e.webkitRequestFullscreen; if(r){ try{ var p=r.call(e); if(p&&p.catch){p.catch(function(){});} }catch(x){} } } }
+function fs(){ var d=document,e=d.documentElement; if(d.fullscreenElement||d.webkitFullscreenElement){ (d.exitFullscreen||d.webkitExitFullscreen).call(d); } else { var r=e.requestFullscreen||e.webkitRequestFullscreen; if(r){ try{ var p=r.call(e); if(p&&p.catch){p.catch(function(){ fsNo(); });} }catch(x){ fsNo(); } } else fsNo(); } }
+function fsNo(){ var m=document.getElementById("bf"); if(!m) return; var o=m.textContent; m.textContent="Non disponibile: usa «Aggiungi a Home»"; setTimeout(function(){ m.textContent=o; },4000); }
 document.getElementById("bf").addEventListener("click",function(ev){ ev.stopPropagation(); fs(); });
 document.addEventListener("keydown",function(e){ if(e.key==="f"||e.key==="F") fs(); });
 function keepAwake(){ try{ if(navigator.wakeLock){ navigator.wakeLock.request("screen").then(function(l){ wl=l; l.addEventListener("release",function(){ wl=null; }); }).catch(function(){}); } }catch(x){} }

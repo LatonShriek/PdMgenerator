@@ -16,8 +16,8 @@
 // La cornice (avvio, schermo intero, riepilogo, download) è in player-base.js.
 
 // Consegne a cui non si risponde toccando le celle: confronto fra due gruppi, «in quante righe/colonne» e
-// «quale riga/colonna». Nel lettore vengono sostituite con altre consegne sulla STESSA griglia.
-const GRID_TOUCH_EXCLUDED = ["compare","rows","whichrow"];
+// «quale riga/colonna», e la differenza fra due conteggi. Nel lettore vengono sostituite con altre consegne sulla STESSA griglia.
+const GRID_TOUCH_EXCLUDED = ["compare","rows","whichrow","diff"];
 
 // Candidate sulla stessa griglia, ricostruite dalle celle (simboli, colori e attributi presenti).
 function griglieTouchCandidates(s, level){
@@ -50,8 +50,8 @@ function griglieTouchCandidates(s, level){
 
 // Le consegne usate dal lettore, a coppie {tap, num}: la consegna in modo «tocco» e quella in modo «numero» (di norma la
 // stessa). Quelle non adatte al tocco sono sostituite da consegne di punteggio il più possibile vicino (entro
-// l'astrazione ammessa dal livello, senza quasi-doppioni): il numero di consegne resta lo stesso. Fa eccezione «in quante
-// righe/colonne», che ha per risposta un numero: in modo «numero» resta com'è e la sostituta vale solo per il tocco.
+// l'astrazione ammessa dal livello, senza quasi-doppioni): il numero di consegne resta lo stesso. Fanno eccezione «in quante
+// righe/colonne» e la differenza, che hanno per risposta un numero: in modo «numero» resta com'è e la sostituta vale solo per il tocco.
 // La scelta si ricorda, così «Avvia» e «Scarica» producono le stesse consegne.
 const griglieTouchCache = new WeakMap();
 function griglieTaskCache(s, level){
@@ -75,7 +75,7 @@ function griglieTaskCache(s, level){
         }
         if(best) break;
       }
-      if(best){ kept.push(best); pairs.push({ tap:best, num: old.vk==="rows" ? old : best }); }
+      if(best){ kept.push(best); pairs.push({ tap:best, num: old.vk==="rows" || old.vk==="diff" ? old : best }); }
     });
   }
   pairs.sort((a,b)=>a.tap.score-b.tap.score);
@@ -87,7 +87,7 @@ function griglieTaskPairs(s, level){ return griglieTaskCache(s, level).pairs; }
 function griglieTouchRules(s, level){ return griglieTaskCache(s, level).rules; }
 
 function griglieTouchText(t){
-  return t.replace(/^Conta /, "Tocca ").replace("si conta una volta sola", "si tocca una volta sola");
+  return t.replace(/^Conta /, "Tocca ").replace("ognuno una volta sola", "ognuno una volta sola");
 }
 // Una consegna → uno o due passaggi, ciascuno con il proprio insieme di celle giuste.
 function griglieTouchTask(r, cells){
@@ -95,7 +95,7 @@ function griglieTouchTask(r, cells){
   if(r.vk==="double"){
     return { steps: r.groups.map((g,n)=>({ text:`Passaggio ${n+1} di 2: tocca ${g.label}.`, set:indices(g.f) })) };
   }
-  return { steps: [{ text: griglieTouchText(r.text), set: indices(r.matches) }] };
+  return { steps: [{ text: r.touchText || griglieTouchText(r.text), set: indices(r.matches) }] };
 }
 
 // La stessa consegna in modo «numero»: testo e una o due caselle, ciascuna con il totale giusto e le celle da
@@ -106,6 +106,9 @@ function griglieNumberTask(r, cells){
     return { text:r.text, fields: r.groups.map(g=>{ const set = indices(g.f); return { label:g.label, n:set.length, set }; }) };
   }
   const set = indices(r.matches);
+  if(r.vk==="sum" || r.vk==="diff"){
+    return { text:r.text, calc:true, fields:[{ label: r.vk==="sum" ? "somma" : "differenza", n:r.result, set }] };
+  }
   if(r.vk==="rows"){
     const byRow = /^In quante righe/.test(r.text);
     return { text:r.text, lines:true, fields:[{ label: byRow ? "numero di righe" : "numero di colonne",
@@ -254,7 +257,7 @@ function griglieBuildPlayerHtml(deck, level, risposta){
 #play{left:2px;right:4px;top:3px;bottom:3px;display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr) auto;column-gap:6px;row-gap:4px}
 #mid{display:contents}
 #area{grid-column:1;grid-row:1/-1}
-#task{grid-column:2;grid-row:1;margin-top:clamp(54px,11vh,92px);font-size:clamp(14px,2.5vh,20px);line-height:1.2;padding:0;overflow-wrap:break-word}
+#task{grid-column:2;grid-row:1;margin-top:clamp(54px,11vh,92px);font-size:clamp(15px,min(calc(var(--side) / 8.5),3.6vh),26px);line-height:1.2;padding:0;overflow-wrap:break-word}
 #pad{grid-column:2;grid-row:2;width:100%;gap:4px;justify-content:safe center;overflow:auto}
 #boxes{flex-direction:row;gap:4px}
 .box{padding:1px 3px;border-width:2px;min-width:0}
@@ -298,8 +301,13 @@ function build(){
   grid.innerHTML="";
   paintPad();   // le caselle occupano spazio: vanno disegnate prima di misurare quello che resta alla griglia
   var wide=window.matchMedia(WIDE).matches;
+  var base=0;
+  if(wide){ var nm=cur()==="numero"; base=Math.round(Math.max(nm?168:132, Math.min(nm?230:190, innerWidth*(nm?0.17:0.13)))); document.documentElement.style.setProperty("--side", base+"px"); }
   var gap=wide?2:4, NW=wide?18:26, NH=wide?18:24, W=area.clientWidth, H=area.clientHeight;
   var T=Math.floor(Math.min((W-NW-gap*s.cols)/s.cols, (H-NH-gap*s.rows)/s.rows));
+  // tablet in orizzontale: lo spazio che la griglia (limitata dall'altezza) lascia libero va alla colonna delle consegne,
+  // che così ha scritte più grandi
+  if(wide){ var room=Math.floor(W+base-(NW+s.cols*(T+gap))-12); var side=Math.max(base, Math.min(room, cur()==="numero" ? 300 : 280)); document.documentElement.style.setProperty("--side", side+"px"); }
   var D=Math.max(16, T-6), NF=Math.max(13,Math.min(22,Math.round(T*0.22)));
   grid.style.gap=gap+"px";
   grid.style.gridTemplateColumns=NW+"px repeat("+s.cols+","+T+"px)";
