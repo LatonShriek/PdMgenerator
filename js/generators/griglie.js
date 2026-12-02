@@ -325,7 +325,7 @@ function buildPosOptions(rows, cols){
 // in modo lineare col livello; l'astrazione massima ammessa, la quota di consegne con colori e le ripetizioni
 // dello stesso criterio sono regolate qui sotto.
 const GRID_SCORE_W = { symAlt:1, pred:0.5, fill:1, border:1, ink:1.5, size:1.5, bstyle:2, fillState:1, alt:0.5, cond:1, adj:2.5, neg:2 };
-const GRID_VAR_ABSTRACTION = { exclude:1.5, either:1.5, rows:2, sum:2.5, whichrow:3, double:3, diff:3, sameNb:3.5, compare:3.5, dirRel:4 };
+const GRID_VAR_ABSTRACTION = { exclude:1.5, either:1.5, rows:2, sum:2.5, whichrow:3, double:3, diff:3, sameNb:3.5, compare:3.5, dirRel:4, rowsWith:3.3, cond:3.6 };
 const GRID_SCORE_MU = [1.0, 6.0];       // punteggio medio per consegna: livello 1 → 32 (lineare)
 const GRID_SCORE_SPREAD = [1.0, 2.4];   // semi-ampiezza della rampa dentro la griglia (prima consegna = media − spread, ultima = media + spread)
 const GRID_COLOR_SHARE = [0.5, 0.7];    // quota minima di consegne che usano sfondo/bordo/colore del simbolo
@@ -530,7 +530,7 @@ const BORDER_STYLE_POOL = [{name:"continuo"}, {name:"tratteggiato"}, {name:"punt
 //    "identici alla cella a destra/sotto".
 // Ogni regola porta `answer` (testo mostrato con "Mostra risposta") e `count` = celle evidenziate
 // (sempre 4-14, come le altre). kind 'var' (o 'rel' per le relazionali): vedi selectRules.
-const GRID_VAR_MIN_LEVEL = { exclude:8, rows:10, either:12, sum:14, whichrow:16, double:18, diff:20, sameNb:20, compare:22, dirRel:24 };
+const GRID_VAR_MIN_LEVEL = { exclude:8, rows:10, either:12, sum:14, whichrow:16, double:18, diff:20, sameNb:20, compare:22, dirRel:24, rowsWith:24, cond:26 };
 function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const attr = () => {
     const opts = [
@@ -552,8 +552,8 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const vk = pick(kinds);
   const A = attr();
   let Bt = attr();
-  if(vk==="sum" || vk==="diff"){ for(let i=0; i<14 && (Bt.axis!==A.axis || Bt.key===A.key); i++) Bt = attr(); }   // due valori dello stesso attributo
-  if(vk==="sum" || vk==="diff"){ if(A.key===Bt.key || A.axis!==Bt.axis) return null; }   // somma e differenza: due valori dello STESSO attributo (gruppi separati)
+  if(vk==="sum" || vk==="diff" || vk==="cond"){ for(let i=0; i<14 && (Bt.axis!==A.axis || Bt.key===A.key); i++) Bt = attr(); }   // due valori dello stesso attributo
+  if(vk==="sum" || vk==="diff" || vk==="cond"){ if(A.key===Bt.key || A.axis!==Bt.axis) return null; }   // somma e differenza: due valori dello STESSO attributo (gruppi separati)
   else if(vk!=="rows" && vk!=="whichrow" && vk!=="sameNb" && (A.key===Bt.key || A.axis===Bt.axis)) return null;
   const cnt = f => cells.filter(f).length;
   const reading = cells; // già in ordine di lettura (riga per riga, da sinistra a destra)
@@ -561,7 +561,7 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const ckOf = a => (a.axis==="fill"||a.axis==="border"||a.axis==="ink") && a.key!=="fvoid" ? [a.axis+":"+a.key.slice(1)] : [];
   const baseOf = a => a.axis==="sym" ? "s:"+a.key.slice(1) : "v:"+vk+":"+a.key;
   const mk = (o) => {
-    const two = ["exclude","either","double","compare","dirRel","sum","diff"].includes(vk);
+    const two = ["exclude","either","double","compare","dirRel","sum","diff","rowsWith","cond"].includes(vk);
     const S = vk==="sameNb" ? ({ fill:1, border:1, sym:0.5 }[o.nbKey.split("-")[0]]) : attrS(A) + (two ? attrS(Bt) : 0);
     const M = two ? GRID_SCORE_W.cond : 0;
     const Ab = GRID_VAR_ABSTRACTION[vk];
@@ -595,6 +595,26 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
     return mk({ vk, text:`Più numerosi: ${noun(A)} o ${those(Bt)}? Di quanti?`,
       matches:c=>A.f(c)||Bt.f(c), count:Math.max(a,b),
       answer:`${a>b ? A.np : Bt.np} (${Math.max(a,b)} contro ${Math.min(a,b)}, differenza ${Math.abs(a-b)})` });
+  }
+  if(vk==="rowsWith"){
+    // «Conta X solo nelle righe che contengono almeno un Y»: due condizioni da tenere insieme (livelli alti)
+    const rowHas = Array(rows).fill(false); cells.forEach(c=>{ if(Bt.f(c)) rowHas[c.row] = true; });
+    const f = c => A.f(c) && rowHas[c.row], n = cnt(f);
+    if(!inRange(n) || cnt(A.f)===n || rowHas.every(Boolean)) return null;
+    return mk({ vk, text:`Conta ${noun(A)} solo nelle righe che contengono almeno un elemento ${Bt.np}.`, matches:f, count:n });
+  }
+  if(vk==="cond"){
+    // «Se in riga 3 ci sono più X che Y, conta P; altrimenti Q»: prima si decide, poi si conta (livelli alti)
+    const X = attr(); let Y = attr();
+    for(let i=0; i<14 && Y.key===X.key; i++) Y = attr();
+    if(X.key===Y.key) return null;
+    const r = rnd(rows), ca = cells.filter(c=>c.row===r && A.f(c)).length, cb = cells.filter(c=>c.row===r && Bt.f(c)).length;
+    if(ca===cb || ca+cb<2) return null;
+    const f = ca>cb ? X.f : Y.f, n = cnt(f);
+    if(!inRange(n)) return null;
+    return mk({ vk, text:`Se nella riga ${r+1} ci sono più ${those(A)} che ${those(Bt)}, conta ${noun(X)}; altrimenti ${noun(Y)}.`,
+      touchText:`Se nella riga ${r+1} ci sono più ${those(A)} che ${those(Bt)}, tocca ${noun(X)}; altrimenti ${noun(Y)}.`,
+      matches:f, count:n, answer:`nella riga ${r+1}: ${ca} contro ${cb}, quindi ${ca>cb ? noun(X) : noun(Y)} (${n})` });
   }
   if(vk==="sum"){
     // somma di due conteggi su gruppi SEPARATI (nessuna cella in comune: altrimenti il totale non sarebbe la somma)
