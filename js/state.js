@@ -30,6 +30,7 @@ const state = {
   griglieSlidePerRegola:false,
   griglieRisposta:"tocco",
   griglieAiuto:true,
+  griglieCambio:true,
   griglieIstruzione:"sempre",
   griglieRileggi:"",
   classificazioniItemsOverride:null,

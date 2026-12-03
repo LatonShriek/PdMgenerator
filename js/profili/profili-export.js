@@ -19,7 +19,8 @@
       ["griglieColsOverride", "Numero di colonne", "intero", 4, 14],
       ["griglieNRichiesteOverride", "Numero di consegne (richieste) sulla griglia", "intero", 4, 30],
       ["griglieSlidePerRegola", "PowerPoint: una slide per regola", "si-no"],
-      ["griglieRisposta", "Lettore HTML: modo di risposta", "scelta", ["tocco", "numero"]],
+      ["griglieRisposta", "Lettore HTML: modo di risposta", "scelta", ["tocco", "numero", "contatocca"]],
+      ["griglieCambio", "Lettore HTML: si può passare da tocco a numero", "si-no"],
       ["griglieAiuto", "Lettore HTML: dopo un errore di conteggio si può passare al tocco", "si-no"],
       ["griglieIstruzione", "Lettore HTML: consegna", "scelta", ["sempre", "nascosta"]],
       ["griglieRileggi", "Lettore HTML: riletture della consegna (vuoto = libere)", "intero", 0, 99]

@@ -62,3 +62,5 @@ Pannello dedicato (per ogni esercizio a livelli, non per il Fascicolo):
 - **Testi più brevi** («Conta X, tranne Y.», «Due totali: X e Y.»), eccezioni «tranne nelle colonne 1–3 / tranne quelli con sfondo…».
 - **Nuove regole**, solo ai livelli alti: somma (liv. 14), differenza (20), «solo nelle righe che contengono almeno un Y» (24), «Se in riga r ci sono più X che Y, conta…; altrimenti…» (26). Tolte «saltando i primi k» e «righe dispari + colonne pari».
 - **Opzioni del lettore HTML** (valori di partenza nel generatore e per profilo/gruppo; modificabili alla schermata di avvio): modo di risposta (tocco/numero), passaggio al tocco dopo un errore, consegna sempre visibile o nascosta appena si risponde con «Rileggi» a numero libero; le riletture compaiono nel riepilogo.
+
+- **Lettore griglie, aggiunte (3 dic 2026, v28):** nuovo modo di risposta «prima il numero, poi tocca le celle» (`contatocca`: finito il numero si toccano comunque le celle; il riepilogo dà l'esito del tocco), e casella per nascondere il pulsante di passaggio tocco↔numero. Entrambi si scelgono nel generatore, per profilo/gruppo e alla schermata di avvio.

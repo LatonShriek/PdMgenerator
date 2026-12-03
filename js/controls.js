@@ -145,10 +145,10 @@ const EX_CONTROLS = {
     ansLabel.appendChild(document.createTextNode("Nel lettore il paziente"));
     const ansSel = document.createElement("select");
     ansSel.id = "griglieRisposta";
-    [["tocco","tocca le celle (più semplice)"],["numero","scrive il numero (se sbaglia, può passare al tocco)"]].forEach(([v,t])=>{
+    [["tocco","tocca le celle (più semplice)"],["numero","scrive il numero (se sbaglia, può passare al tocco)"],["contatocca","prima scrive il numero, poi tocca le celle"]].forEach(([v,t])=>{
       const o = document.createElement("option"); o.value = v; o.textContent = t; ansSel.appendChild(o);
     });
-    ansSel.value = griglieRispostaMode(state.griglieRisposta);
+    ansSel.value = griglieRispostaValore(state.griglieRisposta);
     ansSel.addEventListener("change", e=>{ state.griglieRisposta = e.target.value; });
     ansLabel.appendChild(ansSel);
     wrap.appendChild(ansLabel);
@@ -169,7 +169,11 @@ const EX_CONTROLS = {
     const reIn = document.createElement("input"); reIn.type = "number"; reIn.id = "griglieRileggi"; reIn.min = 0; reIn.max = 99; reIn.placeholder = "libere"; reIn.style.width = "5em"; reIn.value = state.griglieRileggi;
     reIn.addEventListener("change", e=>{ state.griglieRileggi = e.target.value; });
     reLab.append(document.createTextNode("riletture per consegna"), reIn);
-    optRow.append(helpLab, istrLab, reLab);
+    const swLab = document.createElement("label"); swLab.style.cssText = "display:flex; align-items:center; gap:6px;";
+    const swCb = document.createElement("input"); swCb.type = "checkbox"; swCb.id = "griglieCambio"; swCb.checked = state.griglieCambio!==false;
+    swCb.addEventListener("change", e=>{ state.griglieCambio = e.target.checked; });
+    swLab.append(swCb, document.createTextNode("può passare da tocco a numero"));
+    optRow.append(helpLab, swLab, istrLab, reLab);
     wrap.appendChild(optRow);
     const touchRow = document.createElement("div");
     touchRow.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;";
