@@ -295,7 +295,9 @@ function griglieBuildPlayerHtml(deck, level, risposta, opzioni){
 #scelta button{min-width:0;min-height:48px;font-size:clamp(14px,2.2vh,19px);padding:3px 6px}
 }`,
     body: `<div id="play"><div id="task"></div><div id="mid"><div id="area"><div id="grid"></div></div><div id="pad"><div id="boxes"></div><div id="keys"></div></div></div><div id="bar"><div id="fb" aria-live="polite"></div><button id="ok" type="button">Conferma</button><div id="scelta"><button id="s1" type="button"></button><button id="s2" type="button"></button></div></div></div>`,
-    script: `var SL=${data}, START="${mode}", WIDE="${GRID_WIDE_QUERY}", HELPOK=${op.aiuto}, CT=${ct}, SW=${op.cambio}, HIDE=${op.nascosta}, RELIM=${op.rileggi===""?-1:op.rileggi};
+    script: `var GRID_BSTYLE_SAMPLE=${JSON.stringify(GRID_BSTYLE_SAMPLE)};
+${gridBorderSampleHtml.toString()}
+var SL=${data}, START="${mode}", WIDE="${GRID_WIDE_QUERY}", HELPOK=${op.aiuto}, CT=${ct}, SW=${op.cambio}, HIDE=${op.nascosta}, RELIM=${op.rileggi===""?-1:op.rileggi};
 var TASKS=[]; SL.forEach(function(s,g){ s.tasks.forEach(function(t){ TASKS.push({g:g, steps:t.steps, num:t.num, noHelp:t.noHelp}); }); });
 var grid=document.getElementById("grid"), area=document.getElementById("area"), taskEl=document.getElementById("task"), fb=document.getElementById("fb"), okBtn=document.getElementById("ok"), play=document.getElementById("play");
 var boxes=document.getElementById("boxes"), keys=document.getElementById("keys"), modeBtn=document.getElementById("bm"), s1=document.getElementById("s1"), s2=document.getElementById("s2");
@@ -321,7 +323,7 @@ function hideText(){ if(HIDE&&txtOn){ txtOn=false; build(); } }
 function build(){
   var s=SL[TASKS[ti].g];
   play.classList.toggle("num", cur()==="numero");
-  taskEl.textContent= cur()==="numero" ? numTask().text : step().text;
+  taskEl.innerHTML=gridBorderSampleHtml(String(cur()==="numero" ? numTask().text : step().text).replace(/&/g,"&amp;").replace(/</g,"&lt;"));
   grid.innerHTML="";
   paintPad();   // le caselle occupano spazio: vanno disegnate prima di misurare quello che resta alla griglia
   var wide=window.matchMedia(WIDE).matches;

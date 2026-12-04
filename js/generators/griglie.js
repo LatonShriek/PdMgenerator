@@ -349,6 +349,19 @@ function gridColorMin(effLevel, N=10){ const t = levelT(effLevel); return Math.r
 // adiacenza a una cella con un certo sfondo o bordo, identità con il simbolo subito a destra o
 // sotto, ed eventualmente UNA negazione ("ma non con bordo blu"). Testo, funzione di conteggio e
 // gradino di complessità derivano tutti dalla stessa specifica.
+// Nomi dello stile del bordo come si LEGGONO nelle consegne (i valori interni non cambiano): «tratteggiato» e
+// «puntinato» si confondevano. Accanto al nome, a schermo, si disegna un piccolo campione del bordo.
+const GRID_BSTYLE_WORDS = { continuo:"continuo", tratteggiato:"a trattini", puntinato:"a puntini" };
+const GRID_BSTYLE_SAMPLE = {
+  trattini:'stroke-width="3" stroke-dasharray="5.6 3.82"',
+  puntini:'stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0 7.07"'
+};
+// Riceve il testo di una consegna (già sicuro per l'HTML) e aggiunge il campione dopo il nome dello stile.
+function gridBorderSampleHtml(text){
+  return String(text).replace(/\ba (trattini|puntini)\b/g, (m,k)=>
+    `<span style="white-space:nowrap">${m} <svg viewBox="0 0 24 24" width="1.2em" height="1.2em" style="vertical-align:-0.25em" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" ${GRID_BSTYLE_SAMPLE[k]}/></svg></span>`);
+}
+
 function specToRule(sp){
   const inList = (list, v) => list.includes(v);
   const matches = c => {
@@ -379,7 +392,7 @@ function specToRule(sp){
     const withs = [];
     if(sp.fill) withs.push(`sfondo ${or(sp.fill)}`);
     else if(sp.fillState) withs.push(sp.fillState==="vuoto" ? "sfondo vuoto" : "sfondo pieno (un colore qualsiasi)");
-    if(sp.border || sp.bstyle) withs.push("bordo " + [sp.border ? or(sp.border) : null, sp.bstyle ? or(sp.bstyle) : null].filter(Boolean).join(" "));
+    if(sp.border || sp.bstyle) withs.push("bordo " + [sp.border ? or(sp.border) : null, sp.bstyle ? or(sp.bstyle.map(n=>GRID_BSTYLE_WORDS[n])) : null].filter(Boolean).join(" "));
     if(sp.size) withs.push(`simbolo ${or(sp.size)}`);
     if(withs.length) text += " con " + (withs.length===1 ? withs[0] : withs.slice(0,-1).join(", ") + " e " + withs[withs.length-1]);
     if(sp.pos) text += `, ${sp.pos.text}`;
