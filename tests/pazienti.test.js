@@ -124,7 +124,7 @@ test('chiudere la seduta: salva la forma compatta, svuota la seduta in corso', (
   const e = P.closeSession(st);
   assert.equal(st.cur, null);
   assert.equal(st.log.length, 1);
-  assert.deepEqual(e, { t: 5000, ex: 'griglie', exName: 'Griglie-Conteggio', level: 7, n: 2, q: 2, pts: [{ ok: 2, ko: 0 }, { ok: 0, ko: 1 }], pct: 67 });
+  assert.deepEqual(e, { t: 5000, ex: 'griglie', exName: 'Griglie-Conteggio', level: 7, n: 2, sid: null, q: 2, pts: [{ ok: 2, ko: 0 }, { ok: 0, ko: 1 }], pct: 67 });
 });
 
 test('chiudere una seduta senza esiti non lascia tracce nel registro', () => {
@@ -189,4 +189,107 @@ test('colori: uno per ogni numero possibile, tutti diversi', () => {
   assert.equal(P.COLORS.length, P.MAX_N);
   assert.equal(new Set(P.COLORS).size, P.MAX_N);
   P.COLORS.forEach(c => assert.match(c, /^#[0-9A-F]{6}$/));
+});
+
+// ---- fase 2: risposte dal telefono e salvataggio online ----
+
+test('risposta attesa del quesito: solo interi plausibili, altrimenti null', () => {
+  const s = P.newSession(2, 'griglie', 'G', 1, 0);
+  assert.equal(P.setExpected(s, 0, 7), true);
+  assert.equal(s.q[0].e, 7);
+  P.setExpected(s, 0, null); assert.equal(s.q[0].e, null);
+  P.setExpected(s, 0, 7.5); assert.equal(s.q[0].e, null);
+  P.setExpected(s, 0, -1); assert.equal(s.q[0].e, null);
+  P.setExpected(s, 0, 12345); assert.equal(s.q[0].e, null);
+  assert.equal(P.setExpected(s, 9, 3), false);
+});
+
+test('risposta dal telefono: si controlla da sola con la risposta attesa del SUO quesito', () => {
+  const s = P.newSession(3, 'griglie', 'G', 1, 0);
+  P.setExpected(s, 0, 7);
+  const q1 = P.addQuestion(s); P.setExpected(s, q1, 4);
+  assert.equal(P.applyAnswer(s, 0, 0, '7'), true);
+  assert.equal(P.applyAnswer(s, q1, 0, '7'), true);   // stessa risposta, altro quesito: qui è sbagliata
+  assert.equal(s.q[0].v[0], 'ok');
+  assert.equal(s.q[q1].v[0], 'ko');
+});
+
+test('la stessa risposta riconsegnata non cancella la correzione dell\'operatore, una risposta cambiata sì', () => {
+  const s = P.newSession(2, 'griglie', 'G', 1, 0);
+  P.setExpected(s, 0, 7);
+  P.applyAnswer(s, 0, 0, '8');                 // ✘ automatico
+  P.toggleVerdict(s, 0, 0, 'ok');              // l'operatore la ritiene giusta
+  assert.equal(P.applyAnswer(s, 0, 0, '8'), false);
+  assert.equal(s.q[0].v[0], 'ok');             // la correzione resta
+  assert.equal(P.applyAnswer(s, 0, 0, '7'), true); // il paziente cambia risposta: si rivaluta
+  assert.equal(s.q[0].v[0], 'ok');
+  assert.equal(P.applyAnswer(s, 0, 0, '9'), true);
+  assert.equal(s.q[0].v[0], 'ko');
+});
+
+test('risposte dal telefono non valide sono ignorate', () => {
+  const s = P.newSession(2, 'griglie', 'G', 1, 0);
+  P.setExpected(s, 0, 7);
+  [['7', 5, 0], ['7', 0, 5], ['7', 0, -1], ['abc', 0, 0], ['', 0, 0], ['12345', 0, 0], ['7.5', 0, 0], ['-3', 0, 0]].forEach(([t, q, p]) => assert.equal(P.applyAnswer(s, q, p, t), false, t + ' ' + q + ' ' + p));
+  assert.equal(P.applyAnswer(s, '0', 0, '7'), false);   // indici che non sono numeri
+  assert.equal(P.applyAnswer(s, 0, NaN, '7'), false);
+  assert.deepEqual(s.q[0].v, [null, null]);
+});
+
+test('senza risposta attesa il numero arrivato dal telefono resta scritto ma non si giudica', () => {
+  const s = P.newSession(2, 'griglie', 'G', 1, 0);
+  assert.equal(P.applyAnswer(s, 0, 1, '12'), true);
+  assert.equal(s.q[0].x[1], '12');
+  assert.equal(s.q[0].v[1], null);
+});
+
+test('conteggio delle risposte di un quesito', () => {
+  const s = P.newSession(4, 'griglie', 'G', 1, 0);
+  assert.equal(P.answeredCount(s, 0), 0);
+  P.applyAnswer(s, 0, 0, '3'); P.toggleVerdict(s, 0, 2, 'ko'); P.applyAnswer(s, 0, 0, '4');
+  assert.equal(P.answeredCount(s, 0), 2);
+  assert.equal(P.answeredCount(s, 7), 0);
+});
+
+test('identificativo della risposta online e della seduta', () => {
+  assert.equal(P.answerDocId(3, 5), '3_5');
+  assert.equal(P.validSid('abcdefgh1234'), 'abcdefgh1234');
+  assert.equal(P.validSid('corto'), null);
+  assert.equal(P.validSid('ha spazi e simboli!!'), null);
+  assert.equal(P.validSid('../../etc/passwd/xxxxxxxx'), null);
+  assert.equal(P.validSid(null), null);
+});
+
+test('indirizzo del QR: pagina risposta.html accanto a quella in uso, solo con http/https', () => {
+  const sid = 'AbCd1234EfGh5678';
+  assert.equal(P.buildJoinUrl('https://pdm.example.it/app/index.html?x=1#y', sid), 'https://pdm.example.it/app/risposta.html#s=' + sid);
+  assert.equal(P.buildJoinUrl('https://pdm.example.it/', sid), 'https://pdm.example.it/risposta.html#s=' + sid);
+  assert.equal(P.buildJoinUrl('file:///home/r/index.html', sid), null);   // da file il telefono non può aprirlo
+  assert.equal(P.buildJoinUrl('boh', sid), null);
+  assert.equal(P.buildJoinUrl('https://x.it/', 'no'), null);
+});
+
+test('la seduta con identificativo e risposta attesa sopravvive a salvataggio e lettura; dati strani no', () => {
+  const store = memStorage();
+  const st = P.blank();
+  st.cur = P.newSession(3, 'griglie', 'G', 4, 1);
+  st.cur.sid = 'AbCd1234EfGh5678';
+  P.setExpected(st.cur, 0, 9);
+  P.save(store, 'G1', st);
+  const back = P.load(store, 'G1');
+  assert.equal(back.cur.sid, 'AbCd1234EfGh5678');
+  assert.equal(back.cur.q[0].e, 9);
+  const sporco = P.sanitize({ cur: { n: 2, sid: '<script>alert(1)</script>', q: [{ v: [], x: [], e: 'x' }] } });
+  assert.equal(sporco.cur.sid, null);
+  assert.equal(sporco.cur.q[0].e, null);
+});
+
+test('chiudendo la seduta il registro ricorda l\'identificativo online (serve a cancellarla a fine percorso)', () => {
+  const st = P.blank();
+  st.cur = P.newSession(1, 'x', 'X', 1, 0);
+  st.cur.sid = 'AbCd1234EfGh5678';
+  P.toggleVerdict(st.cur, 0, 0, 'ok');
+  const e = P.closeSession(st);
+  assert.equal(e.sid, 'AbCd1234EfGh5678');
+  assert.equal(st.log[0].sid, 'AbCd1234EfGh5678');
 });

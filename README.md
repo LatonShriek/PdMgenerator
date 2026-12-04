@@ -18,7 +18,7 @@ La documentazione è divisa per argomento nella cartella `docs/`:
 | Il Fascicolo esercizi a casa | [docs/fascicolo.md](docs/fascicolo.md) |
 | Le banche di parole, le categorie semantiche, la libreria dei criteri | [docs/banche-e-categorie.md](docs/banche-e-categorie.md) |
 | L'interfaccia | [docs/interfaccia.md](docs/interfaccia.md) |
-| Registrare chi risponde bene o no, paziente per paziente (modalità operatore) | [docs/pazienti.md](docs/pazienti.md) |
+| Registrare chi risponde bene o no, paziente per paziente (operatore o QR code sul telefono) | [docs/pazienti.md](docs/pazienti.md) |
 | I test e i controlli "prima e dopo" | [docs/test.md](docs/test.md) |
 | Come si pubblica, come si modificano dati e librerie, a che punto è il riordino, sicurezza e privacy | [docs/pubblicazione-e-refactoring.md](docs/pubblicazione-e-refactoring.md) |
 | Le buone pratiche per costruire un'app web, emerse da questo progetto | [GUIDA_BUONE_PRATICHE.md](GUIDA_BUONE_PRATICHE.md) |
