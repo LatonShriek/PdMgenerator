@@ -56,6 +56,7 @@
   </div>
 
   <div id="progressPanel" style="display:none;"></div>
+  <div id="pazientiPanel" style="display:none;"></div>
   <div id="passaggioPanel" style="display:none;"></div>
 
   <div class="field" style="margin-top:18px;">
@@ -73,7 +74,7 @@
     <div class="level-note" style="margin-top:6px;">Salva in un file la memoria dei gruppi, i livelli e lo storico. Ripristinando non si cancella niente: si aggiunge solo ciò che manca. Il file contiene i nomi dei gruppi: tienilo al sicuro.</div>
   </div>
 
-  <div class="level-note" id="appVersion" style="margin-top:14px;">Versione 28 — 3 dicembre 2026</div>
+  <div class="level-note" id="appVersion" style="margin-top:14px;">Versione 29 — 4 dicembre 2026</div>
 </div>
 
 <div id="historyPanel" style="display:none;">
@@ -168,6 +169,8 @@ window.addEventListener("load", function(){
 <script src="js/history/online-status.js"></script>
 <script src="js/progression.js"></script>
 <script src="js/passaggio.js"></script>
+<script src="js/pazienti/pazienti.js"></script>
+<script src="js/pazienti/pazienti-ui.js"></script>
 <script src="js/backup/backup-ui.js"></script>
 <script src="js/export/common.js"></script>
 <script src="js/export/griglie.js"></script>
@@ -189,7 +192,7 @@ window.addEventListener("load", function(){
 (function () {
   var attesi = ['genGriglie', 'genIntruso', 'genInversione', 'genSerie', 'genAccesso', 'genClassificazioni', 'genIntrusoConcettuale', 'genAnalogie', 'genCategorizzazioneV2', 'Engine', 'genFascicolo',
     'renderGriglie', 'renderIntruso', 'renderInversione', 'renderSerie', 'renderAccesso', 'renderClassificazioni', 'exportClassificazioni', 'renderIntrusoConcettuale', 'exportIntrusoConcettuale', 'renderAnalogie', 'exportAnalogie', 'renderCategorizzazione', 'renderFascicolo',
-    'initSharedHistory', 'loadHistory', 'checkOnlineSaving', 'progressMerge', 'PdmBackup', 'backupRefreshStatus', 'exportCurrent', 'exportFascicolo', 'intrusoBuildPlayerHtml', 'touchPlayerPage', 'griglieBuildPlayerHtml', 'firebaseConfig'];
+    'initSharedHistory', 'loadHistory', 'checkOnlineSaving', 'progressMerge', 'PdmBackup', 'backupRefreshStatus', 'exportCurrent', 'exportFascicolo', 'intrusoBuildPlayerHtml', 'touchPlayerPage', 'griglieBuildPlayerHtml', 'firebaseConfig', 'PdmPazienti', 'renderPazientiPanel'];
   var mancano = attesi.filter(function (n) { try { return typeof eval(n) === 'undefined'; } catch (e) { return true; } });
   // il file CSS è caricato se la variabile di colore --bg (definita in css/style.css) ha un valore
   var cssOk = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() !== '';

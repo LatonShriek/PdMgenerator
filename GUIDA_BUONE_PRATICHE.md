@@ -88,6 +88,9 @@ Una web app è come una cucina professionale. Le buone pratiche servono a tre co
 
 ---
 
+### B10. Non ricostruire un pannello mentre l'utente lo sta usando
+Se un tocco cambia un solo numero o un colore, aggiorna quel pezzo e non ridisegnare l'intero pannello. Tra la pressione e il rilascio il pulsante tocca sparisce e viene sostituito da uno nuovo: il clic si perde (succede soprattutto su iPad/Safari, dove un pulsante non prende nemmeno il focus), e così si perde anche ciò che era scritto in un campo. *Dove l'abbiamo fatto:* il pannello «Risposte dei pazienti» ricostruisce tutto solo quando cambia la struttura, e per gli esiti aggiorna i pulsanti già presenti (`docs/pazienti.md`).
+
 ## Parte C — Accorgersi subito quando qualcosa non va
 
 ### C1. Se manca un pezzo, l'app lo dice

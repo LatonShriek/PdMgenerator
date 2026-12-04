@@ -38,6 +38,7 @@ js/                         il codice, un file per argomento (passi 4, 5 e 8)
   controls.js                 controlli della sidebar specifici di ogni esercizio (passo 9)
   app.js                      collegamento dell'interfaccia e avvio (passo 9)
   progression.js              progressione del gruppo (mantieni / sali di livello)
+  pazienti/                   risposte dei pazienti (modalità operatore): pazienti.js (logica pura) e pazienti-ui.js (pannello); vedi docs/pazienti.md
   backup/                     copia di sicurezza: backup.js (logica pura) e backup-ui.js (collegamento alla pagina)
   firebase-config.js          configurazione Firebase (l'unico file da toccare per collegare/scollegare la cronologia online)
 vendor/                     librerie esterne, versione fissata, servite in locale

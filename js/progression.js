@@ -232,6 +232,7 @@ function progEsc(s){ return String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&
 
 function renderProgressPanel(){
   if(typeof renderPassaggioPanel==="function") renderPassaggioPanel();
+  if(typeof renderPazientiPanel==="function") renderPazientiPanel();
   const host = document.getElementById("progressPanel");
   if(!host) return;
   const exId = state.exercise;

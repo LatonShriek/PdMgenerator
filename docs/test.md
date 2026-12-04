@@ -39,6 +39,7 @@ Limiti noti (da dichiarare con onestà):
 
 - `tests/profili-browser.js`: le impostazioni di un gruppo non passano a un altro gruppo (`CHROMIUM_PATH=/usr/bin/google-chrome node tests/profili-browser.js`).
 - `tests/impostazioni-online-browser.js`: le opzioni del gruppo finiscono nel documento online del gruppo e tornano su un altro dispositivo (Firestore finto, `node tests/impostazioni-online-browser.js`).
+- `tests/pazienti.test.js` (Node, 16 test): logica del pannello «Risposte dei pazienti» (esiti, controllo del numero, riepilogo, chiusura, dati rovinati). `tests/pazienti-browser.js`: il pannello in un browser vero, computer e telefono (`CHROMIUM_PATH=/usr/bin/google-chrome node tests/pazienti-browser.js`).
 - `tests/passaggio-browser.js`: il pannello «Passaggio livelli con Traccia-N» costruisce il codice dei livelli del gruppo e applica quello arrivato da Traccia-N (`node tests/passaggio-browser.js`).
 - `tests/griglie-player-browser.js`: il lettore delle Griglie nei due modi (tocco e numero), con l'aiuto a tocco dopo un conteggio sbagliato e col cambio di modo: due tentativi, soluzione, doppio conteggio, riepilogo, numeri di riga e colonna, griglia che resta intera quando messaggi e caselle si allungano, 96 griglie vere per totali e sostituzioni, file scaricato e usato a tocco senza rete su tre misure di tablet (circa 5 minuti).
 - `tests/intruso-player-browser.js`: il lettore a tocco dell'Intruso (errore segnalato, riga isolata dopo N errori, riepilogo, tutti i livelli su schermo largo e verticale senza uscire dalle celle).
