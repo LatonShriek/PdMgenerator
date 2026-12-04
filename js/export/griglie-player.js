@@ -16,8 +16,8 @@
 // La cornice (avvio, schermo intero, riepilogo, download) è in player-base.js.
 
 // Consegne a cui non si risponde toccando le celle: confronto fra due gruppi, «in quante righe/colonne» e
-// «quale riga/colonna». Nel lettore vengono sostituite con altre consegne sulla STESSA griglia.
-const GRID_TOUCH_EXCLUDED = ["compare","rows","whichrow"];
+// «quale riga/colonna», e la differenza fra due conteggi. Nel lettore vengono sostituite con altre consegne sulla STESSA griglia.
+const GRID_TOUCH_EXCLUDED = ["compare","rows","whichrow","diff"];
 
 // Candidate sulla stessa griglia, ricostruite dalle celle (simboli, colori e attributi presenti).
 function griglieTouchCandidates(s, level){
@@ -50,8 +50,8 @@ function griglieTouchCandidates(s, level){
 
 // Le consegne usate dal lettore, a coppie {tap, num}: la consegna in modo «tocco» e quella in modo «numero» (di norma la
 // stessa). Quelle non adatte al tocco sono sostituite da consegne di punteggio il più possibile vicino (entro
-// l'astrazione ammessa dal livello, senza quasi-doppioni): il numero di consegne resta lo stesso. Fa eccezione «in quante
-// righe/colonne», che ha per risposta un numero: in modo «numero» resta com'è e la sostituta vale solo per il tocco.
+// l'astrazione ammessa dal livello, senza quasi-doppioni): il numero di consegne resta lo stesso. Fanno eccezione «in quante
+// righe/colonne» e la differenza, che hanno per risposta un numero: in modo «numero» resta com'è e la sostituta vale solo per il tocco.
 // La scelta si ricorda, così «Avvia» e «Scarica» producono le stesse consegne.
 const griglieTouchCache = new WeakMap();
 function griglieTaskCache(s, level){
@@ -75,7 +75,7 @@ function griglieTaskCache(s, level){
         }
         if(best) break;
       }
-      if(best){ kept.push(best); pairs.push({ tap:best, num: old.vk==="rows" ? old : best }); }
+      if(best){ kept.push(best); pairs.push({ tap:best, num: old.vk==="rows" || old.vk==="diff" ? old : best }); }
     });
   }
   pairs.sort((a,b)=>a.tap.score-b.tap.score);
@@ -87,7 +87,7 @@ function griglieTaskPairs(s, level){ return griglieTaskCache(s, level).pairs; }
 function griglieTouchRules(s, level){ return griglieTaskCache(s, level).rules; }
 
 function griglieTouchText(t){
-  return t.replace(/^Conta /, "Tocca ").replace("si conta una volta sola", "si tocca una volta sola");
+  return t.replace(/^Conta /, "Tocca ").replace("ognuno una volta sola", "ognuno una volta sola");
 }
 // Una consegna → uno o due passaggi, ciascuno con il proprio insieme di celle giuste.
 function griglieTouchTask(r, cells){
@@ -95,7 +95,7 @@ function griglieTouchTask(r, cells){
   if(r.vk==="double"){
     return { steps: r.groups.map((g,n)=>({ text:`Passaggio ${n+1} di 2: tocca ${g.label}.`, set:indices(g.f) })) };
   }
-  return { steps: [{ text: griglieTouchText(r.text), set: indices(r.matches) }] };
+  return { steps: [{ text: r.touchText || griglieTouchText(r.text), set: indices(r.matches) }] };
 }
 
 // La stessa consegna in modo «numero»: testo e una o due caselle, ciascuna con il totale giusto e le celle da
@@ -106,6 +106,9 @@ function griglieNumberTask(r, cells){
     return { text:r.text, fields: r.groups.map(g=>{ const set = indices(g.f); return { label:g.label, n:set.length, set }; }) };
   }
   const set = indices(r.matches);
+  if(r.vk==="sum" || r.vk==="diff"){
+    return { text:r.text, calc:true, fields:[{ label: r.vk==="sum" ? "somma" : "differenza", n:r.result, set }] };
+  }
   if(r.vk==="rows"){
     const byRow = /^In quante righe/.test(r.text);
     return { text:r.text, lines:true, fields:[{ label: byRow ? "numero di righe" : "numero di colonne",
@@ -156,19 +159,39 @@ function griglieTouchData(deck, level){
 // Modi di risposta del lettore e coda del nome del file scaricato.
 // Quando usare il layout per tablet in orizzontale (esclude i telefoni coricati, troppo bassi).
 const GRID_WIDE_QUERY = "(orientation:landscape) and (min-width:700px) and (min-height:430px)";
-const GRID_ANSWER_MODES = { tocco:" a tocco", numero:" col numero" };
+const GRID_ANSWER_MODES = { tocco:" a tocco", numero:" col numero", contatocca:" conta e tocca" };
 // «entrambi» è la scelta «prima conta, poi tocca», durata poco: chi l'aveva salvata passa al numero con aiuto a tocco
-function griglieRispostaMode(v){ return v==="numero"||v==="entrambi" ? "numero" : "tocco"; }
+function griglieRispostaMode(v){ return v==="numero"||v==="entrambi"||v==="contatocca" ? "numero" : "tocco"; }
+// valore completo: «contatocca» = prima si scrive il numero, poi si toccano comunque le celle
+function griglieRispostaValore(v){ return v==="contatocca" ? "contatocca" : griglieRispostaMode(v); }
 
-function griglieBuildPlayerHtml(deck, level, risposta){
-  const mode = griglieRispostaMode(risposta || state.griglieRisposta);
+// Opzioni di partenza (modificabili dalla schermata di avvio): aiuto a tocco dopo un errore, consegna sempre visibile o nascosta,
+// numero di riletture (vuoto = quante se ne vuole)
+function griglieOpzioniPartenza(o){
+  o = o || {};
+  const st = (typeof state!=="undefined" && state) || {};
+  const nasc = (o.istruzione || st.griglieIstruzione) === "nascosta";
+  const re = o.rileggi!==undefined ? o.rileggi : st.griglieRileggi;
+  return { aiuto: (o.aiuto!==undefined ? o.aiuto : st.griglieAiuto)!==false, nascosta:nasc,
+    cambio: (o.cambio!==undefined ? o.cambio : st.griglieCambio)!==false,
+    rileggi: re===""||re===null||re===undefined||isNaN(Number(re)) ? "" : String(Math.max(0, Math.round(Number(re)))) };
+}
+function griglieBuildPlayerHtml(deck, level, risposta, opzioni){
+  const valore = griglieRispostaValore(risposta || state.griglieRisposta), mode = griglieRispostaMode(valore), ct = valore==="contatocca";
+  const op = griglieOpzioniPartenza(opzioni);
   const data = JSON.stringify(griglieTouchData(deck, level)).replace(/</g, "\\u003c");
   return touchPlayerPage({
     title: `Griglie — livello ${level}`,
-    intro: mode==="numero"
+    intro: (mode==="numero"
       ? "Conta quello che chiede la consegna, scrivi il numero, poi premi <b>Conferma</b>.<br>Hai due tentativi."
-      : "Tocca <b>tutte</b> le celle richieste, poi premi <b>Conferma</b>.<br>Se tocchi di nuovo una cella la togli.",
-    tools: `<button id="bm" type="button"></button> `,
+      : "Tocca <b>tutte</b> le celle richieste, poi premi <b>Conferma</b>.<br>Se tocchi di nuovo una cella la togli.") +
+      `<div id="opt" style="margin-top:14px;font-size:max(15px,2.2vh);color:#1e2a26;display:flex;flex-direction:column;gap:8px;align-items:center">
+<label>Si risponde <select id="oMode"><option value="tocco"${mode==="tocco"?" selected":""}>toccando le celle</option><option value="numero"${valore==="numero"?" selected":""}>scrivendo il numero</option><option value="contatocca"${ct?" selected":""}>prima il numero, poi toccando le celle</option></select></label>
+<label><input type="checkbox" id="oSw"${op.cambio?" checked":""}> Si può passare da tocco a numero (pulsante in basso)</label>
+<label><input type="checkbox" id="oHelp"${op.aiuto?" checked":""}> Dopo un errore di conteggio si può passare al tocco</label>
+<label>Consegna <select id="oIstr"><option value="sempre"${op.nascosta?"":" selected"}>sempre visibile</option><option value="nascosta"${op.nascosta?" selected":""}>nascosta appena si risponde</option></select></label>
+<label id="oReL">Riletture per consegna <input type="number" id="oRe" min="0" max="99" value="${op.rileggi}" placeholder="libere" style="width:5em;font:inherit"></label></div>`,
+    tools: `<button id="br" type="button" style="display:none"></button> <button id="bm" type="button"></button> `,
     css: `#play{position:fixed;left:8px;right:8px;top:44px;bottom:8px;display:flex;flex-direction:column;gap:8px}
 #task{flex:none;text-align:center;font-size:clamp(18px,3.2vh,30px);font-weight:700;line-height:1.25;padding:2px 6px}
 #mid{flex:1;min-height:0;display:flex;gap:10px}
@@ -254,7 +277,7 @@ function griglieBuildPlayerHtml(deck, level, risposta){
 #play{left:2px;right:4px;top:3px;bottom:3px;display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr) auto;column-gap:6px;row-gap:4px}
 #mid{display:contents}
 #area{grid-column:1;grid-row:1/-1}
-#task{grid-column:2;grid-row:1;margin-top:clamp(54px,11vh,92px);font-size:clamp(14px,2.5vh,20px);line-height:1.2;padding:0;overflow-wrap:break-word}
+#task{grid-column:2;grid-row:1;margin-top:clamp(54px,11vh,92px);font-size:clamp(15px,min(calc(var(--side) / 8.5),3.6vh),26px);line-height:1.2;padding:0;overflow-wrap:break-word}
 #pad{grid-column:2;grid-row:2;width:100%;gap:4px;justify-content:safe center;overflow:auto}
 #boxes{flex-direction:row;gap:4px}
 .box{padding:1px 3px;border-width:2px;min-width:0}
@@ -272,14 +295,15 @@ function griglieBuildPlayerHtml(deck, level, risposta){
 #scelta button{min-width:0;min-height:48px;font-size:clamp(14px,2.2vh,19px);padding:3px 6px}
 }`,
     body: `<div id="play"><div id="task"></div><div id="mid"><div id="area"><div id="grid"></div></div><div id="pad"><div id="boxes"></div><div id="keys"></div></div></div><div id="bar"><div id="fb" aria-live="polite"></div><button id="ok" type="button">Conferma</button><div id="scelta"><button id="s1" type="button"></button><button id="s2" type="button"></button></div></div></div>`,
-    script: `var SL=${data}, START="${mode}", WIDE="${GRID_WIDE_QUERY}";
+    script: `var SL=${data}, START="${mode}", WIDE="${GRID_WIDE_QUERY}", HELPOK=${op.aiuto}, CT=${ct}, SW=${op.cambio}, HIDE=${op.nascosta}, RELIM=${op.rileggi===""?-1:op.rileggi};
 var TASKS=[]; SL.forEach(function(s,g){ s.tasks.forEach(function(t){ TASKS.push({g:g, steps:t.steps, num:t.num, noHelp:t.noHelp}); }); });
 var grid=document.getElementById("grid"), area=document.getElementById("area"), taskEl=document.getElementById("task"), fb=document.getElementById("fb"), okBtn=document.getElementById("ok"), play=document.getElementById("play");
 var boxes=document.getElementById("boxes"), keys=document.getElementById("keys"), modeBtn=document.getElementById("bm"), s1=document.getElementById("s1"), s2=document.getElementById("s2");
 // mode = modo della consegna in corso; want = modo scelto col pulsante (vale dalla prima consegna senza tentativi)
 var ti=0, si=0, attempt=1, sel=[], flagged=[], phase="answer", tS=0, res=[], stepRes=[], tapSt=null, helpSt=null, numSt=null, locked=false;
 // help = aiuto a tocco in corso dopo un conteggio sbagliato: passaggi da fare e casella a cui si riferisce ciascuno
-var mode=START, want=START, typed=[], good=[], last=[], fi=0, help=null;
+var rereadBtn=document.getElementById("br"), txtOn=true, rrTask=0, rrTot=0, rrTasks=0;
+var mode=START, want=START, typed=[], good=[], last=[], fi=0, help=null, ctNum=0;
 function cur(){ return help ? "tocco" : mode; }   // come si risponde adesso
 function steps(){ return help ? help.steps : TASKS[ti].steps; }
 function step(){ return steps()[si]; }
@@ -288,7 +312,10 @@ function fields(){ return numTask().fields; }
 function has(a,k){ return a.indexOf(k)>=0; }
 function over(){ return phase==="solved"||phase==="shown"; }
 function untouched(){ return phase==="answer"&&attempt===1&&si===0&&!stepRes.length&&!help; }
-function canHelp(){ return !TASKS[ti].noHelp; }
+function canHelp(){ return HELPOK && !TASKS[ti].noHelp; }
+function rrLeft(){ return RELIM<0 ? 99 : Math.max(0, RELIM-rrTask); }
+// consegna nascosta: dopo la prima azione sparisce; «Rileggi» la rimostra (e la conta)
+function hideText(){ if(HIDE&&txtOn){ txtOn=false; build(); } }
 
 // celle quadrate, della misura più grande che sta nello spazio disponibile; attorno i numeri di righe e colonne
 function build(){
@@ -298,8 +325,13 @@ function build(){
   grid.innerHTML="";
   paintPad();   // le caselle occupano spazio: vanno disegnate prima di misurare quello che resta alla griglia
   var wide=window.matchMedia(WIDE).matches;
+  var base=0;
+  if(wide){ var nm=cur()==="numero"; base=Math.round(Math.max(nm?168:132, Math.min(nm?230:190, innerWidth*(nm?0.17:0.13)))); document.documentElement.style.setProperty("--side", base+"px"); }
   var gap=wide?2:4, NW=wide?18:26, NH=wide?18:24, W=area.clientWidth, H=area.clientHeight;
   var T=Math.floor(Math.min((W-NW-gap*s.cols)/s.cols, (H-NH-gap*s.rows)/s.rows));
+  // tablet in orizzontale: lo spazio che la griglia (limitata dall'altezza) lascia libero va alla colonna delle consegne,
+  // che così ha scritte più grandi
+  if(wide){ var room=Math.floor(W+base-(NW+s.cols*(T+gap))-12); var side=Math.max(base, Math.min(room, cur()==="numero" ? 300 : 280)); document.documentElement.style.setProperty("--side", side+"px"); }
   var D=Math.max(16, T-6), NF=Math.max(13,Math.min(22,Math.round(T*0.22)));
   grid.style.gap=gap+"px";
   grid.style.gridTemplateColumns=NW+"px repeat("+s.cols+","+T+"px)";
@@ -369,6 +401,10 @@ function paint(){
   });
   paintPad();
   prog.textContent="Consegna "+(ti+1)+" di "+TASKS.length+(help ? " · aiuto a tocco" : "");
+  taskEl.style.visibility = (HIDE && !txtOn && !over()) ? "hidden" : "visible";
+  rereadBtn.style.display = HIDE ? "" : "none";
+  rereadBtn.textContent = "Rileggi" + (RELIM<0 ? "" : " ("+rrLeft()+")");
+  rereadBtn.disabled = txtOn || over() || rrLeft()===0;
   okBtn.textContent = over() ? "Avanti" : "Conferma";
   var vuota = cur()==="numero" ? fields().some(function(x,n){ return !good[n]&&!typed[n]; }) : sel.length===0;
   okBtn.disabled = !over() && vuota;
@@ -377,23 +413,25 @@ function paint(){
 function otherMode(m){ return m==="tocco" ? "numero" : "tocco"; }
 function modeName(m){ return m; }
 function switchLabel(m){ return m==="tocco" ? "Passa al numero" : "Passa al tocco"; }
-function newStep(){ attempt=1; sel=[]; flagged=[]; phase="answer"; fb.textContent=""; typed=fields().map(function(){ return ""; }); good=fields().map(function(){ return false; }); last=typed.slice(); fi=0; build(); }
-function newTask(){ si=0; stepRes=[]; help=null; mode=want; newStep(); }
+function newStep(){ txtOn=true; attempt=1; sel=[]; flagged=[]; phase="answer"; fb.textContent=""; typed=fields().map(function(){ return ""; }); good=fields().map(function(){ return false; }); last=typed.slice(); fi=0; build(); }
+function newTask(){ rrTask=0; si=0; stepRes=[]; help=null; mode=want; newStep(); }
 function outcome(){ return stepRes.indexOf(0)>=0 ? 0 : Math.max.apply(null,stepRes); }
 // il tocco di aiuto riparte da due tentativi; i totali scritti restano memorizzati
-function newHelpStep(){ attempt=1; sel=[]; flagged=[]; phase="answer"; fb.textContent="Ora tocca le celle."; build(); }
-function startHelp(){
+function newHelpStep(){ txtOn=true; attempt=1; sel=[]; flagged=[]; phase="answer"; fb.textContent="Ora tocca le celle."; build(); }
+function startHelp(all){
   var t=TASKS[ti], idx=[];
-  if(t.steps.length>1) good.forEach(function(ok,n){ if(!ok) idx.push(n); }); else idx=[0];
+  if(all) idx=t.steps.map(function(x,n){ return n; });
+  else if(t.steps.length>1) good.forEach(function(ok,n){ if(!ok) idx.push(n); }); else idx=[0];
   help={ dopo:attempt, idx:idx, steps:idx.map(function(n){
     var x=t.steps[n];
     return { set:x.set, text: idx.length<t.steps.length ? x.text.replace(/^Passaggio \\d di \\d: t/,"T") : x.text };
   }) };
+  if(all){ help.ct=true; help.dopo=0; }
   stepRes=[]; si=0; newHelpStep(); refit();
 }
 // dopo il tocco di aiuto si dice il totale, rimasto coperto finora
 function totalNote(){ return help ? "  Il totale era "+fields()[help.idx[si]].n+"." : ""; }
-function begin(){ ti=0; res=[]; want=mode=START; tapSt=[{om:0,fp:0,n:0},{om:0,fp:0,n:0}]; helpSt=[{om:0,fp:0,n:0},{om:0,fp:0,n:0}]; numSt=[{piu:0,diPiu:0,meno:0,diMeno:0,n:0},{piu:0,diPiu:0,meno:0,diMeno:0,n:0}]; tS=Date.now(); newTask(); }
+function begin(){ ti=0; res=[]; rrTot=0; rrTasks=0; want=mode=START; tapSt=[{om:0,fp:0,n:0},{om:0,fp:0,n:0}]; helpSt=[{om:0,fp:0,n:0},{om:0,fp:0,n:0}]; numSt=[{piu:0,diPiu:0,meno:0,diMeno:0,n:0},{piu:0,diPiu:0,meno:0,diMeno:0,n:0}]; tS=Date.now(); newTask(); }
 function confirmTouch(){
   var set=step().set;
   var extra=sel.filter(function(k){ return !has(set,k); });
@@ -450,8 +488,11 @@ function choose(n){
 }
 function advance(){
   if(cur()==="tocco"&&si+1<steps().length){ si++; if(help){ newHelpStep(); return refit(); } return newStep(); }
+  // «prima conta, poi tocca»: finito il numero si passa comunque al tocco delle celle
+  if(CT && mode==="numero" && !help && !TASKS[ti].noHelp && TASKS[ti].steps && TASKS[ti].steps.length){ ctNum=outcome(); return startHelp(true); }
   // con l'aiuto il conteggio resta non risolto; h = esito del tocco, dopo = errori di conteggio fatti prima di sceglierlo
-  res.push(help ? { m:mode, r:0, h:outcome(), dopo:help.dopo } : { m:mode, r:outcome() });
+  if(rrTask) rrTasks++;
+  res.push(help&&help.ct ? { m:mode, r:ctNum, h:outcome(), ct:1 } : help ? { m:mode, r:0, h:outcome(), dopo:help.dopo } : { m:mode, r:outcome() });
   ti++;
   if(ti>=TASKS.length) return finish();
   newTask();
@@ -464,8 +505,7 @@ function finish(){
     ["Risolte al primo tentativo", n(res,1)+" / "+TASKS.length+" ("+Math.round(100*n(res,1)/TASKS.length)+"%)"],
     ["Risolte al secondo tentativo", n(res,2)],
     ["Non risolte", n(res,0)],
-    ["Consegne a tocco / col numero", T.length+" / "+N.length]
-  ];
+    ["Consegne a tocco / col numero", T.length+" / "+N.length]].concat(res.some(function(r){ return r.ct; }) ? [["Tocco dopo il numero: giusto al 1° tentativo", n(res.filter(function(r){ return r.ct; }),1,"h")+" / "+res.filter(function(r){ return r.ct; }).length]] : []);
   var tre=function(l,k){ return n(l,1,k)+" · "+n(l,2,k)+" · "+n(l,0,k); };
   if(T.length&&N.length) rows.push(["A tocco: 1° · 2° · non risolte", tre(T)], ["Col numero: 1° · 2° · non risolte", tre(N)]);
   if(H.length) rows.push(
@@ -479,6 +519,7 @@ function finish(){
     var q=function(k,tot,segno){ return k ? k+" ("+segno+tot+" in tutto)" : 0; };
     [0,1].forEach(function(a){ var c=numSt[a]; rows.push([(a+1)+"° tentativo: totali in eccesso", q(c.piu,c.diPiu,"+")], [(a+1)+"° tentativo: totali in difetto", q(c.meno,c.diMeno,"−")]); });
   }
+  if(HIDE) rows.push(["Riletture della consegna", rrTot+" (in "+rrTasks+" consegne su "+TASKS.length+")"]);
   rows.push(["Tempo", clock(Date.now()-tS)]);
   grid.innerHTML=""; taskEl.textContent=""; fb.textContent=""; play.classList.remove("num"); play.classList.remove("choose");
   showEnd(rows, "Livello ${level}. "+(H.length ? "Una consegna risolta con l'aiuto a tocco conta tra le «non risolte»: l'esito dell'aiuto è a parte. " : "")+"Il riepilogo resta solo su questo schermo.", begin);
@@ -487,12 +528,14 @@ grid.addEventListener("click",function(ev){
   if(!started||cur()!=="tocco"||phase!=="answer") return;
   var d=ev.target.closest&&ev.target.closest(".s"); if(!d) return;
   var k=+d.getAttribute("data-k"); if(has(flagged,k)) return;
+  hideText();
   var p=sel.indexOf(k); if(p>=0) sel.splice(p,1); else sel.push(k);
   paint();
 });
 // tastiera a schermo (al massimo due cifre); nel doppio conteggio si tocca la casella per scegliere quale scrivere
 function digit(ch){
   if(!started||cur()!=="numero"||phase!=="answer"||good[fi]) return;
+  hideText();
   var v=typed[fi];
   if(ch==="del") typed[fi]=v.slice(0,-1);
   else if(v.length<2) typed[fi]=(v==="0"?"":v)+ch;
@@ -524,8 +567,18 @@ okBtn.addEventListener("click",function(){
   locked=true; setTimeout(function(){ locked=false; },450);
   choose(n+1);
 }); });
+rereadBtn.addEventListener("click",function(){
+  if(!started||txtOn||over()||rrLeft()===0) return;
+  txtOn=true; rrTask++; rrTot++; build(); refit();
+});
 modeBtn.textContent = switchLabel(START);
-onStart(begin);
+modeBtn.style.display = SW ? "" : "none";
+// le scelte della schermata di avvio valgono per tutta la sessione, anche dopo «Ricomincia»
+onStart(function(){
+  var g=function(id){ return document.getElementById(id); };
+  if(g("oMode")){ CT=g("oMode").value==="contatocca"; START=CT?"numero":g("oMode").value; SW=g("oSw").checked; modeBtn.style.display=SW?"":"none"; HELPOK=g("oHelp").checked; HIDE=g("oIstr").value==="nascosta"; var r=g("oRe").value; RELIM= r==="" ? -1 : Math.max(0,Math.round(Number(r))); }
+  begin();
+});
 onRedraw(build);`
   });
 }
@@ -536,5 +589,5 @@ function griglieOpenPlayer(){
 }
 function griglieDownloadPlayer(){
   if(!state.deck || state.deck.type!=="griglie") return;
-  touchPlayerDownload(griglieBuildPlayerHtml(state.deck, state.level), "griglie", state.level, GRID_ANSWER_MODES[griglieRispostaMode(state.griglieRisposta)]);
+  touchPlayerDownload(griglieBuildPlayerHtml(state.deck, state.level), "griglie", state.level, GRID_ANSWER_MODES[griglieRispostaValore(state.griglieRisposta)]);
 }

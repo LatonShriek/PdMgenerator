@@ -269,9 +269,9 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
     let male = 0, n = 0, sost = 0;
     for (let lv = 1; lv <= 32; lv++) for (let rep = 0; rep < 3; rep++) {
       const s = genGriglie(lv, []).slides[0], pairs = griglieTaskPairs(s, lv), data = griglieTouchData({ slides: [s] }, lv)[0].tasks;
-      data.forEach((t, i) => { const c = t.num; if (t.noHelp) { sost++; if (!c.lines) male++; return; } n++;
+      data.forEach((t, i) => { const c = t.num; if (t.noHelp) { sost++; if (!c.lines && !c.calc) male++; return; } n++;
         const a = c.fields.map(f => f.set.join()), z = t.steps.map(x => x.set.join());
-        if (a.join('|') !== z.join('|') || c.lines || c.fields.some(f => f.n !== f.set.length)) male++; });
+        if (a.join('|') !== z.join('|') || c.lines || (!c.calc && c.fields.some(f => f.n !== f.set.length))) male++; });
     }
     return { male, n, sost };
   });
@@ -296,6 +296,7 @@ const check = (name, cond, extra) => { if (!cond) errs.push(name + (extra !== un
         if (['compare', 'whichrow'].includes(nr.vk)) bad.push([lv, 'numero: consegna esclusa', nr.text]);
         if (nr.vk === 'rows') { righe++; const m = /^(\d+) (righe|colonne)/.exec(nr.answer); if (!m || +m[1] !== f[0].n) bad.push([lv, 'in quante righe: totale', nr.answer, f[0].n]); }
         else if (nr.vk === 'double') { if (f.length !== 2 || f[0].n + ' e ' + f[1].n !== nr.answer) bad.push([lv, 'doppio: totali', nr.answer, f.map(x => x.n)]); }
+        else if (nr.vk === 'diff' || nr.vk === 'sum') { if (f.length !== 1 || f[0].n !== nr.result || !/= (\d+)$/.test(nr.answer) || +/= (\d+)$/.exec(nr.answer)[1] !== nr.result) bad.push([lv, 'somma/differenza: risultato', nr.text, nr.answer, f[0].n]); }
         else if (f.length !== 1 || f[0].n !== nr.count || f[0].set.length !== nr.count) bad.push([lv, 'totale diverso dalla risposta', nr.text, nr.count, f[0].n]);
         if (/metà (sinistra|destra|superiore|inferiore)|(prime|ultime) \d (righe|colonne)|prima e nell|penultima/.test(t.num.text + t.steps.map(x => x.text).join())) bad.push([lv, 'parole vaghe', t.num.text]);
         const r = rules[i]; if (r.vk === 'double') doppi++;
