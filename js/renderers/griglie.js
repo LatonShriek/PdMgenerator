@@ -96,7 +96,7 @@ function renderGriglie(deck){
     s.rules.forEach((r,ri)=>{
       const li = document.createElement("li");
       li.className = ri===s.ruleIndex ? "rule-active" : "";
-      li.innerHTML = gridRuleLabel(r) + (state.reveal ? ` <span class="answer-inline">(${r.answer || (r.count+" elementi")})</span>` : "");
+      li.innerHTML = gridBorderSampleHtml(gridRuleLabel(r)) + (state.reveal ? ` <span class="answer-inline">(${r.answer || (r.count+" elementi")})</span>` : "");
       li.style.cursor = "pointer";
       li.onclick = ()=>{ s.ruleIndex = ri; render(); };
       list.appendChild(li);

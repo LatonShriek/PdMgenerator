@@ -140,6 +140,13 @@ function exportGriglieRules(p, s, SLIDE_W, SLIDE_H, BAND){
     const a = p.addSlide(); a.background = {color:"FFFFFF"};
     a.addNotes(`Regola ${i+1}/${tot} (istruzione). Poi: griglia completa, poi soluzione.`);
     a.addText(r.text, { x:0.6, y:1.2, w:SLIDE_W-1.2, h:SLIDE_H-2.4, align:"center", valign:"middle", fontSize:40, bold:true, color:"101010" });
+    // campione dello stile del bordo nominato nella consegna (stesso tratto delle celle della griglia)
+    const samples = [["a trattini","dash"],["a puntini","sysDot"]].filter(x=>r.text.includes(x[0]));
+    samples.forEach(([label,dash],k)=>{
+      const x = SLIDE_W/2 - samples.length*1.25 + k*2.5, y = SLIDE_H-1.6;
+      a.addShape(p.ShapeType.ellipse, { x:x+0.15, y, w:0.7, h:0.7, fill:{color:"FFFFFF"}, line:{color:"101010", width:5, dashType:dash} });
+      a.addText(label, { x:x+0.95, y, w:1.5, h:0.7, valign:"middle", fontSize:18, color:"101010", margin:0 });
+    });
     a.addText(`${i+1} / ${tot}`, { x:SLIDE_W-1.8, y:SLIDE_H-0.8, w:1.5, h:0.5, align:"right", fontSize:16, color:"888888" });
     // 2) griglia completa, senza istruzione né indicazioni
     const b = p.addSlide(); b.background = {color:"FFFFFF"};
