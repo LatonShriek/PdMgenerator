@@ -33,6 +33,9 @@
     inversione: [
       ["inversioneItemsOverride", "Numero di stimoli per blocco", "intero", 2, 20],
       ["inversioneForceAlnum", "Aggiungi blocco alfanumerico", "si-no"],
+      ["inversioneNL", "Numero di stimoli di lettere (tutte le lunghezze insieme; vuoto = da livello)", "intero", 1, 40],
+      ["inversioneNN", "Numero di stimoli di numeri (tutte le lunghezze insieme; vuoto = da livello)", "intero", 1, 40],
+      ["inversioneNA", "Numero di stimoli alfanumerici (tutte le lunghezze insieme; vuoto = da livello)", "intero", 1, 40],
       ["inversioneTipi", "Tipo di elementi (L lettere, N numeri, A alfanumerico; vuoto = da livello)", "scelta", ["L", "N", "A", "LN", "LA", "NA", "LNA"]],
       ["inversioneLunghezze", "Numero di elementi per stringa (vuoto = da livello)", "scelta", ["3", "4", "5", "6", "34", "35", "36", "45", "46", "56", "345", "346", "356", "456", "3456"]]
     ],

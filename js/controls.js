@@ -374,7 +374,7 @@ const EX_CONTROLS = {
     autoBtn.className = "chip" + (!state.inversioneTipi && !state.inversioneLunghezze ? " active" : "");
     autoBtn.style.marginTop = "8px";
     autoBtn.textContent = !state.inversioneTipi && !state.inversioneLunghezze ? "Automatico (da livello)" : "Torna ad automatico (da livello)";
-    autoBtn.onclick = ()=>{ state.inversioneTipi = null; state.inversioneLunghezze = null; state.materialOverride.inversione = "auto"; renderExControls(); generate(); };
+    autoBtn.onclick = ()=>{ state.inversioneTipi = null; state.inversioneLunghezze = null; state.inversioneNL = null; state.inversioneNN = null; state.inversioneNA = null; state.materialOverride.inversione = "auto"; renderExControls(); generate(); };
     wrap.appendChild(autoBtn);
     const label = document.createElement("label");
     label.style.marginTop = "12px";
@@ -389,7 +389,18 @@ const EX_CONTROLS = {
     howNote.style.marginTop = "8px";
     howNote.textContent = "Con \"Mostra risposta / regola\" attivo, sotto ogni stimolo compaiono TUTTE le trasformazioni valide per quel tipo di blocco insieme, non una sola da scegliere — puoi usarle liberamente durante la seduta.";
     wrap.appendChild(howNote);
-    wrap.appendChild(numerosityControl("Numero di stimoli per blocco", "inversioneItemsOverride", 2, 20, defaultItemsPerInversione(state.level)));
+    // Numero di stimoli per ciascun TIPO di codice (un valore per tipo, non uno solo per tutti): diviso fra le lunghezze scelte.
+    const eff = inversioneEffectiveTypes(state.level);
+    const kindOf = {L:"letters", N:"digits", A:"alnum"};
+    const autoTot = inversioneAutoTypeTotals(state.level, eff.map(c=>kindOf[c]));
+    if(eff.includes("L")) wrap.appendChild(numerosityControl("Numero di stimoli: solo lettere", "inversioneNL", 1, 40, autoTot.letters));
+    if(eff.includes("N")) wrap.appendChild(numerosityControl("Numero di stimoli: solo numeri", "inversioneNN", 1, 40, autoTot.digits));
+    if(eff.includes("A")) wrap.appendChild(numerosityControl("Numero di stimoli: alfanumerico misto", "inversioneNA", 1, 40, autoTot.alnum));
+    const perNote = document.createElement("div");
+    perNote.className = "level-note";
+    perNote.textContent = "Ogni tipo ha il suo numero, diviso fra le lunghezze spuntate sopra. Dove lasci «Automatico» vale la progressione del livello (o il numero per blocco qui sotto, se lo imposti).";
+    wrap.appendChild(perNote);
+    wrap.appendChild(numerosityControl("Numero di stimoli per blocco (per i tipi senza un numero proprio)", "inversioneItemsOverride", 2, 20, defaultItemsPerInversione(state.level)));
 
     const alnumRow = document.createElement("label");
     alnumRow.style.cssText = "display:flex; align-items:center; gap:8px; margin-top:14px; font-weight:600;";
