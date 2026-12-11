@@ -99,7 +99,7 @@
   // stessa altezza, quindi la matrice resta nella pagina. Il browser disegna comunque tutti i simboli.
   function gridImageSvg(grid, opts = {}) {
     const rows = grid.length, cols = grid[0].length;
-    const cw = opts.cellW || 50, ch = opts.cellH || 30, W = cols * cw + 2, H = rows * ch + 2;
+    const cw = opts.cellW || 50, ch = opts.cellH || 33, W = cols * cw + 2, H = rows * ch + 2;
     const hi = opts.highlight || null;
     const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     let body = '';
@@ -243,7 +243,7 @@
     // direttamente nella griglia, non solo contate.
     for (const g of data.grids) {
       children.push(heading(docx, `Cerchiare e contare tutte le sequenze ${g.target.join('')}`, '(orizzontale e verticale)'));
-      children.push(await gridImageParagraph(docx, rasterize, g.grid, { cellH: withSolutions ? 27 : 30, highlight: withSolutions ? highlightSetFrom(g.occurrences) : null }));
+      children.push(await gridImageParagraph(docx, rasterize, g.grid, { cellH: withSolutions ? 30 : 33, highlight: withSolutions ? highlightSetFrom(g.occurrences) : null }));
       if (withSolutions) children.push(solutionParagraph(`Soluzione: ${g.count} occorrenze (${g.countH} orizzontali, ${g.countV} verticali) — evidenziate in griglia.`));
     }
 
