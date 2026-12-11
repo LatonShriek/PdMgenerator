@@ -98,8 +98,8 @@ const SERIE_RULES = [
   // precedente con UNA sola caratteristica, poi la disgiunzione «lettera nera o numero rosso / lettera rossa o numero nero», poi le 4 condizioni
   // a n-1, e solo alla fine n-2. Dal 23 il materiale è PROPOSTA da validare sul campo.
   "n-1 back: risposta basata sullo stimolo precedente (dx se era nero, sx se era rosso).",
-  "n-1 back: risposta basata sullo stimolo precedente (dx se era lettera, «Sì» se era numero).",
   "n-1 back: risposta basata sullo stimolo precedente («Sì» se era nero, «No» se era rosso).",
+  "n-1 back: risposta basata sullo stimolo precedente (dx se era lettera, «Sì» se era numero).",
   "n-1 back: risposta basata sullo stimolo precedente (dx se era lettera nera o numero rosso; sx se era lettera rossa o numero nero).",
   "n-1 back: risposta basata sullo stimolo precedente (dx se era lettera nera o numero rosso; «Sì» se era lettera rossa o numero nero).",
   "n-1 back, 4 condizioni: risposta basata sullo stimolo precedente (dx se era lettera nera, sx se lettera rossa, «Sì» se numero nero, «No» se numero rosso).",
