@@ -148,6 +148,37 @@ function inversioneEffectiveLens(level){
   return inversioneLens(level);
 }
 
+// PROGRESSIONE del numero di stimoli per TIPO di codice (proposta di dicembre 2026, da validare sul campo). Totale per tipo, diviso fra le
+// lunghezze presenti; il totale di sessione resta 20 (fino al livello 14) o 30 (dal 15), come prima. Il peso dell'alfanumerico (il più difficile)
+// è il più basso; ai livelli 29-32 i numeri scendono un po' perché le stringhe arrivano a 6 caratteri. Se si spuntano solo alcuni tipi, i
+// loro numeri vengono riportati in proporzione al totale di sessione (cioè «solo lettere» fa comunque 20 o 30 stimoli).
+//   livelli   lettere  numeri  alfanum.   (alfanumerico presente dal 11, o con la spunta)
+//   1-3          8        8       6
+//   4-10        10       10      10
+//   11-14        8        8       4
+//   15-22       12       12       6
+//   23-28       10       10      10
+//   29-32       12        9       9
+const INV_TYPE_TOTALS = [
+  {upTo:3,  letters:8,  digits:8,  alnum:6},
+  {upTo:10, letters:10, digits:10, alnum:10},
+  {upTo:14, letters:8,  digits:8,  alnum:4},
+  {upTo:22, letters:12, digits:12, alnum:6},
+  {upTo:28, letters:10, digits:10, alnum:10},
+  {upTo:99, letters:12, digits:9,  alnum:9},
+];
+function inversioneAutoTypeTotals(level, kinds){
+  const row = INV_TYPE_TOTALS.find(r=>level<=r.upTo);
+  const target = inversioneSessionTotal(level);
+  const out = {};
+  const sum = kinds.reduce((a,k)=>a+row[k],0) || 1;
+  let given = 0;
+  kinds.forEach(k=>{ out[k] = Math.max(1, Math.round(row[k]*target/sum)); given += out[k]; });
+  // resto di arrotondamento sul tipo con più stimoli
+  if(kinds.length && given!==target){ const big = kinds.slice().sort((a,b)=>out[b]-out[a])[0]; out[big] = Math.max(1, out[big] + target - given); }
+  return out;
+}
+
 function genInversione(level, excludeKeys){
   // excludeKeys: cronologia del gruppo (elementi già proposti, anche a livelli diversi).
   const ctx = makeAvoidCtx(excludeKeys);
@@ -182,6 +213,10 @@ function genInversione(level, excludeKeys){
     }
   }
 
+  // Numero di stimoli PER TIPO di codice (state.inversioneNL / NN / NA = lettere / numeri / alfanumerico, null = come prima): se impostato, quel
+  // totale viene diviso fra le lunghezze scelte di quel tipo, indipendentemente dagli altri tipi.
+  const typeCountKey = { letters:"inversioneNL", digits:"inversioneNN", alnum:"inversioneNA" };
+  const typeCount = kind => { const v = state[typeCountKey[kind]]; return Number.isInteger(v) && v>0 ? v : null; };
   const nBlocks = blockSpecs.length || 1;
   let itemsForBlock;
   if(state.inversioneItemsOverride){
@@ -189,11 +224,26 @@ function genInversione(level, excludeKeys){
     // scelto in seduta dal terapista — non entra nella distribuzione automatica del totale.
     itemsForBlock = new Array(nBlocks).fill(state.inversioneItemsOverride);
   } else {
-    const total = inversioneSessionTotal(level);
-    const base = Math.floor(total/nBlocks), rem = total%nBlocks;
-    itemsForBlock = new Array(nBlocks).fill(base);
-    shuffle(blockSpecs.map((_,i)=>i)).slice(0,rem).forEach(i=>{ itemsForBlock[i]++; });
+    // Automatico: totale per tipo dalla progressione INV_TYPE_TOTALS, diviso fra le lunghezze di quel tipo.
+    const kinds = [...new Set(blockSpecs.map(sp=>sp.kind))];
+    const totals = inversioneAutoTypeTotals(level, kinds);
+    itemsForBlock = new Array(nBlocks).fill(1);
+    kinds.forEach(kind=>{
+      const idx = blockSpecs.map((sp,i)=>sp.kind===kind ? i : -1).filter(i=>i>=0);
+      const base = Math.floor(totals[kind]/idx.length), rem = totals[kind]%idx.length;
+      idx.forEach(i=>{ itemsForBlock[i] = Math.max(1, base); });
+      shuffle(idx).slice(0,rem).forEach(i=>{ itemsForBlock[i]++; });
+    });
   }
+
+  Object.keys(typeCountKey).forEach(kind=>{
+    const n = typeCount(kind); if(!n) return;
+    const idx = blockSpecs.map((sp,i)=>sp.kind===kind ? i : -1).filter(i=>i>=0);
+    if(!idx.length) return;
+    const base = Math.floor(n/idx.length), rem = n%idx.length;
+    idx.forEach(i=>{ itemsForBlock[i] = base; });
+    shuffle(idx).slice(0,rem).forEach(i=>{ itemsForBlock[i]++; });
+  });
 
   const notTrivial = str => !isTrivialOrder(str);
   const blocks = [];

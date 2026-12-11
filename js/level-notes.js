@@ -75,7 +75,7 @@ const LEVEL_NOTES_BASE = {   // note originali a 16 fasce: base per le note dei 
     "Regola congiunta colore×categoria, con inibizione su un lato.",
     "Come sopra, mappatura invertita.",
     "N-1 back: solo colore dello stimolo precedente (doppia manuale).",
-    "N-1 back: solo categoria dello stimolo precedente (manuale + verbale)."
+    "N-1 back: solo colore dello stimolo precedente, risposta solo verbale («Sì»/«No»)."
   ],
   accesso:[
     "Nomi concreti, alta frequenza.","Nomi concreti, alta frequenza.","Nomi concreti, alta frequenza.","Nomi concreti, alta frequenza.",
@@ -95,7 +95,7 @@ const LEVEL_NOTES_BASE = {   // note originali a 16 fasce: base per le note dei 
 // generatori (così non possono andare fuori sincrono); Serie usa l'elenco di regole; Accesso e
 // Categorizzazione descrivono la miscela graduale delle fasce originali.
 const SERIE_NOTES_EXTRA = [
-  "N-1 back (proposta): solo colore dello stimolo precedente, risposta solo verbale («Sì»/«No»).",
+  "N-1 back (proposta): solo categoria dello stimolo precedente (lettera/numero), manuale + verbale.",
   "N-1 back (proposta): disgiunzione «lettera nera o numero rosso» / «lettera rossa o numero nero», doppia manuale.",
   "N-1 back (proposta): disgiunzione, manuale + verbale.",
   "N-1 back (proposta): 4 condizioni (lettera/numero × nero/rosso) con 4 risposte.",
