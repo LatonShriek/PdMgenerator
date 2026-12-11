@@ -36,6 +36,7 @@
   // solo leggendo il codice. 492 DXA lascia margine sufficiente perché la
   // griglia resti intera su una pagina, verificato.
   const GRID_ROW_H = 492;
+  const GRID_SMALL_ROW_H = 480; // DXA — righe delle griglie più piccole (mista, crucipuzzle): altezza fissa, come sopra
 
   function thinBorders(docx) {
     const { BorderStyle } = docx;
@@ -51,13 +52,16 @@
     // opts.compact (solo fascicolo delle soluzioni): margini di cella e altezza riga ridotti, così la
     // griglia a piena pagina lascia sotto lo spazio per il paragrafo di soluzione senza uscire dalla pagina.
     const rowHeight = opts.fillPage ? (opts.compact ? 420 : GRID_ROW_H) : null;
+    // Altezza FISSA (rule 'exact') e interlinea fissa nelle celle: con 'atLeast' i simboli rari (rune, sillabario,
+    // frecce, segmenti) usano nei programmi di scrittura un carattere di ripiego più alto di Arial, le righe
+    // crescono e la matrice esce dalla pagina. Così l'altezza non dipende più dal carattere di ripiego.
     const cellMarg = opts.compact ? 40 : 100;
     // opts.highlight: Set di "riga,colonna" da evidenziare — SOLO nel fascicolo delle
     // soluzioni (vedi buildFascicoloDocument), per mostrare esattamente dove sono le
     // occorrenze/parole, non solo quante sono.
     const highlight = opts.highlight || null;
     const rows = grid.map((rowArr, r) => new TableRow({
-      height: rowHeight ? { value: rowHeight, rule: 'atLeast' } : undefined,
+      height: { value: rowHeight || GRID_SMALL_ROW_H, rule: 'exact' },
       children: rowArr.map((sym, c) => {
         const isHi = highlight && highlight.has(r + ',' + c);
         return new TableCell({
@@ -65,7 +69,7 @@
           verticalAlign: VerticalAlign.CENTER,
           margins: { top: cellMarg, bottom: cellMarg, left: 100, right: 100 },
           shading: isHi ? { fill: 'FFE9A8' } : undefined,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: sym, size: 24, bold: true, font: 'Arial', color: isHi ? '8A5A00' : undefined })] })],
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, line: 276, lineRule: 'exact' }, children: [new TextRun({ text: sym, size: 24, bold: true, font: 'Arial', color: isHi ? '8A5A00' : undefined })] })],
         });
       }),
     }));
