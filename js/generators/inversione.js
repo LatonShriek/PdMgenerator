@@ -125,29 +125,61 @@ function defaultItemsPerInversione(level){
   return Math.round(inversioneSessionTotal(level) / inversioneAutoBlockCount(level));
 }
 
+// Scelta manuale (spunte nella barra laterale) di TIPO di elementi e NUMERO di elementi per stringa. Si salvano come testo breve:
+// state.inversioneTipi = null (automatico) oppure lettere L / N / A (lettere, numeri, alfanumerico misto), es. "LN";
+// state.inversioneLunghezze = null (automatico) oppure cifre 3-6, es. "345". La complessità (maiuscole, colori, ...) resta legata al livello.
+const INV_MANUAL_LENS = [3,4,5,6];
+function inversioneEffectiveTypes(level){
+  if(state.inversioneTipi){
+    const t = ["L","N","A"].filter(c=>state.inversioneTipi.includes(c));
+    if(t.length) return t;
+  }
+  const ov = state.materialOverride.inversione;
+  if(ov==="letters") return ["L"];
+  if(ov==="digits") return ["N"];
+  if(ov==="mixed") return ["A"];
+  return level>=INV_ALNUM_FROM || state.inversioneForceAlnum ? ["L","N","A"] : ["L","N"];
+}
+function inversioneEffectiveLens(level){
+  if(state.inversioneLunghezze){
+    const l = INV_MANUAL_LENS.filter(n=>state.inversioneLunghezze.includes(String(n)));
+    if(l.length) return l;
+  }
+  return inversioneLens(level);
+}
+
 function genInversione(level, excludeKeys){
   // excludeKeys: cronologia del gruppo (elementi già proposti, anche a livelli diversi).
   const ctx = makeAvoidCtx(excludeKeys);
   const lexical = level<=INV_LEXICAL_UNTIL;
   const pCase = invMixedCaseProb(level);
   const alnum = level>=INV_ALNUM_FROM || state.inversioneForceAlnum; // la spunta anticipa il blocco alfanumerico, la complessità (lunghezza, maiuscole) resta comunque legata al livello vero
-  const lens = inversioneLens(level);
+  const manualTypes = !!(state.inversioneTipi && ["L","N","A"].some(c=>state.inversioneTipi.includes(c)));
+  const manualLens = !!(state.inversioneLunghezze && INV_MANUAL_LENS.some(n=>state.inversioneLunghezze.includes(String(n))));
+  const lens = inversioneEffectiveLens(level);
   const ov = state.materialOverride.inversione;
   const longLens = lens.filter(l=>l>=4);
-  const alnumLens = ov==="mixed" || !longLens.length ? lens : longLens; // ai livelli 1-3 le stringhe sono solo da 3: senza questo ripiego la spunta «aggiungi alfanumerico» non produceva nessun blocco
+  const alnumLens = manualLens || ov==="mixed" || !longLens.length ? lens : longLens; // ai livelli 1-3 le stringhe sono solo da 3: senza questo ripiego la spunta «aggiungi alfanumerico» non produceva nessun blocco
 
   // Prima si stabilisce l'elenco delle consegne (blocchi) che verranno effettivamente
   // generate, poi si distribuisce il totale di sessione in modo uniforme tra queste — così
   // la somma resta 20 (livelli 1-8) o 30 (dal 9° in poi) qualunque sia il materiale attivo.
   const blockSpecs = [];
-  if(!ov || ov==="auto" || ov==="letters"){
-    lens.forEach(len=> blockSpecs.push({kind:"letters", len}));
-  }
-  if(!ov || ov==="auto" || ov==="digits"){
-    lens.forEach(len=> blockSpecs.push({kind:"digits", len}));
-  }
-  if(ov==="mixed" || (alnum && (!ov || ov==="auto"))){
-    alnumLens.forEach(len=> blockSpecs.push({kind:"alnum", len}));
+  if(manualTypes){
+    const t = inversioneEffectiveTypes(level);
+    if(t.includes("L")) lens.forEach(len=> blockSpecs.push({kind:"letters", len}));
+    if(t.includes("N")) lens.forEach(len=> blockSpecs.push({kind:"digits", len}));
+    if(t.includes("A")) alnumLens.forEach(len=> blockSpecs.push({kind:"alnum", len}));
+  } else {
+    if(!ov || ov==="auto" || ov==="letters"){
+      lens.forEach(len=> blockSpecs.push({kind:"letters", len}));
+    }
+    if(!ov || ov==="auto" || ov==="digits"){
+      lens.forEach(len=> blockSpecs.push({kind:"digits", len}));
+    }
+    if(ov==="mixed" || (alnum && (!ov || ov==="auto"))){
+      alnumLens.forEach(len=> blockSpecs.push({kind:"alnum", len}));
+    }
   }
 
   const nBlocks = blockSpecs.length || 1;

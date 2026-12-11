@@ -74,8 +74,8 @@ const LEVEL_NOTES_BASE = {   // note originali a 16 fasce: base per le note dei 
     "Come sopra, mappatura invertita.",
     "Regola congiunta colore×categoria, con inibizione su un lato.",
     "Come sopra, mappatura invertita.",
-    "N-1 back: risposta sullo stimolo precedente (doppia manuale).",
-    "N-1 back: risposta sullo stimolo precedente (manuale + verbale)."
+    "N-1 back: solo colore dello stimolo precedente (doppia manuale).",
+    "N-1 back: solo categoria dello stimolo precedente (manuale + verbale)."
   ],
   accesso:[
     "Nomi concreti, alta frequenza.","Nomi concreti, alta frequenza.","Nomi concreti, alta frequenza.","Nomi concreti, alta frequenza.",
@@ -95,14 +95,14 @@ const LEVEL_NOTES_BASE = {   // note originali a 16 fasce: base per le note dei 
 // generatori (così non possono andare fuori sincrono); Serie usa l'elenco di regole; Accesso e
 // Categorizzazione descrivono la miscela graduale delle fasce originali.
 const SERIE_NOTES_EXTRA = [
-  "n-1 back (proposta): sx / «Sì» in base allo stimolo precedente.",
-  "n-1 back (proposta): risposta solo verbale («Sì»/«No»).",
-  "n-1 back (proposta): mappatura invertita rispetto al livello 23.",
-  "n-1 back (proposta): «No» / dx, mappatura invertita.",
-  "n-2 back (proposta): risposta sullo stimolo di DUE posizioni prima (doppia manuale).",
-  "n-2 back (proposta): manuale + verbale.",
-  "n-2 back (proposta): risposta solo verbale.",
-  "n-2 back (proposta): mappatura invertita rispetto al livello 29."
+  "N-1 back (proposta): solo colore dello stimolo precedente, risposta solo verbale («Sì»/«No»).",
+  "N-1 back (proposta): disgiunzione «lettera nera o numero rosso» / «lettera rossa o numero nero», doppia manuale.",
+  "N-1 back (proposta): disgiunzione, manuale + verbale.",
+  "N-1 back (proposta): 4 condizioni (lettera/numero × nero/rosso) con 4 risposte.",
+  "N-1 back (proposta): 4 condizioni, mappatura invertita rispetto al livello 28.",
+  "N-2 back (proposta): solo colore dello stimolo di DUE posizioni prima (doppia manuale).",
+  "N-2 back (proposta): solo categoria, manuale + verbale.",
+  "N-2 back (proposta): disgiunzione «lettera nera o numero rosso» / «lettera rossa o numero nero»."
 ];
 function levelNote(exId, level){
   const B = LEVEL_NOTES_BASE;

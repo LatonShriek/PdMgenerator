@@ -32,7 +32,9 @@
     ],
     inversione: [
       ["inversioneItemsOverride", "Numero di stimoli per blocco", "intero", 2, 20],
-      ["inversioneForceAlnum", "Aggiungi blocco alfanumerico", "si-no"]
+      ["inversioneForceAlnum", "Aggiungi blocco alfanumerico", "si-no"],
+      ["inversioneTipi", "Tipo di elementi (L lettere, N numeri, A alfanumerico; vuoto = da livello)", "scelta", ["L", "N", "A", "LN", "LA", "NA", "LNA"]],
+      ["inversioneLunghezze", "Numero di elementi per stringa (vuoto = da livello)", "scelta", ["3", "4", "5", "6", "34", "35", "36", "45", "46", "56", "345", "346", "356", "456", "3456"]]
     ],
     serie: [
       ["serieItemsOverride", "Numero di stimoli nella serie", "intero", 20, 600],
