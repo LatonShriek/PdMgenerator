@@ -93,17 +93,20 @@ const SERIE_RULES = [
   "Mano sx se lettera nera o numero rosso; «No» se lettera rossa o numero nero.",
   "Mano dx se lettera nera, No-Go se lettera rossa; sx se numero rosso, No-Go se numero nero.",
   "Mano sx se lettera nera, No-Go se lettera rossa; «Sì» se numero rosso, No-Go se numero nero.",
-  "n-1 back: risposta basata sullo stimolo precedente (dx se era nero/lettera, sx se era rosso/numero).",
-  "n-1 back: risposta basata sullo stimolo precedente (dx se era nero/lettera, «Sì» se era rosso/numero).",
-  // ---- Livelli 25-32: PROPOSTA da validare (estensione della progressione n-back, stessa formulazione dei livelli 23-24) ----
-  "n-1 back: risposta basata sullo stimolo precedente (sx se era nero/lettera, «Sì» se era rosso/numero).",
-  "n-1 back: risposta basata sullo stimolo precedente («Sì» se era nero/lettera, «No» se era rosso/numero).",
-  "n-1 back, mappatura invertita rispetto al livello 23 (sx se era nero/lettera, dx se era rosso/numero).",
-  "n-1 back: risposta basata sullo stimolo precedente («No» se era nero/lettera, dx se era rosso/numero).",
-  "n-2 back: risposta basata sullo stimolo di due posizioni prima (dx se era nero/lettera, sx se era rosso/numero).",
-  "n-2 back: risposta basata sullo stimolo di due posizioni prima (dx se era nero/lettera, «Sì» se era rosso/numero).",
-  "n-2 back: risposta basata sullo stimolo di due posizioni prima («Sì» se era nero/lettera, «No» se era rosso/numero).",
-  "n-2 back, mappatura invertita rispetto al livello 29 (sx se era nero/lettera, dx se era rosso/numero)."
+  // Livelli 23-32 (riscritti 11 dic 2026, richiesta di Rodrigo): la vecchia formulazione «nero/lettera» contro «rosso/numero» lasciava senza
+  // regola metà degli stimoli (lettere rosse e numeri neri, perché colore e simbolo sono indipendenti). Ora si parte dallo stimolo
+  // precedente con UNA sola caratteristica, poi la disgiunzione «lettera nera o numero rosso / lettera rossa o numero nero», poi le 4 condizioni
+  // a n-1, e solo alla fine n-2. Dal 23 il materiale è PROPOSTA da validare sul campo.
+  "n-1 back: risposta basata sullo stimolo precedente (dx se era nero, sx se era rosso).",
+  "n-1 back: risposta basata sullo stimolo precedente (dx se era lettera, «Sì» se era numero).",
+  "n-1 back: risposta basata sullo stimolo precedente («Sì» se era nero, «No» se era rosso).",
+  "n-1 back: risposta basata sullo stimolo precedente (dx se era lettera nera o numero rosso; sx se era lettera rossa o numero nero).",
+  "n-1 back: risposta basata sullo stimolo precedente (dx se era lettera nera o numero rosso; «Sì» se era lettera rossa o numero nero).",
+  "n-1 back, 4 condizioni: risposta basata sullo stimolo precedente (dx se era lettera nera, sx se lettera rossa, «Sì» se numero nero, «No» se numero rosso).",
+  "n-1 back, 4 condizioni, mappatura invertita rispetto al livello 28 (sx se era lettera nera, dx se lettera rossa, «No» se numero nero, «Sì» se numero rosso).",
+  "n-2 back: risposta basata sullo stimolo di due posizioni prima (dx se era nero, sx se era rosso).",
+  "n-2 back: risposta basata sullo stimolo di due posizioni prima (dx se era lettera, «Sì» se era numero).",
+  "n-2 back: risposta basata sullo stimolo di due posizioni prima (dx se era lettera nera o numero rosso; sx se era lettera rossa o numero nero)."
 ];
 const SERIE_MAX_LEVEL = SERIE_RULES.length; // 32, come tutti gli altri esercizi
 

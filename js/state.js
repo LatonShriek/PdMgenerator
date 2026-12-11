@@ -20,6 +20,8 @@ const state = {
   griglieNRichiesteOverride:null,
   griglieColsOverride:null,
   inversioneForceAlnum:false,
+  inversioneTipi:null,
+  inversioneLunghezze:null,
   intrusoScreensOverride:null,
   serieItemsOverride:null,
   serieAutoPlay:false,

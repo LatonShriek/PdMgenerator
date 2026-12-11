@@ -348,7 +348,34 @@ const EX_CONTROLS = {
   },
   inversione: ()=>{
     const wrap = document.createElement("div");
-    wrap.appendChild(materialSelector("inversione"));
+    // Spunte: tipo di elementi e numero di elementi per stringa. Senza scelta manuale restano quelli del livello (automatico).
+    const checkGroup = (title, options, selected, onChange)=>{
+      const box = document.createElement("div");
+      const lab = document.createElement("label"); lab.textContent = title; lab.style.marginTop = "12px"; box.appendChild(lab);
+      const row = document.createElement("div"); row.style.cssText = "display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:6px;";
+      options.forEach(([val, text])=>{
+        const l = document.createElement("label"); l.style.cssText = "display:flex; align-items:center; gap:6px; font-weight:600;";
+        const c = document.createElement("input"); c.type = "checkbox"; c.checked = selected.includes(val);
+        c.addEventListener("change", ()=>{
+          const now = options.map(o=>o[0]).filter(v => v===val ? c.checked : selected.includes(v));
+          if(!now.length){ c.checked = true; return; } // almeno una spunta
+          onChange(now.join(""));
+        });
+        l.append(c, document.createTextNode(text)); row.appendChild(l);
+      });
+      box.appendChild(row);
+      return box;
+    };
+    wrap.appendChild(checkGroup("Tipo di elementi", [["L","Lettere"],["N","Numeri"],["A","Alfanumerico misto"]], inversioneEffectiveTypes(state.level),
+      v=>{ state.inversioneTipi = v; renderExControls(); generate(); }));
+    wrap.appendChild(checkGroup("Numero di elementi per stringa", INV_MANUAL_LENS.map(n=>[String(n), String(n)]), inversioneEffectiveLens(state.level).map(String),
+      v=>{ state.inversioneLunghezze = v; renderExControls(); generate(); }));
+    const autoBtn = document.createElement("button");
+    autoBtn.className = "chip" + (!state.inversioneTipi && !state.inversioneLunghezze ? " active" : "");
+    autoBtn.style.marginTop = "8px";
+    autoBtn.textContent = !state.inversioneTipi && !state.inversioneLunghezze ? "Automatico (da livello)" : "Torna ad automatico (da livello)";
+    autoBtn.onclick = ()=>{ state.inversioneTipi = null; state.inversioneLunghezze = null; state.materialOverride.inversione = "auto"; renderExControls(); generate(); };
+    wrap.appendChild(autoBtn);
     const label = document.createElement("label");
     label.style.marginTop = "12px";
     label.textContent = "Regole disponibili";
