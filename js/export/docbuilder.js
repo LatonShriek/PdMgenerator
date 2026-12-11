@@ -93,6 +93,28 @@
     return set;
   }
 
+  // Matrice di simboli come IMMAGINE di dimensioni fisse (SVG -> PNG, come il labirinto). Una tabella di testo
+  // cambia altezza a seconda del programma che apre il file (Word, Google Documenti, LibreOffice) e del carattere
+  // di ripiego per rune, sillabario e frecce, e le righe in più uscivano dalla pagina. Un'immagine ha sempre la
+  // stessa altezza, quindi la matrice resta nella pagina. Il browser disegna comunque tutti i simboli.
+  function gridImageSvg(grid, opts = {}) {
+    const rows = grid.length, cols = grid[0].length;
+    const cw = opts.cellW || 44, ch = opts.cellH || 26, W = cols * cw + 2, H = rows * ch + 2;
+    const hi = opts.highlight || null;
+    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    let body = '';
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = 1 + c * cw, y = 1 + r * ch, on = hi && hi.has(r + ',' + c);
+      body += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${on ? '#FFE9A8' : '#fff'}" stroke="#000" stroke-width="1"/>`;
+      body += `<text x="${x + cw / 2}" y="${y + ch / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif" font-size="${Math.round(ch * 0.7)}" font-weight="bold" fill="${on ? '#8A5A00' : '#000'}">${esc(grid[r][c])}</text>`;
+    }
+    return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`, w: W, h: H };
+  }
+  async function gridImageParagraph(docx, rasterize, grid, opts) {
+    const g = gridImageSvg(grid, opts);
+    return imageParagraph(docx, rasterize, g.svg, g.w, g.h);
+  }
+
   function legendTable(docx, sequences, counts) {
     const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, AlignmentType } = docx;
     const perRow = 6; // come nell'originale: sequenze disposte 6 per riga
@@ -110,8 +132,8 @@
         const text = counts ? `${seq.join(' ')} (${countsRowsData[ri][ci]})` : seq.join(' ');
         return new TableCell({
           width: { size: LEGEND_CELL_W, type: WidthType.DXA },
-          margins: { top: 100, bottom: 100, left: 80, right: 80 },
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, bold: true, size: 30, font: 'Arial' })] })],
+          margins: { top: 60, bottom: 60, left: 40, right: 40 },
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, bold: true, size: 22, font: 'Arial' })] })],
         });
       });
       while (cells.length < perRow) cells.push(new TableCell({ width: { size: LEGEND_CELL_W, type: WidthType.DXA }, children: [new Paragraph({ children: [] })] }));
@@ -219,18 +241,18 @@
     // 1-3: griglie ricerca-sequenza singola — 25 righe × 12 colonne come l'originale.
     // Nel fascicolo delle soluzioni le celle delle occorrenze sono evidenziate
     // direttamente nella griglia, non solo contate.
-    data.grids.forEach((g) => {
+    for (const g of data.grids) {
       children.push(heading(docx, `Cerchiare e contare tutte le sequenze ${g.target.join('')}`, '(orizzontale e verticale)'));
-      children.push(symbolGridTable(docx, g.grid, { fillPage: true, compact: !!withSolutions, highlight: withSolutions ? highlightSetFrom(g.occurrences) : null }));
+      children.push(await gridImageParagraph(docx, rasterize, g.grid, { cellH: withSolutions ? 24 : 26, highlight: withSolutions ? highlightSetFrom(g.occurrences) : null }));
       if (withSolutions) children.push(solutionParagraph(`Soluzione: ${g.count} occorrenze (${g.countH} orizzontali, ${g.countV} verticali) — evidenziate in griglia.`));
-    });
+    }
 
     // 4: griglia multi-bersaglio (16 righe, volutamente più piccola) + legenda. Nelle
     // soluzioni, oltre al conteggio in legenda, le celle di ogni occorrenza sono
     // evidenziate direttamente in griglia (tutti i bersagli con lo stesso colore: la
     // legenda sotto dice già quale sequenza conta quanto).
     children.push(heading(docx, 'Cerchiare tutte le sequenze indicate', '(orizzontale, verticale e obliqua — 12 sequenze da trovare)'));
-    children.push(symbolGridTable(docx, data.multi.grid, { highlight: withSolutions ? highlightSetFrom(data.multi.positions.flat()) : null }));
+    children.push(await gridImageParagraph(docx, rasterize, data.multi.grid, { highlight: withSolutions ? highlightSetFrom(data.multi.positions.flat()) : null }));
     children.push(new Paragraph({ spacing: { before: 160 }, children: [] }));
     children.push(legendTable(docx, data.multi.targets, withSolutions ? data.multi.counts : null));
 
