@@ -37,6 +37,7 @@ function griglieTouchCandidates(s, level){
   const push = r => {
     if(!r || seen.has(r.text) || GRID_TOUCH_EXCLUDED.includes(r.vk)) return;
     seen.add(r.text);
+    if(r.complete && !r.complete(s.cells)) return;
     const n = s.cells.filter(r.matches).length;
     if(r.vk!=="double") r.count = n;
     if(r.count>=4 && r.count<=14) out.push(r);
