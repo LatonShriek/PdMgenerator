@@ -246,17 +246,19 @@ function familyPredicates(symbols){
     mk("le lettere", c=>/[A-Za-z]/.test(c.sym)),
     mk("le cifre", c=>/[0-9]/.test(c.sym)));
   if (isAllArrows) {
-    const upSet = ["↑","↖","↗"], downSet = ["↓","↙","↘"];
-    out.push(
-      { plain:"Conta le frecce verso l'alto (↑ ↖ ↗).", np:"le frecce verso l'alto", f:c=>upSet.includes(c.sym) },
-      { plain:"Conta le frecce verso il basso (↓ ↙ ↘).", np:"le frecce verso il basso", f:c=>downSet.includes(c.sym) });
-    const horiz = ["←","→"], vert = ["↑","↓"], diag = ["↖","↗","↘","↙"], right = ["→","↗","↘"], left = ["←","↖","↙"];
-    if (both(horiz)) out.push(mk("le frecce orizzontali (← →)", c=>horiz.includes(c.sym)));
-    if (both(vert)) out.push(mk("le frecce verticali (↑ ↓)", c=>vert.includes(c.sym)));
-    if (both(diag)) out.push(mk("le frecce oblique (↖ ↗ ↘ ↙)", c=>diag.includes(c.sym)));
-    if (both(right) && both(left)) out.push(
-      mk("le frecce verso destra (→ ↗ ↘)", c=>right.includes(c.sym)),
-      mk("le frecce verso sinistra (← ↖ ↙)", c=>left.includes(c.sym)));
+    // La consegna nomina SOLO le frecce che ci sono davvero nella griglia (segnalato da Rodrigo: «← ↖ ↙» con la sola ←
+    // presente). Con una sola freccia del gruppo la consegna di gruppo non si fa: c'è già quella sul singolo simbolo.
+    const group = (label, set) => {
+      const here = set.filter(s=>symbols.includes(s));
+      if (here.length>=2 && here.length<symbols.length) out.push(Object.assign(mk(`${label} (${here.join(" ")})`, c=>here.includes(c.sym)), { alts:here.map(s=>c=>c.sym===s) }));
+    };
+    group("le frecce verso l'alto", ["↑","↖","↗"]);
+    group("le frecce verso il basso", ["↓","↙","↘"]);
+    group("le frecce orizzontali", ["←","→"]);
+    group("le frecce verticali", ["↑","↓"]);
+    group("le frecce oblique", ["↖","↗","↘","↙"]);
+    group("le frecce verso destra", ["→","↗","↘"]);
+    group("le frecce verso sinistra", ["←","↖","↙"]);
   }
   const FULL = ["●","■","▲","▼","◆","★"], EMPTY = ["○","□","△","▽","◇","☆"];
   if (symbols.every(s=>FULL.includes(s)||EMPTY.includes(s)) && both(FULL)) out.push(
@@ -306,16 +308,16 @@ function buildPosOptions(rows, cols){
     { w:1, text:`nelle colonne centrali (${cMid+1}–${cMid+3})`, f:c=>c.col>=cMid && c.col<=cMid+2 },
     { w:1, text:`sulla cornice (righe 1 e ${rows}, colonne 1 e ${cols})`, f:c=>isFrame(c) },
     { w:1, text:`al centro (righe ${posRange(2,rows-1)}, colonne ${posRange(2,cols-1)})`, f:c=>!isFrame(c) },
-    { w:2, text:posPair("riga", 1, rows), f:c=>c.row===0 || c.row===rows-1 },
-    { w:2, text:`nelle colonne 1, ${colMid} e ${cols}`, f:c=>c.col===0 || c.col===colMid-1 || c.col===cols-1 },
+    { w:2, text:posPair("riga", 1, rows), alts:[c=>c.row===0, c=>c.row===rows-1], f:c=>c.row===0 || c.row===rows-1 },
+    { w:2, text:`nelle colonne 1, ${colMid} e ${cols}`, alts:[c=>c.col===0, c=>c.col===colMid-1, c=>c.col===cols-1], f:c=>c.col===0 || c.col===colMid-1 || c.col===cols-1 },
     { w:1, text:posSpan("colonna", 1, Math.floor(cols/2)), f:c=>c.col < Math.floor(cols/2) },
     { w:1, text:posSpan("colonna", Math.ceil(cols/2)+1, cols), f:c=>c.col >= Math.ceil(cols/2) },
     { w:1, text:posSpan("riga", 1, Math.floor(rows/2)), f:c=>c.row < Math.floor(rows/2) },
     { w:1, text:posSpan("riga", Math.ceil(rows/2)+1, rows), f:c=>c.row >= Math.ceil(rows/2) },
-    { w:2, text:posPair("colonna", 1, cols), f:c=>c.col===0 || c.col===cols-1 },
-    { w:2, text:posPair("riga", 2, rows-1), f:c=>c.row===1 || c.row===rows-2 },
+    { w:2, text:posPair("colonna", 1, cols), alts:[c=>c.col===0, c=>c.col===cols-1], f:c=>c.col===0 || c.col===cols-1 },
+    { w:2, text:posPair("riga", 2, rows-1), alts:[c=>c.row===1, c=>c.row===rows-2], f:c=>c.row===1 || c.row===rows-2 },
     { w:2, text:"fuori da riga 1 e colonna 1", f:c=>c.row>0 && c.col>0 },
-    { w:2, text:`${posSpan("riga", 1, 2)} oppure ${posSpan("colonna", cols-1, cols)}`, f:c=>c.row<2 || c.col>=cols-2 }
+    { w:2, text:`${posSpan("riga", 1, 2)} oppure ${posSpan("colonna", cols-1, cols)}`, alts:[c=>c.row<2, c=>c.col>=cols-2], f:c=>c.row<2 || c.col>=cols-2 }
   ];
 }
 
@@ -435,7 +437,29 @@ function specToRule(sp){
   // Tipo di regola: 'pos' = usa un criterio di POSIZIONE; 'rel' = relazione con le celle vicine; 'stim' = solo stimoli.
   const kind = sp.pos || sp.notPos ? "pos" : (sp.adj ? "rel" : "stim");
   const base = sp.pred ? (sp.pred.any ? "any" : "p:"+sp.pred.np) : "s:"+[...sp.syms].sort().join("|");
-  return { text, matches, tier: gridTierFromScore(score), kind, score, parts:{S, M, A}, base, axes, ck };
+  const rule = { text, matches, tier: gridTierFromScore(score), kind, score, parts:{S, M, A}, base, axes, ck };
+  // non elencabile: serve solo a scartare la consegna in fase di scelta, non entra nel materiale salvato
+  Object.defineProperty(rule, "complete", { value: cells => gridSpecComplete(sp, matches, cells) });
+  return rule;
+}
+
+// Tutto ciò che una consegna nomina deve esserci nella griglia (richiesta di Rodrigo): ogni alternativa («▲» o «■»,
+// «giallo o rosa», «righe 1 e 6», le frecce elencate) ha almeno una cella da contare, e ogni «tranne…» toglie
+// davvero almeno una cella.
+function gridSpecComplete(sp, matches, cells){
+  const hit = cells.filter(matches);
+  const groups = [];
+  const oneOf = (list, prop) => { if(list && list.length>1) groups.push(...list.map(v => c => c[prop]===v)); };
+  oneOf(sp.syms, "sym"); oneOf(sp.fill, "fill"); oneOf(sp.border, "border"); oneOf(sp.ink, "symColor");
+  oneOf(sp.bstyle, "bStyle"); oneOf(sp.size, "size");
+  if(sp.pred && sp.pred.alts) groups.push(...sp.pred.alts);
+  if(sp.pos && sp.pos.alts) groups.push(...sp.pos.alts);
+  if(!groups.every(f => hit.some(f))) return false;
+  // ogni eccezione, tolta da sola, deve far rientrare almeno una cella
+  return ["notFill","notBorder","notInk","notPos"].filter(k => sp[k]).every(k => {
+    const without = specToRule(Object.assign({}, sp, { [k]:null })).matches;
+    return cells.filter(without).length > hit.length;
+  });
 }
 
 // Estrae a caso una specifica. Il filtro sui conteggi (4-14) è a valle. `feat` elenca gli
@@ -590,7 +614,7 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   }
   if(vk==="either"){
     const f = c => A.f(c) || Bt.f(c), n = cnt(f);
-    if(!inRange(n)) return null;
+    if(!inRange(n) || !cnt(A.f) || !cnt(Bt.f)) return null;
     return mk({ vk, text:`Conta ${noun(A)} o ${those(Bt)} (ognuno una volta sola).`, matches:f, count:n });
   }
   if(vk==="double"){
@@ -752,6 +776,7 @@ function buildGridAttempt(symbols, level, effLevel, rows, cols){
   const push = rule => {
     if(seen.has(rule.text)) return;
     seen.add(rule.text);
+    if(rule.complete && !rule.complete(cells)) return;
     if(rule.count==null) rule.count = cells.filter(rule.matches).length;
     evaluated.push(rule);
   };
