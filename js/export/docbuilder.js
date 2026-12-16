@@ -21,22 +21,28 @@
 })(typeof self !== 'undefined' ? self : this, function () {
 
   const GRID_CELL_W = 752;      // DXA — una colonna della matrice di simboli (originale)
-  const LEGEND_CELL_W = 1500;   // DXA — una colonna della legenda sequenze (6 per riga)
+  const LEGEND_CELL_W = 3300;   // DXA — una colonna della legenda sequenze (3 per riga)
   const PROMPT_LABEL_W = 4350;  // DXA — colonna prompt (originale)
   const PROMPT_ANSWER_W = 4125; // DXA — colonna risposta (originale)
   const PROMPT_ROW_H = 1190;    // DXA — altezza minima riga tabella prompt (originale, ~0.83")
-  // Altezza minima di riga per le griglie a 25 righe (prime 3 di ogni fascicolo):
-  // senza un'altezza esplicita, Word restringe ogni riga al minimo indispensabile
-  // per il testo e la griglia finisce per occupare solo una piccola parte della
-  // pagina, lasciando il resto vuoto — bug segnalato da Rodrigo sul fascicolo
-  // originale. Con 520 DXA × 25 righe, però, il totale (più titolo/sottotitolo)
-  // superava di poco l'altezza utile della pagina A4: l'ultima riga della
-  // griglia veniva spinta da sola su una seconda pagina — bug trovato
-  // rendendo davvero il documento con LibreOffice e contando le pagine, non
-  // solo leggendo il codice. 492 DXA lascia margine sufficiente perché la
-  // griglia resti intera su una pagina, verificato.
-  const GRID_ROW_H = 492;
+  // Altezza di riga delle 3 matrici a piena pagina (25 righe): 25 × 460 DXA + titolo lasciano margine nella pagina.
+  const GRID_ROW_H = 460;
   const GRID_SMALL_ROW_H = 480; // DXA — righe delle griglie più piccole (mista, crucipuzzle): altezza fissa, come sopra
+
+  // Frecce più spesse, solo nel documento Word: stessi versi, glifo pieno (il materiale generato non cambia).
+  const HEAVY_ARROWS = { '↑': '⬆', '↓': '⬇', '←': '⬅', '→': '⮕', '↗': '⬈', '↖': '⬉', '↘': '⬊', '↙': '⬋', '↔': '⬌', '↕': '⬍' };
+  const ARROW_FONT = 'Noto Sans Symbols 2';
+  const heavy = (t) => String(t).replace(/[↑↓←→↗↖↘↙↔↕]/g, (a) => HEAVY_ARROWS[a]);
+  // Spezza il testo in tratti: frecce, rune e sillabario col loro carattere (con Arial alcuni programmi mostrano
+  // quadratini tutti uguali), il resto con quello indicato.
+  const SPECIAL_FONTS = [[/[⬆⬇⬅⮕⬈⬉⬊⬋⬌⬍]/, ARROW_FONT], [/[\u16A0-\u16FF]/, 'Noto Sans Runic'], [/[\u1400-\u167F]/, 'Noto Sans Canadian Aboriginal']];
+  function textRuns(docx, text, props, arrowSize) {
+    return heavy(text).split(/([⬆⬇⬅⮕⬈⬉⬊⬋⬌⬍]+|[\u16A0-\u16FF]+|[\u1400-\u167F]+)/).filter(Boolean).map((part) => {
+      const special = SPECIAL_FONTS.find(([re]) => re.test(part));
+      const extra = special ? Object.assign({ font: special[1] }, special[1] === ARROW_FONT && arrowSize ? { size: arrowSize } : {}) : {};
+      return new docx.TextRun(Object.assign({}, props, { text: part }, extra));
+    });
+  }
 
   function thinBorders(docx) {
     const { BorderStyle } = docx;
@@ -46,35 +52,30 @@
 
   function symbolGridTable(docx, grid, opts = {}) {
     const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, VerticalAlign, AlignmentType } = docx;
-    // Righe con altezza esplicita SOLO per le griglie grandi (25 righe, piena
-    // pagina): la griglia mista (4ª) resta volutamente più piccola e continua
-    // ad auto-dimensionarsi sul contenuto, per lasciare spazio alla legenda sotto.
-    // opts.compact (solo fascicolo delle soluzioni): margini di cella e altezza riga ridotti, così la
-    // griglia a piena pagina lascia sotto lo spazio per il paragrafo di soluzione senza uscire dalla pagina.
-    const rowHeight = opts.fillPage ? (opts.compact ? 420 : GRID_ROW_H) : null;
-    // Altezza FISSA (rule 'exact') e interlinea fissa nelle celle: con 'atLeast' i simboli rari (rune, sillabario,
-    // frecce, segmenti) usano nei programmi di scrittura un carattere di ripiego più alto di Arial, le righe
-    // crescono e la matrice esce dalla pagina. Così l'altezza non dipende più dal carattere di ripiego.
-    const cellMarg = opts.compact ? 40 : 100;
-    // opts.highlight: Set di "riga,colonna" da evidenziare — SOLO nel fascicolo delle
-    // soluzioni (vedi buildFascicoloDocument), per mostrare esattamente dove sono le
-    // occorrenze/parole, non solo quante sono.
+    // opts.big: le 3 matrici a piena pagina. Restano tabelle modificabili: celle senza margini sopra e sotto e
+    // righe da GRID_ROW_H, con margine nella pagina per i programmi (Google Documenti) che allargano le righe
+    // quando ripiegano su un carattere più alto per rune, sillabario o frecce.
+    const rowHeight = opts.big ? GRID_ROW_H : GRID_SMALL_ROW_H;
+    const cellMarg = opts.big ? 0 : 100;
+    // opts.highlight: Set di "riga,colonna" da evidenziare — SOLO nel fascicolo delle soluzioni.
     const highlight = opts.highlight || null;
     const rows = grid.map((rowArr, r) => new TableRow({
-      height: { value: rowHeight || GRID_SMALL_ROW_H, rule: 'exact' },
+      height: { value: rowHeight, rule: 'exact' },
+      cantSplit: true,
       children: rowArr.map((sym, c) => {
         const isHi = highlight && highlight.has(r + ',' + c);
         return new TableCell({
           width: { size: GRID_CELL_W, type: WidthType.DXA },
           verticalAlign: VerticalAlign.CENTER,
-          margins: { top: cellMarg, bottom: cellMarg, left: 100, right: 100 },
+          margins: { top: cellMarg, bottom: cellMarg, left: 60, right: 60 },
           shading: isHi ? { fill: 'FFE9A8' } : undefined,
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, line: 276, lineRule: 'exact' }, children: [new TextRun({ text: sym, size: 24, bold: true, font: 'Arial', color: isHi ? '8A5A00' : undefined })] })],
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 0, after: 0, line: 240, lineRule: 'auto' }, children: textRuns(docx, sym, { size: opts.big ? 28 : 24, bold: true, font: 'Arial', color: isHi ? '8A5A00' : undefined }, opts.big ? 34 : undefined) })],
         });
       }),
     }));
     return new Table({
       rows,
+      alignment: AlignmentType.CENTER,
       width: { size: GRID_CELL_W * grid[0].length, type: WidthType.DXA },
       columnWidths: grid[0].map(() => GRID_CELL_W),
       borders: thinBorders(docx),
@@ -106,7 +107,7 @@
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
       const x = 1 + c * cw, y = 1 + r * ch, on = hi && hi.has(r + ',' + c);
       body += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${on ? '#FFE9A8' : '#fff'}" stroke="#000" stroke-width="1"/>`;
-      body += `<text x="${x + cw / 2}" y="${y + ch / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, 'Segoe UI Symbol', 'Noto Sans Symbols 2', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif" font-size="${Math.round(ch * 0.7)}" font-weight="bold" fill="${on ? '#8A5A00' : '#000'}">${esc(grid[r][c])}</text>`;
+      body += `<text x="${x + cw / 2}" y="${y + ch / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Noto Sans Runic', 'Segoe UI Historic', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif" font-size="${Math.round(ch * 0.7)}" font-weight="bold" fill="${on ? '#8A5A00' : '#000'}">${esc(heavy(grid[r][c]))}</text>`;
     }
     return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`, w: W, h: H };
   }
@@ -117,7 +118,12 @@
 
   function legendTable(docx, sequences, counts) {
     const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, AlignmentType } = docx;
-    const perRow = 6; // come nell'originale: sequenze disposte 6 per riga
+    const perRow = 3; // 3 per riga: ogni sequenza resta su una sola riga con il carattere più grande possibile
+    // Corpo massimo che fa stare la sequenza (ed eventuale conteggio) su UNA riga della cella: la larghezza dipende
+    // dai simboli (le cifre sono strette, forme, frecce e sillabario larghi).
+    const symEm = (ch) => /[0-9]/.test(ch) ? 0.57 : /[A-Z]/.test(ch) ? 0.75 : /[А-Я]/.test(ch) ? 0.9 : /[\u16A0-\u16FF]/.test(ch) ? 0.75 : /[\u1400-\u167F\u2190-\u21FF<>\u2282\u2283\u22C0-\u22C3]/.test(ch) ? 0.9 : 1.05;
+    const ems = Math.max(...sequences.map(q => q.reduce((a, ch) => a + symEm(ch), 0) + (q.length - 1) * 0.29)) + (counts ? 2 : 0);
+    const size = 2 * Math.floor(Math.min(32, (LEGEND_CELL_W / 20 - 14) / ems));
     const rowsData = [];
     const countsRowsData = [];
     for (let i = 0; i < sequences.length; i += perRow) {
@@ -132,14 +138,14 @@
         const text = counts ? `${seq.join(' ')} (${countsRowsData[ri][ci]})` : seq.join(' ');
         return new TableCell({
           width: { size: LEGEND_CELL_W, type: WidthType.DXA },
-          margins: { top: 60, bottom: 60, left: 40, right: 40 },
-          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text, bold: true, size: 22, font: 'Arial' })] })],
+          margins: { top: 100, bottom: 100, left: 40, right: 40 },
+          children: [new Paragraph({ alignment: AlignmentType.CENTER, children: textRuns(docx, text, { bold: true, size, font: 'Arial' }) })],
         });
       });
       while (cells.length < perRow) cells.push(new TableCell({ width: { size: LEGEND_CELL_W, type: WidthType.DXA }, children: [new Paragraph({ children: [] })] }));
       return new TableRow({ children: cells });
     });
-    return new Table({ rows, width: { size: LEGEND_CELL_W * perRow, type: WidthType.DXA }, columnWidths: Array(perRow).fill(LEGEND_CELL_W), borders: thinBorders(docx) });
+    return new Table({ rows, alignment: AlignmentType.CENTER, width: { size: LEGEND_CELL_W * perRow, type: WidthType.DXA }, columnWidths: Array(perRow).fill(LEGEND_CELL_W), borders: thinBorders(docx) });
   }
 
   function promptAnswerTable(docx, prompts, answers, opts = {}) {
@@ -172,7 +178,22 @@
         }),
       ],
     }));
-    return new Table({ rows, width: { size: labelW + answerW, type: WidthType.DXA }, columnWidths: [labelW, answerW], borders: thinBorders(docx) });
+    return new Table({ rows, alignment: AlignmentType.CENTER, width: { size: labelW + answerW, type: WidthType.DXA }, columnWidths: [labelW, answerW], borders: thinBorders(docx) });
+  }
+
+  // Larghezza (in em) stimata per eccesso di un testo in Arial grassetto.
+  const textEms = (t) => [...String(t)].reduce((a, ch) => a + (ch === ' ' ? 0.29 : /[0-9]/.test(ch) ? 0.57 : /[A-ZÀ-Ü«»+]/.test(ch) ? 0.72 : /[il.,'’\-]/.test(ch) ? 0.34 : 0.62), 0);
+  // Righe dell'accesso lessicale scritte in breve (la posizione è già detta nel titolo): così restano su una riga,
+  // si leggono grandi e la colonna di destra è larga. Solo nel Word: il materiale generato non cambia.
+  const shortPrompt = (t) => String(t)
+    .replace(/^(Lettera iniziale|iniziale) /, '1ª ').replace(/^[Ss]econda lettera /, '2ª ').replace(/^[Tt]erza lettera /, '3ª ')
+    .replace(', categoria: ', ' – ').replace(/, (\d+ lettere)$/, ' – $1');
+  // Colonna del testo larga quanto basta perché ogni consegna resti su UNA riga, tutto il resto alla risposta.
+  function oneLineLayout(prompts, { maxSize, maxLabelW, minLabelW, tableW }) {
+    const ems = Math.max(...prompts.map(textEms));
+    const size = Math.min(maxSize, Math.floor((maxLabelW - 260) / 20 / ems * 2));   // half-points
+    const labelW = Math.max(minLabelW, Math.ceil(ems * size / 2 * 20 + 260));
+    return { fontSize: size, labelW, answerW: tableW - labelW };
   }
 
   // Intestazione di sezione: un solo paragrafo centrato, titolo in Calibri 25pt
@@ -180,7 +201,8 @@
   // sottotitolo Calibri 15pt grassetto — fedele all'originale (due dimensioni
   // di font nello stesso paragrafo, non due paragrafi separati).
   // Larghezza utile della pagina A4 (11906 DXA totali − 1440 DXA di margine per lato).
-  const PAGE_USABLE_W = 11906 - 1440 * 2;
+  const PAGE_MARGIN = 1000;
+  const PAGE_USABLE_W = 11906 - PAGE_MARGIN * 2;
 
   // Dimensione UNICA del titolo di sezione, uguale in ogni pagina del fascicolo.
   // Prima il titolo si restringeva (da 25pt fino a 13pt) in base alla lunghezza del testo
@@ -198,8 +220,8 @@
   // a-capo naturale + eventuale sottotitolo Calibri 15pt grassetto.
   function heading(docx, text, subtitle) {
     const { Paragraph, TextRun, AlignmentType } = docx;
-    const runs = [new TextRun({ text: text + ' ', bold: true, size: HEADING_SIZE, font: 'Calibri' })];
-    if (subtitle) runs.push(new TextRun({ text: subtitle, bold: true, size: 30, font: 'Calibri', break: 1 }));
+    const runs = textRuns(docx, text + ' ', { bold: true, size: HEADING_SIZE, font: 'Calibri' });
+    if (subtitle) runs.push(new TextRun({ text: subtitle, bold: true, size: 26, font: 'Calibri', break: 1 }));
     // pageBreakBefore: true su OGNI intestazione — un esercizio per pagina, come
     // nell'originale (dove il titolo occupa la prima pagina da solo e ogni
     // "Cerchiare...", "Risolvere...", ecc. comincia sempre su una pagina nuova).
@@ -242,8 +264,8 @@
     // Nel fascicolo delle soluzioni le celle delle occorrenze sono evidenziate
     // direttamente nella griglia, non solo contate.
     for (const g of data.grids) {
-      children.push(heading(docx, `Cerchiare e contare tutte le sequenze ${g.target.join('')}`, '(orizzontale e verticale)'));
-      children.push(await gridImageParagraph(docx, rasterize, g.grid, { cellH: withSolutions ? 30 : 33, highlight: withSolutions ? highlightSetFrom(g.occurrences) : null }));
+      children.push(heading(docx, `Cerchiare e contare tutte le sequenze ${g.target.join('')}`, '(orizzontale: da sinistra a destra; verticale: dall’alto in basso)'));
+      children.push(symbolGridTable(docx, g.grid, { big: true, highlight: withSolutions ? highlightSetFrom(g.occurrences) : null }));
       if (withSolutions) children.push(solutionParagraph(`Soluzione: ${g.count} occorrenze (${g.countH} orizzontali, ${g.countV} verticali) — evidenziate in griglia.`));
     }
 
@@ -251,7 +273,7 @@
     // soluzioni, oltre al conteggio in legenda, le celle di ogni occorrenza sono
     // evidenziate direttamente in griglia (tutti i bersagli con lo stesso colore: la
     // legenda sotto dice già quale sequenza conta quanto).
-    children.push(heading(docx, 'Cerchiare tutte le sequenze indicate', '(orizzontale, verticale e obliqua — 12 sequenze da trovare)'));
+    children.push(heading(docx, 'Cerchiare tutte le sequenze indicate', '(orizzontale: da sinistra a destra; verticale: dall’alto in basso; obliquo: dall’alto in basso, verso destra o verso sinistra. 12 sequenze da trovare)'));
     children.push(await gridImageParagraph(docx, rasterize, data.multi.grid, { highlight: withSolutions ? highlightSetFrom(data.multi.positions.flat()) : null }));
     children.push(new Paragraph({ spacing: { before: 160 }, children: [] }));
     children.push(legendTable(docx, data.multi.targets, withSolutions ? data.multi.counts : null));
@@ -264,7 +286,7 @@
     // di fondo), non solo quelle piazzate — "tutte le potenziali", come richiesto — con
     // il relativo elenco sotto la griglia.
     children.push(heading(docx, 'Cerca nella griglia tutte le parole italiane di senso compiuto che riesci a trovare',
-      `(almeno ${data.crucipuzzle.minWordsToFind} — orizzontale, verticale e obliquo, in avanti e all'indietro)`));
+      `(almeno ${data.crucipuzzle.minWordsToFind}. Orizzontale: da sinistra a destra e da destra a sinistra; verticale: dall’alto in basso e dal basso in alto; obliquo: dall’alto in basso e dal basso in alto, verso destra e verso sinistra)`));
     children.push(symbolGridTable(docx, data.crucipuzzle.grid, { highlight: withSolutions ? highlightSetFrom(data.crucipuzzle.foundWords.map(f => f.cells)) : null }));
     if (withSolutions) {
       // Stesso trattamento dell'anteprima a schermo: una parola corta trovata due volte in
@@ -304,7 +326,9 @@
     // aperto, senza un'unica risposta corretta: nessuna soluzione da riportare, in
     // nessuno dei due fascicoli — come nell'anteprima a schermo.
     children.push(heading(docx, data.lexicalBlock.label));
-    children.push(promptAnswerTable(docx, data.lexicalBlock.prompts, null, data.lexicalBlock.prompts.length > 8 ? { fontSize: 32, rowH: 900, labelW: 5600, answerW: 2875 } : {}));
+    const lexical = data.lexicalBlock.prompts.map(shortPrompt);
+    children.push(promptAnswerTable(docx, lexical, null, Object.assign(oneLineLayout(lexical, { maxSize: data.lexicalBlock.prompts.length > 8 ? 32 : 50, maxLabelW: 5200, minLabelW: 2000, tableW: PAGE_USABLE_W }),
+      data.lexicalBlock.prompts.length > 8 ? { rowH: 900 } : {})));
 
     // 9: accesso lessicale per categoria — prompt aperto, stesso discorso di sopra. Se
     // questa parte è stata rigenerata singolarmente a un livello diverso da quello globale
@@ -320,11 +344,12 @@
 
     // 12: calcolo — stessa logica.
     children.push(heading(docx, 'Calcolare il risultato'));
-    children.push(promptAnswerTable(docx, data.calc.map(c => c.expression), withSolutions ? data.calc.map(c => String(c.result)) : null));
+    children.push(promptAnswerTable(docx, data.calc.map(c => c.expression), withSolutions ? data.calc.map(c => String(c.result)) : null,
+      oneLineLayout(data.calc.map(c => c.expression), { maxSize: 50, maxLabelW: 7900, minLabelW: 7900, tableW: PAGE_USABLE_W })));
 
     return new Document({
       sections: [{
-        properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 1440, bottom: 1440, left: 1440, right: 1440 } } },
+        properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: PAGE_MARGIN, bottom: PAGE_MARGIN, left: PAGE_MARGIN, right: PAGE_MARGIN } } },
         children,
       }],
     });

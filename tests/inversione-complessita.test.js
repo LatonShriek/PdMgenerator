@@ -12,7 +12,7 @@ vm.runInContext(files.filter(f => fs.existsSync(path.join(root, f))).map(f => fs
 const { genInversione, state } = c.__x;
 state.materialOverride = state.materialOverride || {};
 
-const HEX = { '#D64545': 'red', '#3E9B4F': 'green', '#2F6FD0': 'blue' };
+const HEX = { '#D64545': 'red', '#3E9B4F': 'green', '#2F6FD0': 'blue', '#8E44AD': 'violet' };
 function stats(level, runs = 30) {
   const o = { colors: new Set(), same: 0, diff: 0, n3: 0, sizes: 0, under: 0, mixedCase: 0, items: 0, maxMarks: 0 };
   for (let r = 0; r < runs; r++) genInversione(level, []).blocks.forEach(b => b.items.forEach(it => {
@@ -28,11 +28,10 @@ function stats(level, runs = 30) {
   return o;
 }
 
-test('colori: solo rosso fino al 3, verde dal 4, blu dal 12', () => {
-  [1, 2, 3].forEach(l => { const s = stats(l); assert.deepStrictEqual([...s.colors], ['red'], 'livello ' + l); assert.strictEqual(s.maxMarks, 1); });
-  const s4 = stats(4, 60); assert.ok(s4.colors.has('green'), 'verde al 4'); assert.ok(!s4.colors.has('blue'));
-  [8, 11].forEach(l => assert.ok(!stats(l).colors.has('blue'), 'niente blu al ' + l));
-  assert.ok(stats(12, 60).colors.has('blue'), 'blu dal 12');
+test('colori: solo rosso fino al 2, verde dal 3, blu dal 7, viola dal 13', () => {
+  [1, 2].forEach(l => assert.deepStrictEqual([...stats(l).colors], ['red'], 'livello ' + l));
+  const has = (l, col) => stats(l, 60).colors.has(col);
+  assert.ok(has(3, 'green') && !has(6, 'blue') && has(7, 'blue') && !has(12, 'violet') && has(13, 'violet'));
 });
 
 test('più caratteri colorati: sia dello stesso colore sia di colori diversi', () => {
@@ -41,8 +40,19 @@ test('più caratteri colorati: sia dello stesso colore sia di colori diversi', (
   const s2 = stats(20, 60); assert.ok(s2.n3 > 0 && s2.same > 5 && s2.diff > 5, 'fino a 3 contrassegni dal 12');
 });
 
-test('grande/piccolo e maiuscole miste dall\'8, sottolineati dal 10', () => {
-  const lo = stats(7, 60); assert.strictEqual(lo.sizes + lo.mixedCase + lo.under, 0, 'niente prima dell\'8');
-  const l8 = stats(9, 60); assert.ok(l8.sizes > 0 && l8.mixedCase > 0 && l8.under === 0, 'dall\'8 sì, sottolineati ancora no');
-  assert.ok(stats(11, 60).under > 0, 'sottolineati dal 10');
+test('grande/piccolo dal 5, maiuscole miste dal 6, sottolineati dal 7', () => {
+  const l4 = stats(4, 60); assert.strictEqual(l4.sizes + l4.mixedCase + l4.under, 0);
+  const l5 = stats(5, 60); assert.ok(l5.sizes > 0 && l5.mixedCase === 0 && l5.under === 0);
+  const l6 = stats(6, 60); assert.ok(l6.mixedCase > 0 && l6.under === 0);
+  assert.ok(stats(7, 60).under > 0);
+});
+
+test('limite di caratteristiche per stringa (colore compreso)', () => {
+  for (let level = 1; level <= 32; level++) {
+    const max = level <= 4 ? 1 : level <= 10 ? 2 : level <= 18 ? 3 : 4;
+    genInversione(level, []).blocks.forEach(b => b.items.forEach(it => {
+      const n = 1 + (it.sizes ? 1 : 0) + (it.under ? 1 : 0) + (/[a-z]/.test(it.text) && /[A-Z]/.test(it.text) ? 1 : 0);
+      assert.ok(n <= max, `livello ${level}: ${it.text} ha ${n} caratteristiche`);
+    }));
+  }
 });

@@ -2,21 +2,21 @@
  "griglie|L3": [
   {
    "fname": "3 - Griglie-Conteggio.3.pptx",
-   "hash": "173b499c52c764ca",
+   "hash": "4252a0de60b9315d",
    "parti": 18
   }
  ],
  "griglie|L12": [
   {
    "fname": "3 - Griglie-Conteggio.12.pptx",
-   "hash": "20775980fbb6fece",
+   "hash": "0e0f528b40767e65",
    "parti": 18
   }
  ],
  "griglie|L24": [
   {
    "fname": "3 - Griglie-Conteggio.24.pptx",
-   "hash": "26b7be58bb84ff46",
+   "hash": "4a77264120b0aadb",
    "parti": 18
   }
  ],
@@ -44,21 +44,21 @@
  "inversione|L3": [
   {
    "fname": "5 - Inversione e riordino.3.pptx",
-   "hash": "0b2404c75835983c",
+   "hash": "c968ab4a1a9b4ec5",
    "parti": 178
   }
  ],
  "inversione|L12": [
   {
    "fname": "5 - Inversione e riordino.12.pptx",
-   "hash": "d8318ce722c4412b",
+   "hash": "aad47e6cff39e916",
    "parti": 178
   }
  ],
  "inversione|L24": [
   {
    "fname": "5 - Inversione e riordino.24.pptx",
-   "hash": "dd6c2d6fa6e54abf",
+   "hash": "6a8d87047f3b47c9",
    "parti": 258
   }
  ],
@@ -79,7 +79,7 @@
  "serie|L24": [
   {
    "fname": "4 - Serie attentive alternate.24.pptx",
-   "hash": "077cb4be421a7ca6",
+   "hash": "f7a2d31cbb4e26f0",
    "parti": 634
   }
  ],
@@ -191,25 +191,25 @@
  "fascicolo|W1": [
   {
    "fname": "Fascicolo.1 - soluzioni.docx",
-   "hash": "a3236f9e3694a2f8",
-   "parti": 15
+   "hash": "65a5ba9dd0b60fe1",
+   "parti": 16
   },
   {
    "fname": "Fascicolo.1.docx",
-   "hash": "ac08cad05b6068b9",
-   "parti": 15
+   "hash": "83f3de8930b28081",
+   "parti": 16
   }
  ],
  "fascicolo|W7": [
   {
    "fname": "Fascicolo.7 - soluzioni.docx",
-   "hash": "d475f3f430d2fe2a",
-   "parti": 15
+   "hash": "dd090bdcfa16b145",
+   "parti": 16
   },
   {
    "fname": "Fascicolo.7.docx",
-   "hash": "08780ee502b0356a",
-   "parti": 15
+   "hash": "279451c6228a5a75",
+   "parti": 16
   }
  ]
 }
