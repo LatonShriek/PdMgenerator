@@ -1,0 +1,460 @@
+# Esemplari di controllo per le categorie semantiche del Fascicolo (una riga per categoria).
+# Controllo: python3 tools/audit-categorie.py
+## 1
+## 2
+## 3
+## 4
+## 5
+## 6
+## 7
+## 8
+## 9
+## 10
+## 11
+## 12
+Alimenti: pane, pasta, riso, latte, carne, pesce, uovo, formaggio, burro, olio, sale, zucchero, farina, frutta, verdura, prosciutto, miele, yogurt
+Animali: cane, gatto, cavallo, mucca, maiale, pecora, leone, tigre, elefante, lupo, orso, volpe, coniglio, topo, uccello, pesce, serpente, scimmia
+Colori: rosso, verde, giallo, blu, nero, bianco, viola, rosa, arancione, marrone, grigio, azzurro, beige, celeste, oro, argento
+Mobili: tavolo, sedia, letto, armadio, divano, poltrona, comodino, libreria, scrivania, credenza, comò, mensola, scaffale, panca, sgabello, cassettiera
+Indumenti: maglia, camicia, pantaloni, gonna, giacca, cappotto, calze, mutande, pigiama, maglione, felpa, vestito, giubbotto, sciarpa, guanti, cappello
+Mezzi di trasporto: auto, treno, aereo, nave, autobus, bicicletta, moto, camion, tram, metropolitana, barca, taxi, elicottero, pullman, furgone, traghetto
+Giochi: carte, scacchi, dama, tombola, pallone, bambola, puzzle, domino, briscola, nascondino, dadi, biliardo, bocce, altalena, trottola, scopa
+Frutta: mela, pera, banana, arancia, limone, uva, fragola, pesca, albicocca, ciliegia, anguria, melone, kiwi, fico, prugna, ananas
+Animali domestici: cane, gatto, pesce, canarino, coniglio, criceto, tartaruga, pappagallo, cavallo, topo, gallina, uccellino, furetto, porcellino
+Animali della fattoria: mucca, maiale, pecora, capra, gallina, gallo, cavallo, asino, oca, anatra, coniglio, tacchino, pulcino, toro, vitello, agnello
+Oggetti del bagno: sapone, asciugamano, spazzolino, dentifricio, specchio, pettine, spazzola, lavandino, doccia, vasca, rasoio, shampoo, spugna, accappatoio, bidet, water
+Oggetti della camera da letto: letto, cuscino, coperta, lenzuolo, armadio, comodino, lampada, sveglia, materasso, specchio, tenda, tappeto, quadro, cassetto, pigiama, piumone
+Cose che si mettono in tavola: piatto, bicchiere, forchetta, coltello, cucchiaio, tovaglia, tovagliolo, bottiglia, pane, sale, olio, pepe, caraffa, pentola, ciotola, vino
+Cose da mangiare a colazione: biscotti, latte, caffè, pane, burro, marmellata, cereali, yogurt, miele, brioche, frutta, torta, succo, uova, cornetto, cioccolata
+Oggetti del salotto: divano, poltrona, televisione, tappeto, lampada, quadro, libreria, tavolino, telecomando, cuscino, tenda, orologio, vaso, specchio, camino, radio
+Cose che si trovano in giardino: albero, fiore, erba, siepe, panchina, vaso, fontana, tavolo, sedia, altalena, pala, rastrello, cespuglio, sasso, terra, ombrellone
+Cose da mangiare a cena: pasta, minestra, carne, pesce, uova, formaggio, insalata, pane, verdura, riso, zuppa, pizza, prosciutto, patate, pollo, frittata
+Cose da bere: acqua, vino, birra, latte, caffè, tè, succo, aranciata, spumante, liquore, camomilla, limonata, spremuta, cioccolata, grappa, tisana
+Cibi dolci: torta, biscotto, cioccolato, gelato, caramella, miele, marmellata, crostata, budino, ciambella, panettone, zucchero, pasticcino, frittella, crema, torrone
+Cibi salati: prosciutto, salame, formaggio, pizza, patatine, olive, acciughe, pancetta, focaccia, salsiccia, mortadella, tonno, grissini, taralli, speck, arrosto
+Animali selvatici: leone, tigre, lupo, orso, volpe, cervo, cinghiale, elefante, giraffa, zebra, scimmia, leopardo, lepre, scoiattolo, aquila, serpente
+Cose che si trovano in città: strada, piazza, semaforo, negozio, palazzo, chiesa, scuola, ospedale, marciapiede, autobus, lampione, fontana, banca, museo, parcheggio, stazione
+Cose che si trovano in campagna: campo, albero, trattore, fattoria, fosso, grano, vigna, orto, fienile, prato, mucca, stalla, sentiero, casale, pozzo, fieno
+Cose che si trovano in montagna: neve, roccia, bosco, sentiero, rifugio, abete, pino, cima, valle, torrente, funivia, baita, stambecco, ghiaccio, funghi, sasso
+Cose che si trovano al parco: panchina, albero, altalena, scivolo, fontana, prato, fiori, sentiero, cestino, lampione, giostra, cane, bicicletta, laghetto, siepe, bambini
+Cose che si comprano al supermercato: pane, latte, pasta, riso, carne, pesce, frutta, verdura, detersivo, sapone, olio, vino, acqua, biscotti, formaggio, uova
+Cose che si portano addosso: orologio, anello, collana, occhiali, cintura, cappello, sciarpa, guanti, bracciale, orecchini, borsa, zaino, cravatta, scarpe, giacca, spilla
+Cose per dormire: letto, cuscino, coperta, lenzuolo, materasso, pigiama, piumone, amaca, culla, divano, brandina, vestaglia, tappi, mascherina, plaid, rete
+Cose che si trovano in un bar: caffè, bancone, tazzina, bicchiere, sedia, tavolino, cornetto, birra, giornale, zucchero, cucchiaino, bottiglia, cassa, liquore, panino, barista
+Cose per lavarsi: acqua, sapone, spugna, asciugamano, shampoo, bagnoschiuma, spazzolino, dentifricio, doccia, vasca, lavandino, bidet, accappatoio, catino, spazzola, detergente
+Cose da mangiare a merenda: pane, biscotti, frutta, yogurt, gelato, torta, cioccolato, marmellata, focaccia, panino, crostata, pizza, banana, mela, ciambella, grissini
+Cose che si trovano in un negozio di abbigliamento: camicia, maglia, pantaloni, gonna, giacca, cappotto, vestito, cintura, cravatta, sciarpa, specchio, camerino, cassa, commessa, manichino, scarpe
+Cose che si trovano in frigorifero: latte, burro, formaggio, uova, yogurt, carne, pesce, verdura, frutta, prosciutto, acqua, salame, insalata, panna, mozzarella, pomodori
+Cose che si trovano in dispensa: pasta, riso, farina, zucchero, sale, olio, aceto, biscotti, caffè, marmellata, tonno, pelati, legumi, miele, cereali, vino
+Cose che si trovano in un armadio: camicia, maglia, pantaloni, gonna, giacca, cappotto, vestito, cravatta, cintura, scarpe, sciarpa, coperta, lenzuolo, gruccia, cassetto, maglione
+Cose che si trovano in una borsa: portafoglio, chiavi, telefono, fazzoletti, occhiali, penna, rossetto, specchio, pettine, documenti, monete, ombrello, caramelle, agenda, biglietto, crema
+Cose che si trovano sul tavolo: piatto, bicchiere, forchetta, coltello, cucchiaio, tovaglia, bottiglia, pane, vaso, giornale, chiavi, libro, penna, telecomando, frutta, tazza
+Cose da leggere: libro, giornale, rivista, lettera, romanzo, fumetto, ricetta, etichetta, biglietto, messaggio, manifesto, cartello, menù, poesia, enciclopedia, bolletta
+Cose da guardare: film, televisione, quadro, fotografia, partita, spettacolo, tramonto, panorama, paesaggio, vetrina, mostra, cielo, mare, documentario, telegiornale, album
+Cose da ascoltare: musica, radio, canzone, notizie, concerto, opera, voce, racconto, telegiornale, campane, consiglio, predica, disco, intervista, sinfonia, favola
+Cose che si comprano in pasticceria: torta, pasticcino, cannolo, bignè, crostata, biscotti, panettone, colomba, cornetto, meringa, cioccolatini, ciambella, frittelle, brioche, semifreddo, pandoro
+Verdura: carota, insalata, pomodoro, zucchina, melanzana, peperone, cipolla, sedano, spinaci, cavolo, finocchio, patata, zucca, carciofo, lattuga, broccoli
+Bevande: acqua, vino, birra, latte, caffè, tè, succo, aranciata, spumante, liquore, camomilla, limonata, spremuta, cioccolata, grappa, tisana
+Utensili: coltello, forbici, martello, pinza, cacciavite, mestolo, forchetta, cucchiaio, grattugia, sega, chiave, trapano, pala, frusta, scolapasta, apriscatole
+Edifici: casa, chiesa, scuola, ospedale, palazzo, villa, castello, torre, museo, teatro, banca, municipio, stazione, capannone, fabbrica, albergo
+Parti del corpo: testa, mano, piede, braccio, gamba, occhio, orecchio, naso, bocca, collo, spalla, ginocchio, dito, schiena, pancia, petto
+Strumenti musicali: pianoforte, chitarra, violino, flauto, tromba, tamburo, batteria, fisarmonica, organo, arpa, sassofono, clarinetto, violoncello, mandolino, armonica, contrabbasso
+Sport: calcio, tennis, nuoto, ciclismo, sci, pallavolo, basket, atletica, pugilato, scherma, golf, rugby, ginnastica, judo, vela, equitazione
+Dolci: torta, biscotto, gelato, crostata, budino, ciambella, panettone, pandoro, colomba, cannolo, tiramisù, torrone, cioccolatini, meringa, frittella, strudel
+Mestieri: medico, maestro, muratore, idraulico, elettricista, falegname, fornaio, macellaio, barbiere, sarto, cuoco, meccanico, contadino, pescatore, avvocato, infermiere
+Cose che si trovano in cucina: pentola, padella, forno, frigorifero, lavello, piatto, bicchiere, coltello, forchetta, mestolo, tavolo, sedia, fornello, moka, grattugia, tovaglia
+Cose che si trovano al mare: sabbia, ombrellone, onda, scoglio, conchiglia, barca, pesce, costume, asciugamano, spiaggia, secchiello, paletta, bagnino, faro, gabbiano, granchio
+Membri della famiglia: padre, madre, figlio, figlia, fratello, sorella, nonno, nonna, zio, zia, cugino, nipote, marito, moglie, suocero, cognato, genero, nuora
+Cose che si comprano in farmacia: medicina, sciroppo, cerotto, garza, termometro, aspirina, pomata, vitamine, siringa, pastiglie, disinfettante, cotone, supposte, collirio, crema, mascherina
+Cose che si comprano dal fornaio: pane, panini, focaccia, grissini, biscotti, pizza, ciambella, crostata, torta, pagnotta, filone, schiacciata, cracker, brioche, cornetto, farina
+Cose che si trovano in ufficio: scrivania, sedia, computer, stampante, telefono, penna, matita, cartella, archivio, carta, timbro, calendario, forbici, graffette, lampada, cestino
+Cose che si comprano in cartoleria: quaderno, penna, matita, gomma, temperino, righello, pennarelli, colla, forbici, busta, diario, astuccio, carta, evidenziatore, album, zaino
+Cose che si comprano dal macellaio: bistecca, salsiccia, pollo, coniglio, arrosto, fettine, polpette, spezzatino, braciola, fegato, trippa, cotechino, zampone, lombata, filetto, macinato
+Cose che si comprano dal fruttivendolo: mela, pera, banana, arancia, limone, uva, pesca, fragole, pomodoro, carota, insalata, patata, cipolla, zucchina, melone, anguria
+Cose che si comprano in ferramenta: chiodi, viti, martello, pinza, cacciavite, trapano, lucchetto, serratura, colla, vernice, pennello, sega, chiave, catena, filo, bulloni
+Cose che si trovano in una stazione: treno, binario, biglietto, orologio, panchina, tabellone, biglietteria, valigia, edicola, bar, sottopassaggio, capostazione, carrello, altoparlante, passeggeri, sala
+Cose che si trovano in un ristorante: tavolo, sedia, piatto, bicchiere, forchetta, coltello, cameriere, cuoco, menù, tovaglia, bottiglia, vino, conto, cucina, pane, tovagliolo
+Cose che si trovano in una biblioteca: libro, scaffale, tavolo, sedia, scrivania, lampada, catalogo, computer, bibliotecario, giornale, rivista, enciclopedia, tessera, scala, romanzo, silenzio
+Cose che si trovano in chiesa: altare, panca, croce, candela, campana, statua, quadro, organo, prete, ostia, calice, confessionale, acquasantiera, pulpito, sacrestia, vetrata
+Giocattoli: bambola, pallone, trenino, costruzioni, peluche, trottola, aquilone, puzzle, biglie, macchinina, orsacchiotto, robot, soldatini, monopattino, yo-yo, secchiello
+Tipi di carne: manzo, vitello, maiale, pollo, tacchino, coniglio, agnello, cavallo, anatra, cinghiale, cervo, capretto, faraona, quaglia, piccione, lepre
+Cose che si comprano in edicola: giornale, rivista, fumetto, figurine, biglietto, cartolina, enciclopedia, settimanale, mensile, cruciverba, album, libro, mappa, calendario, gadget, quotidiano
+Cose che si comprano in profumeria: profumo, rossetto, crema, smalto, shampoo, sapone, cipria, mascara, deodorante, dopobarba, lozione, pettine, spazzola, bagnoschiuma, trucco, matita
+Cose che si comprano in gastronomia: lasagne, arrosto, prosciutto, formaggio, olive, insalata, polpette, cannelloni, tortellini, salame, pollo, sottaceti, mozzarella, gnocchi, parmigiana, frittata
+Cose che si trovano in un parco giochi: altalena, scivolo, giostra, panchina, bambini, sabbia, dondolo, pallone, albero, fontana, mamme, cestino, prato, bicicletta, cancello, corda
+Cose che si trovano in un circo: tendone, clown, acrobata, leone, elefante, trapezio, pista, domatore, giocoliere, cavallo, tigre, mago, pubblico, biglietto, corda, rete
+Cose che si trovano in una fattoria: stalla, fienile, trattore, mucca, maiale, gallina, cavallo, aratro, fieno, pollaio, contadino, orto, pozzo, carro, grano, forcone
+Cose che si trovano in un museo: quadro, statua, vaso, reperto, vetrina, biglietto, guida, custode, mosaico, scultura, affresco, mappa, armatura, moneta, gioiello, mummia
+Cose che si trovano in un teatro: palco, sipario, poltrona, platea, attore, scenografia, luci, biglietto, orchestra, costume, camerino, pubblico, loggione, maschera, lampadario, microfono
+Cose che si trovano in un mercato: bancarella, frutta, verdura, pesce, formaggio, vestiti, scarpe, fiori, bilancia, borsa, venditore, soldi, piazza, ombrellone, pane, salumi
+Cose che si trovano in un hotel: camera, letto, chiave, reception, ascensore, valigia, asciugamano, doccia, televisione, colazione, portiere, cameriera, hall, armadio, sapone, ristorante
+Fiori: rosa, tulipano, margherita, garofano, giglio, girasole, viola, orchidea, papavero, mimosa, geranio, narciso, ciclamino, iris, ortensia, mughetto
+Alberi: quercia, pino, abete, faggio, castagno, pioppo, salice, olivo, cipresso, noce, melo, pero, betulla, platano, acacia, tiglio
+Uccelli: passero, piccione, rondine, merlo, aquila, gufo, civetta, corvo, gabbiano, cicogna, pappagallo, canarino, usignolo, falco, pavone, fagiano
+Insetti: mosca, zanzara, ape, vespa, formica, farfalla, grillo, cavalletta, coccinella, scarafaggio, cimice, calabrone, libellula, cicala, pulce, lucciola
+Elettrodomestici: frigorifero, lavatrice, lavastoviglie, forno, aspirapolvere, frullatore, televisore, ferro, asciugacapelli, tostapane, microonde, congelatore, ventilatore, stufa, radio, condizionatore
+Metalli: ferro, oro, argento, rame, bronzo, ottone, alluminio, piombo, stagno, zinco, acciaio, platino, nichel, titanio, ghisa, mercurio
+Scarpe: stivale, sandalo, pantofola, ciabatta, mocassino, scarpone, zoccolo, ballerina, anfibio, décolleté, infradito, sneakers, stivaletto, scarpetta, galosce, tacchi
+Animali marini: balena, delfino, squalo, polpo, seppia, calamaro, granchio, aragosta, medusa, foca, tonno, sardina, cavalluccio, ostrica, cozza, pinguino
+Animali del bosco: cervo, capriolo, cinghiale, volpe, lupo, orso, scoiattolo, lepre, riccio, tasso, gufo, civetta, daino, picchio, faina, ghiro
+Mammiferi: cane, gatto, cavallo, mucca, maiale, leone, tigre, elefante, balena, delfino, pipistrello, scimmia, orso, lupo, topo, giraffa
+Rettili: serpente, lucertola, tartaruga, coccodrillo, vipera, biscia, geco, iguana, camaleonte, pitone, cobra, alligatore, boa, ramarro, varano, caimano
+Animali da cortile: gallina, gallo, oca, anatra, coniglio, tacchino, pulcino, faraona, piccione, pavone, quaglia, maiale, capra, cane, gatto, papera
+Piante da appartamento: ficus, geranio, orchidea, felce, cactus, edera, ciclamino, azalea, begonia, violetta, filodendro, aloe, bonsai, ortensia, gardenia, palma
+Sport con la palla: calcio, pallavolo, basket, tennis, rugby, pallamano, pallanuoto, golf, baseball, hockey, squash, bocce, biliardo, bowling, polo, cricket
+Sport invernali: sci, pattinaggio, snowboard, slittino, bob, hockey, curling, biathlon, slalom, fondo, discesa, salto, skeleton, alpinismo, ciaspole, slitta
+Sport acquatici: nuoto, pallanuoto, tuffi, vela, canoa, canottaggio, surf, sci, immersioni, rafting, apnea, windsurf, regata, kayak, sincronizzato, pesca
+Giochi di carte: scopa, briscola, tressette, poker, ramino, scala, solitario, canasta, burraco, bridge, rubamazzo, asso, sette, baccarat, pinnacola, scopone, peppino, asso pigliatutto, sette e mezzo, machiavelli
+Bevande alcoliche: vino, birra, grappa, liquore, spumante, champagne, whisky, vodka, rum, gin, limoncello, amaro, cognac, sambuca, prosecco, marsala
+Condimenti: olio, aceto, sale, pepe, burro, limone, maionese, ketchup, senape, sugo, pesto, panna, lardo, strutto, parmigiano, peperoncino
+Parti della casa: cucina, bagno, camera, salotto, cantina, soffitta, garage, balcone, terrazzo, tetto, scala, porta, finestra, muro, corridoio, ingresso
+Animali notturni: gufo, civetta, pipistrello, lupo, volpe, riccio, ghiro, tasso, lucciola, gatto, falena, geco, zanzara, topo, faina, barbagianni
+Animali a quattro zampe: cane, gatto, cavallo, mucca, maiale, pecora, capra, asino, leone, tigre, lupo, orso, elefante, giraffa, volpe, coniglio
+Animali che depongono le uova: gallina, oca, anatra, rondine, passero, aquila, struzzo, pinguino, serpente, tartaruga, coccodrillo, lucertola, rana, pesce, farfalla, piccione
+Alberi da frutto: melo, pero, pesco, albicocco, ciliegio, susino, fico, arancio, limone, noce, nocciolo, mandorlo, olivo, castagno, kaki, mandarino
+Fiori da giardino: rosa, tulipano, margherita, giglio, girasole, geranio, ortensia, iris, narciso, viola, dalia, petunia, garofano, gladiolo, calla, azalea
+Posate e stoviglie: forchetta, coltello, cucchiaio, cucchiaino, piatto, bicchiere, tazza, tazzina, scodella, ciotola, mestolo, vassoio, zuppiera, caraffa, piattino, insalatiera
+Pentole e contenitori da cucina: pentola, padella, tegame, casseruola, teglia, ciotola, barattolo, bottiglia, scolapasta, pirofila, bricco, caraffa, insalatiera, vassoio, caffettiera, marmitta
+Dolci al cucchiaio: budino, gelato, tiramisù, semifreddo, sorbetto, crema, mousse, zabaione, yogurt, zuppa inglese, panna cotta, granita, bavarese, cassata, crème caramel, tartufo
+Ingredienti della pizza: farina, acqua, lievito, sale, olio, pomodoro, mozzarella, basilico, prosciutto, funghi, olive, acciughe, origano, salame, carciofi, salsiccia
+Ingredienti di un’insalata: lattuga, pomodoro, carota, finocchio, cetriolo, rucola, radicchio, cipolla, olio, aceto, sale, mais, tonno, olive, mozzarella, sedano
+Frutti di mare: cozze, vongole, ostriche, gamberi, scampi, aragosta, granchio, calamari, seppie, polpo, capesante, gamberetti, astice, totani, telline, mazzancolle, ricci, cannolicchi, vongola, gambero, ostrica, riccio di mare
+Gioielli: anello, collana, bracciale, orecchini, spilla, ciondolo, catenina, diadema, corona, fede, orologio, medaglione, perla, diamante, cammeo, gemelli
+Giochi da tavolo: scacchi, dama, tombola, domino, monopoli, carte, briscola, dadi, puzzle, mahjong, backgammon, risiko, scarabeo, trivial, shanghai, mercante in fiera
+Festività: natale, capodanno, pasqua, epifania, carnevale, ferragosto, pasquetta, ognissanti, immacolata, liberazione, halloween, pentecoste, vigilia, befana, compleanno, anniversario
+Tipi di pasta: spaghetti, penne, fusilli, rigatoni, lasagne, tagliatelle, tortellini, ravioli, maccheroni, farfalle, linguine, fettuccine, gnocchi, bucatini, orecchiette, cannelloni
+Salse e condimenti: maionese, ketchup, senape, pesto, sugo, ragù, besciamella, aceto, olio, salsa, panna, burro, tabasco, sale, pepe, limone
+Mezzi di trasporto pubblico: autobus, treno, tram, metropolitana, taxi, pullman, corriera, traghetto, aereo, funivia, filobus, vaporetto, aliscafo, navetta, funicolare, nave
+Forme geometriche: quadrato, cerchio, triangolo, rettangolo, rombo, trapezio, ovale, cubo, sfera, piramide, cilindro, cono, pentagono, esagono, parallelogramma, ellisse
+Unità di misura: metro, chilometro, centimetro, litro, chilo, grammo, quintale, tonnellata, secondo, minuto, ora, grado, watt, volt, ettaro, miglio
+Documenti personali: carta d'identità, passaporto, patente, tessera sanitaria, codice fiscale, certificato, libretto, diploma, atto di nascita, visto, tessera elettorale, contratto, testamento, pagella, attestato, abbonamento
+Parti del viso: occhio, naso, bocca, orecchio, fronte, guancia, mento, labbro, sopracciglio, ciglia, palpebra, narice, zigomo, mascella, dente, lingua
+Capi di abbigliamento invernali: cappotto, maglione, sciarpa, guanti, berretto, giubbotto, piumino, stivali, calze, felpa, pelliccia, calzamaglia, impermeabile, mantello, paraorecchie, dolcevita
+Capi di abbigliamento estivi: costume, maglietta, pantaloncini, canottiera, gonna, sandali, cappello, vestito, camicetta, bermuda, ciabatte, infradito, prendisole, pareo, bikini, short
+Sport di squadra: calcio, pallavolo, basket, rugby, pallanuoto, pallamano, hockey, baseball, calcetto, canottaggio, staffetta, cricket, polo, football, pallacanestro, curling
+Sport individuali: tennis, nuoto, ciclismo, sci, atletica, pugilato, scherma, golf, ginnastica, judo, equitazione, maratona, pattinaggio, karate, arrampicata, tiro
+Mobili da giardino: tavolo, sedia, panchina, sdraio, ombrellone, amaca, dondolo, gazebo, poltrona, divano, lettino, sgabello, panca, tavolino, fioriera, barbecue
+Prodotti per l’igiene personale: sapone, shampoo, dentifricio, spazzolino, deodorante, bagnoschiuma, balsamo, rasoio, schiuma, crema, assorbenti, cotone, salviette, colluttorio, detergente, dopobarba
+Prodotti per la pulizia della casa: detersivo, candeggina, ammoniaca, scopa, straccio, spugna, secchio, sapone, alcol, sgrassatore, anticalcare, disinfettante, spazzolone, paletta, cera, ammorbidente
+Cibi da forno: pane, pizza, focaccia, biscotti, torta, crostata, grissini, lasagne, arrosto, ciambella, cornetto, brioche, pagnotta, cracker, schiacciata, piadina
+Cibi in scatola: tonno, pelati, fagioli, piselli, ceci, mais, sardine, acciughe, sgombro, lenticchie, carne, passata, olive, funghi, ananas, pesche
+Cibi surgelati: piselli, spinaci, pesce, gelato, pizza, bastoncini, patatine, gamberi, verdure, carne, minestrone, fagiolini, lasagne, sofficini, merluzzo, calamari
+Cibi fritti: patatine, cotoletta, frittelle, calamari, crocchette, arancini, supplì, frittata, zeppole, chiacchiere, bombolone, pesce, olive, zucchine, gnocco, mozzarelle
+Cibi piccanti: peperoncino, pepe, salame, senape, curry, zenzero, rafano, wasabi, salsiccia, tabasco, paprika, soppressata, nduja, aglio, cipolla, ravanello
+Cibi a base di latte: formaggio, yogurt, burro, panna, mozzarella, ricotta, gelato, budino, besciamella, mascarpone, parmigiano, gorgonzola, stracchino, pecorino, frullato, crema
+Cibi a base di farina: pane, pasta, pizza, focaccia, biscotti, torta, grissini, gnocchi, piadina, cracker, crostata, tagliatelle, frittelle, crêpes, polenta, brioche
+Cibi che si mangiano con le mani: panino, pizza, piadina, banana, mela, biscotto, patatine, grissini, focaccia, cornetto, gelato, noci, olive, tramezzino, ciliegie, uva
+Pesci: trota, tonno, merluzzo, sardina, acciuga, orata, branzino, sogliola, salmone, squalo, carpa, anguilla, pesce spada, sgombro, triglia, luccio
+Frutta secca: noci, nocciole, mandorle, pistacchi, arachidi, pinoli, fichi, datteri, uvetta, prugne, castagne, anacardi, albicocche, noccioline, noce moscata, noce di cocco
+Contenitori per liquidi: bottiglia, bicchiere, tazza, caraffa, brocca, damigiana, botte, fiasco, secchio, tanica, lattina, borraccia, thermos, ampolla, vasca, bidone
+Edifici pubblici: scuola, ospedale, municipio, tribunale, biblioteca, museo, teatro, stazione, posta, caserma, questura, prefettura, università, chiesa, palestra, piscina
+Organi: cuore, polmone, fegato, rene, stomaco, cervello, intestino, milza, pancreas, pelle, vescica, occhio, orecchio, lingua, utero, cistifellea
+Animali esotici: leone, tigre, elefante, giraffa, zebra, scimmia, pappagallo, coccodrillo, ippopotamo, rinoceronte, cammello, canguro, pantera, leopardo, gorilla, pitone
+Strumenti da scrivania: penna, matita, gomma, righello, forbici, colla, temperino, cucitrice, graffette, evidenziatore, calcolatrice, timbro, tagliacarte, agenda, compasso, computer, quaderno, scotch, lampada, telefono, tastiera
+Cappelli e copricapo: cappello, berretto, cuffia, casco, elmo, corona, velo, turbante, basco, coppola, cilindro, bombetta, cappuccio, foulard, visiera, colbacco, sombrero
+Tipi di abitazione: casa, appartamento, villa, villetta, palazzo, castello, baita, capanna, roulotte, tenda, grattacielo, cascina, monolocale, attico, casale, igloo
+Tessuti: cotone, lana, seta, lino, velluto, raso, pizzo, flanella, nylon, poliestere, canapa, cashmere, tela, feltro, jeans, pelle
+Ossa del corpo: femore, tibia, perone, cranio, costola, vertebra, omero, radio, ulna, clavicola, scapola, bacino, sterno, rotula, mandibola, falange
+Attrezzi da palestra: pesi, manubri, bilanciere, cyclette, corda, panca, spalliera, tappeto, cavallo, trave, anelli, elastico, pallone, sacco, parallele, trapezio
+Articoli da campeggio: tenda, sacco a pelo, zaino, fornello, torcia, materassino, borraccia, lanterna, amaca, roulotte, coltellino, picchetti, bussola, corda, gavetta, sdraio
+Generi musicali: opera, jazz, rock, pop, blues, liscio, folk, rap, metal, reggae, soul, country, punk, techno, classica, melodica
+Generi di film: commedia, dramma, horror, western, giallo, thriller, avventura, fantascienza, animazione, documentario, poliziesco, musical, guerra, romantico, azione, comico
+Danze: valzer, tango, mazurca, polka, samba, salsa, rumba, tarantella, twist, rock, danza classica, flamenco, fox-trot, mambo, cha cha, liscio
+Piatti tipici italiani: lasagne, spaghetti, pizza, risotto, polenta, tortellini, cannelloni, carbonara, amatriciana, parmigiana, ossobuco, minestrone, gnocchi, ribollita, caponata, porchetta
+Tipi di legname: quercia, pino, abete, noce, faggio, castagno, ciliegio, olivo, frassino, acero, betulla, pioppo, larice, mogano, ebano, rovere
+Rocce e minerali: granito, marmo, basalto, ardesia, tufo, argilla, calcare, quarzo, diamante, gesso, pomice, travertino, talco, ossidiana, arenaria, ferro
+Fenomeni meteorologici: pioggia, neve, grandine, vento, nebbia, temporale, fulmine, tuono, lampo, arcobaleno, rugiada, brina, uragano, tempesta, alluvione, siccità
+Parti di un libro: copertina, pagina, capitolo, titolo, indice, prefazione, dorso, segnalibro, riga, introduzione, nota, foglio, paragrafo, autore, dedica, frontespizio
+Tipi di barca: gommone, canoa, gondola, veliero, motoscafo, traghetto, peschereccio, zattera, yacht, catamarano, scialuppa, barca a remi, kayak, pedalò, nave, chiatta
+Fonti di luce: sole, luna, stelle, lampadina, candela, torcia, fuoco, lampione, faro, lanterna, neon, lampada, fiammifero, lucciola, fulmine, lume
+Fonti di calore: sole, fuoco, stufa, camino, termosifone, forno, fornello, caldaia, candela, braciere, scaldino, lampadina, coperta, boiler, ferro da stiro, asciugacapelli
+Mezzi per spostarsi in città: autobus, tram, metropolitana, taxi, auto, bicicletta, moto, scooter, motorino, monopattino, piedi, filobus, navetta, carrozza, pattini, treno
+Mezzi che volano: aereo, elicottero, aliante, mongolfiera, deltaplano, parapendio, dirigibile, razzo, drone, navicella, jet, idrovolante, aeroplano, shuttle, pallone, paracadute
+Materiali da imballaggio: carta, cartone, plastica, polistirolo, cellophane, nastro, spago, scatola, busta, sacchetto, cassetta, pluriball, legno, stagnola, pellicola, paglia
+Articoli per il neonato: biberon, ciuccio, pannolino, culla, passeggino, carrozzina, bavaglino, tutina, seggiolone, fasciatoio, sonaglio, copertina, body, scarpine, seggiolino, talco
+Province italiane: Bologna, Modena, Parma, Ravenna, Ferrara, Rimini, Firenze, Siena, Pisa, Milano, Torino, Napoli, Bari, Palermo, Verona, Padova
+Capitali europee: Roma, Parigi, Londra, Madrid, Berlino, Lisbona, Atene, Vienna, Praga, Budapest, Varsavia, Dublino, Oslo, Stoccolma, Bruxelles, Amsterdam
+Fiumi italiani: Po, Tevere, Arno, Adige, Piave, Ticino, Adda, Reno, Isonzo, Tagliamento, Volturno, Panaro, Secchia, Trebbia, Santerno, Aniene
+Razze di cani: pastore, bassotto, barboncino, boxer, beagle, dalmata, labrador, levriero, mastino, setter, volpino, chihuahua, carlino, husky, maremmano, pinscher
+Dispositivi elettronici: computer, telefono, televisore, radio, tablet, stampante, telecomando, fotocamera, videocamera, calcolatrice, smartphone, lettore, console, orologio, cellulare, navigatore
+Isole italiane: Sicilia, Sardegna, Elba, Capri, Ischia, Procida, Ponza, Lipari, Stromboli, Pantelleria, Lampedusa, Giglio, Favignana, Vulcano, Murano, Burano
+Laghi italiani: Garda, Maggiore, Como, Trasimeno, Iseo, Bolsena, Lugano, Bracciano, Orta, Varano, Vico, Albano, Nemi, Misurina, Braies, Caldonazzo
+Città d’arte italiane: Roma, Firenze, Venezia, Siena, Pisa, Ravenna, Mantova, Ferrara, Urbino, Verona, Padova, Lucca, Assisi, Napoli, Palermo, Torino
+Regioni italiane: Lombardia, Veneto, Piemonte, Toscana, Umbria, Marche, Lazio, Campania, Puglia, Calabria, Sicilia, Sardegna, Liguria, Abruzzo, Molise, Basilicata
+Mari e oceani: Adriatico, Tirreno, Ionio, Mediterraneo, Ligure, Atlantico, Pacifico, Indiano, Artico, Baltico, mar Rosso, mar Nero, Egeo, Caspio, mar Morto, Caraibi
+Stati europei: Italia, Francia, Spagna, Germania, Austria, Svizzera, Grecia, Portogallo, Belgio, Olanda, Polonia, Ungheria, Svezia, Norvegia, Irlanda, Danimarca
+Capitali del mondo: Roma, Parigi, Londra, Madrid, Berlino, Washington, Mosca, Tokyo, Pechino, Cairo, Atene, Lisbona, Vienna, Ottawa, Brasilia, Canberra
+Fiumi del mondo: Nilo, Danubio, Reno, Senna, Tamigi, Volga, Mississippi, Gange, Amazzoni, Congo, Po, Tevere, Rodano, Loira, Elba, Giordano
+Città europee: Parigi, Londra, Madrid, Berlino, Barcellona, Monaco, Vienna, Praga, Amsterdam, Bruxelles, Lisbona, Atene, Zurigo, Ginevra, Lione, Marsiglia
+Lingue del mondo: italiano, francese, inglese, tedesco, spagnolo, russo, cinese, giapponese, arabo, portoghese, greco, latino, olandese, polacco, turco, hindi
+Monete del mondo: euro, dollaro, sterlina, franco, yen, lira, rublo, peso, corona, marco, rupia, dinaro, yuan, real, dracma, scellino
+Stati africani: Egitto, Marocco, Tunisia, Algeria, Libia, Etiopia, Somalia, Kenya, Nigeria, Senegal, Congo, Sudan, Ghana, Angola, Sudafrica, Tanzania
+Stati asiatici: Cina, Giappone, India, Iran, Iraq, Turchia, Siria, Israele, Libano, Pakistan, Thailandia, Vietnam, Corea, Indonesia, Afghanistan, Filippine
+Stati americani: Canada, Messico, Brasile, Argentina, Cile, Perù, Colombia, Venezuela, Bolivia, Ecuador, Uruguay, Paraguay, Cuba, Panama, Guatemala, Stati Uniti
+Sport olimpici: atletica, nuoto, ginnastica, scherma, ciclismo, judo, pugilato, canottaggio, tennis, pallavolo, calcio, basket, vela, tuffi, sci, equitazione
+Scrittori italiani: Manzoni, Verga, Pirandello, Calvino, Moravia, Dante, Boccaccio, Collodi, Deledda, Svevo, Eco, Pavese, Sciascia, Morante, Buzzati, Rodari
+Città dell’Emilia-Romagna: Bologna, Modena, Parma, Piacenza, Ferrara, Ravenna, Rimini, Forlì, Cesena, Imola, Faenza, Carpi, Sassuolo, Riccione, Cervia, Lugo
+Piatti tipici emiliano-romagnoli: tortellini, lasagne, tagliatelle, piadina, cappelletti, passatelli, ragù, mortadella, prosciutto, cotechino, zampone, crescentine, tigelle, erbazzone, garganelli, strozzapreti, salame, parmigiano, aceto balsamico, lambrusco, coppa, pancetta, zuppa inglese, gnocco fritto
+Pittori famosi: Giotto, Raffaello, Michelangelo, Leonardo, Caravaggio, Tiziano, Botticelli, Picasso, Monet, Van Gogh, Canaletto, Modigliani, Dalí, Renoir, Mantegna, Tintoretto
+Cantanti italiani: Modugno, Mina, Celentano, Morandi, Vanoni, Battisti, Dalla, Pausini, Ramazzotti, Baglioni, Venditti, Zanicchi, Ranieri, Pavarotti, Bocelli, Cinquetti
+Personaggi storici: Garibaldi, Cavour, Mazzini, Napoleone, Cesare, Augusto, Colombo, Galileo, Mussolini, Hitler, Churchill, Cleopatra, Nerone, Gandhi, Kennedy, Lincoln
+Elementi chimici: ossigeno, idrogeno, azoto, carbonio, ferro, oro, argento, rame, calcio, sodio, potassio, zolfo, fosforo, cloro, uranio, piombo
+Compositori: Verdi, Puccini, Rossini, Bellini, Donizetti, Vivaldi, Mozart, Beethoven, Bach, Chopin, Wagner, Morricone, Paganini, Mascagni, Toscanini
+Poeti italiani: Dante, Petrarca, Leopardi, Carducci, Pascoli, Foscolo, Manzoni, Ungaretti, Montale, Quasimodo, D'Annunzio, Ariosto, Tasso, Saba, Merini, Gozzano
+Attori italiani: Totò, Sordi, Gassman, Mastroianni, Loren, Magnani, Tognazzi, Manfredi, Vitti, Benigni, Troisi, Verdone, De Sica, Lollobrigida, Cardinale, Banfi
+Strumenti da giardinaggio: zappa, vanga, pala, rastrello, forbici, annaffiatoio, sega, falce, carriola, piccone, forcone, cesoie, tosaerba, pompa, roncola, tubo
+Parti dell’auto: volante, ruota, motore, freno, faro, portiera, sedile, finestrino, cofano, bagagliaio, specchietto, frizione, acceleratore, paraurti, marmitta, clacson
+Negozi: panificio, macelleria, farmacia, libreria, edicola, pasticceria, gioielleria, ferramenta, cartoleria, profumeria, merceria, pescheria, salumeria, tabaccheria, gelateria, boutique
+Attrezzi in officina: martello, pinza, cacciavite, chiave, trapano, lima, sega, morsa, saldatrice, compressore, cric, tenaglie, bulloni, mola, scalpello, punzone
+Parti della bicicletta: ruota, pedale, sella, manubrio, freno, catena, campanello, fanale, telaio, raggio, copertone, cambio, parafango, cestino, pignone, camera d'aria
+Strumenti del muratore: cazzuola, martello, scalpello, livella, secchio, pala, carriola, metro, filo a piombo, piccone, betoniera, frattazzo, mazza, spatola, cemento, impalcatura
+Strumenti del sarto: ago, filo, forbici, metro, ditale, spilli, gesso, bottoni, macchina da cucire, ferro da stiro, manichino, cartamodello, stoffa, cerniera, puntaspilli, rocchetto
+Negozi di alimentari: panificio, macelleria, pescheria, salumeria, pasticceria, gelateria, drogheria, latteria, fruttivendolo, supermercato, gastronomia, rosticceria, enoteca, pizzeria, forno, alimentari
+Mestieri del cantiere: muratore, carpentiere, elettricista, idraulico, imbianchino, geometra, ingegnere, architetto, manovale, gruista, piastrellista, falegname, fabbro, capomastro, stuccatore, saldatore
+Specialità mediche: cardiologia, neurologia, ortopedia, pediatria, oculistica, dermatologia, ginecologia, urologia, psichiatria, oncologia, radiologia, chirurgia, geriatria, pneumologia, endocrinologia, anestesia
+Strumenti del pittore: pennello, tela, tavolozza, colori, cavalletto, spatola, matita, tubetto, acquaragia, rullo, secchio, vernice, carboncino, pastelli, cornice, grembiule
+Parti esterne della casa: tetto, facciata, balcone, terrazzo, giardino, cortile, portone, finestra, camino, grondaia, garage, cancello, persiana, muro, porta, veranda
+Parti di una città: piazza, strada, centro, periferia, quartiere, viale, vicolo, ponte, parco, stazione, porto, marciapiede, portico, mura, borgo, corso
+Articoli di cartoleria: quaderno, penna, matita, gomma, temperino, righello, colla, forbici, busta, diario, astuccio, evidenziatore, album, compasso, pennarello, cartella
+Articoli di ferramenta: chiodi, viti, bulloni, martello, pinza, cacciavite, trapano, lucchetto, serratura, catena, colla, sega, chiave, filo, cerniera, gancio
+Attrezzi sportivi: pallone, racchetta, sci, mazza, rete, guantoni, pattini, bicicletta, manubri, corda, casco, fioretto, remo, tavola, canestro, birilli
+Uffici pubblici: comune, posta, questura, prefettura, tribunale, catasto, anagrafe, provveditorato, agenzia delle entrate, motorizzazione, consolato, procura, regione, provincia, municipio, ambasciata
+Luoghi di cura: ospedale, clinica, ambulatorio, farmacia, poliambulatorio, sanatorio, terme, infermeria, consultorio, pronto soccorso, studio medico, casa di riposo, laboratorio, day hospital, centro diurno, guardia medica
+Luoghi di svago: cinema, teatro, parco, piscina, palestra, stadio, discoteca, circolo, bar, ristorante, museo, giardino, spiaggia, bocciofila, biliardo, luna park
+Negozi di alimentari e botteghe: panificio, macelleria, pescheria, salumeria, pasticceria, drogheria, latteria, gelateria, enoteca, gastronomia, alimentari, forno
+Strumenti dell’elettricista: cacciavite, pinza, forbici, trapano, scala, tester, nastro, filo, cavo, martello, torcia, spina, interruttore, metro, fusibile, saldatore
+Strumenti del fotografo: macchina fotografica, obiettivo, cavalletto, flash, rullino, pellicola, faretto, filtro, telecamera, schermo, computer, scheda, ombrello, fondale, batteria, lente
+Contenitori per alimenti: barattolo, scatola, lattina, bottiglia, sacchetto, vasetto, cesto, cassetta, vaschetta, tanica, damigiana, pirofila, contenitore, busta, tubetto, cartone
+Reparti di un ospedale: cardiologia, neurologia, ortopedia, pediatria, chirurgia, medicina, geriatria, rianimazione, maternità, radiologia, oncologia, urologia, psichiatria, pneumologia, oculistica, pronto soccorso
+Reparti di un supermercato: ortofrutta, macelleria, pescheria, salumi, latticini, surgelati, panetteria, bevande, detersivi, cartoleria, casalinghi, gastronomia, colazione, pasta, vini, igiene
+Gradi militari: generale, colonnello, maggiore, capitano, tenente, sergente, caporale, maresciallo, brigadiere, ammiraglio, comandante, appuntato, soldato, sottotenente, carabiniere, ufficiale
+Negozi per la casa: ferramenta, mobilificio, casalinghi, tappezzeria, colorificio, arredamento, elettrodomestici, vivaio, idraulica, illuminazione, tessuti, cristalleria, falegnameria, antiquario, fiorista, bricolage
+Articoli da bagno: asciugamano, sapone, spazzolino, dentifricio, spugna, accappatoio, specchio, pettine, spazzola, shampoo, rasoio, portasapone, tappetino, bilancia, phon, bagnoschiuma
+Stanze della casa: cucina, bagno, camera, salotto, soggiorno, studio, sala, cantina, soffitta, ingresso, corridoio, ripostiglio, lavanderia, mansarda, cameretta, tinello
+Strumenti da falegname: sega, martello, pialla, scalpello, lima, raspa, trapano, morsa, chiodi, metro, squadra, colla, tenaglie, succhiello, mazzuolo, levigatrice, cacciavite, pinza, righello, matita, chiave, accetta, compasso, livella, carta vetrata
+Monumenti famosi: Colosseo, torre di Pisa, torre Eiffel, Duomo, piramidi, Sfinge, Pantheon, Partenone, Big Ben, Vittoriano, fontana di Trevi, Arena di Verona, Statua della Libertà, Taj Mahal, Muraglia Cinese, Campanile di San Marco
+Attrezzi in campagna: zappa, vanga, rastrello, forcone, falce, aratro, trattore, carriola, piccone, roncola, sega, pala, mietitrebbia, accetta, cesta, annaffiatoio, forbici, martello, secchio, scala, pompa, corda, carro
+Materiale da costruzione: mattone, cemento, sabbia, ghiaia, calce, ferro, legno, vetro, marmo, pietra, gesso, tegola, piastrella, acciaio, argilla, catrame
+Parti del computer: schermo, tastiera, mouse, monitor, scheda, memoria, disco, processore, altoparlanti, webcam, cavo, batteria, stampante, ventola, microfono, alimentatore
+Parti di una nave: prua, poppa, albero, vela, timone, ancora, ponte, stiva, cabina, scafo, elica, chiglia, fumaiolo, oblò, scialuppa, cambusa
+Parti di un aereo: ala, coda, motore, carrello, cabina, fusoliera, elica, timone, finestrino, sedile, portellone, ruota, cloche, turbina, stiva, cintura
+Parti di una chiesa: altare, navata, abside, cupola, campanile, sacrestia, pulpito, cripta, coro, facciata, portale, cappella, confessionale, rosone, battistero, transetto
+Parti di un mobile: cassetto, anta, maniglia, ripiano, gamba, schienale, piano, cornice, serratura, specchio, pomello, vetro, mensola, fianco, cerniera, fondo
+Parti di un uccello: becco, ala, coda, zampa, piuma, penna, occhio, testa, collo, petto, artiglio, cresta, gozzo, dorso, ventre, unghia
+Mezzi di comunicazione: telefono, radio, televisione, giornale, lettera, internet, cellulare, telegramma, posta, rivista, computer, fax, cartolina, manifesto, messaggio, citofono
+Tipi di strade: autostrada, superstrada, statale, provinciale, viale, via, vicolo, sentiero, mulattiera, carreggiata, tangenziale, circonvallazione, pista, corso, strada sterrata, tornante
+Periodi storici: preistoria, medioevo, rinascimento, risorgimento, antichità, illuminismo, barocco, impero, repubblica, dopoguerra, resistenza, fascismo, neolitico, paleolitico, ottocento, novecento
+Luoghi di lavoro: ufficio, fabbrica, officina, scuola, ospedale, negozio, cantiere, banca, campo, studio, laboratorio, ristorante, magazzino, miniera, caserma, azienda
+Parti di una giacca: manica, collo, tasca, bottone, fodera, colletto, polsino, asola, spallina, risvolto, cerniera, bavero, cucitura, orlo, cappuccio, cintura
+Parti di una moto: ruota, sella, manubrio, motore, freno, faro, serbatoio, marmitta, cambio, frizione, pedale, catena, specchietto, cavalletto, parafango, targa
+Parti di un treno: locomotiva, vagone, carrozza, ruota, binario, finestrino, porta, sedile, corridoio, bagno, motrice, cabina, freno, scompartimento, gancio, portabagagli
+Parti di un tetto: tegola, coppo, trave, grondaia, camino, lucernario, abbaino, antenna, colmo, cornicione, solaio, capriata, travetto, pluviale, comignolo, guaina, tubo, copertura, falda, gronda, sottotetto, parafulmine
+Parti di un giardino: prato, aiuola, siepe, vialetto, fontana, panchina, albero, cespuglio, cancello, orto, pergola, gazebo, vasca, recinto, rosaio, vaso
+Parti di un castello: torre, mura, fossato, ponte levatoio, merli, cortile, portone, prigione, cappella, salone, segrete, feritoia, bastione, mastio, torrione, stalla
+Parti di una cucina: fornello, forno, lavello, frigorifero, cappa, rubinetto, cassetto, mensola, credenza, tavolo, piano, pensile, lavastoviglie, anta, sedia, dispensa
+Parti di uno stadio: campo, tribuna, curva, porta, panchina, spogliatoio, gradinata, pista, tabellone, riflettori, ingresso, biglietteria, rete, bandierina, prato, spalti
+Parti di un teatro: palco, sipario, platea, galleria, loggione, camerino, quinte, poltrona, palchetto, foyer, scena, ribalta, biglietteria, ingresso, golfo mistico, proscenio, guardaroba, luci, ridotto, pedana
+Parti di un albergo: camera, reception, hall, ascensore, ristorante, bagno, cucina, scala, corridoio, piscina, parcheggio, lavanderia, bar, terrazza, portineria, sala
+Oggetti che richiedono precisione nell’uso: ago, forbici, bisturi, pennello, matita, pinzette, compasso, bilancia, coltello, cacciavite, lama, siringa, penna, rasoio, righello, trapano
+Cose che si trovano in cucina ma non si mangiano: pentola, padella, forchetta, coltello, cucchiaio, piatto, bicchiere, forno, frigorifero, lavello, tovaglia, mestolo, grattugia, moka, spugna, sedia
+Strumenti che tagliano: coltello, forbici, sega, rasoio, accetta, ascia, falce, cesoie, bisturi, taglierino, mannaia, roncola, lametta, seghetto, temperino, scalpello, lama, spada, pugnale, falcetto, machete, affettatrice, motosega
+Mestieri artigianali: falegname, fabbro, calzolaio, sarto, fornaio, vasaio, orefice, liutaio, ceramista, tappezziere, ricamatrice, arrotino, scultore, vetraio, barbiere, pasticciere, muratore, idraulico, pittore, ciabattino, gioielliere, pellettiere, parrucchiere, pizzaiolo
+Oggetti che producono luce: lampadina, lampada, candela, torcia, lampione, faro, lanterna, neon, fiammifero, accendino, televisore, lampadario, abat-jour, fanale, riflettore, fuoco
+Strumenti di misura: metro, bilancia, termometro, righello, orologio, squadra, goniometro, barometro, contachilometri, cronometro, calibro, bussola, manometro, contatore, misurino, livella, compasso, bilancino, tachimetro, voltmetro, altimetro, clessidra
+Oggetti che servono a scrivere: penna, matita, gesso, pennarello, stilografica, biro, evidenziatore, pastello, carboncino, tastiera, computer, lavagna, carta, quaderno, pennino, pennello
+Cose che si trovano in ospedale: letto, medico, infermiere, siringa, flebo, termometro, barella, carrozzina, stetoscopio, camice, ambulanza, cerotto, medicina, comodino, bisturi, garza
+Cose che si trovano a scuola: banco, sedia, lavagna, gesso, maestra, libro, quaderno, penna, matita, cattedra, zaino, registro, alunni, carta geografica, cestino, campanella
+Strumenti che servono a fissare: chiodo, vite, colla, spillo, graffetta, puntina, bullone, gancio, nastro, corda, morsa, molletta, scotch, cucitrice, tassello, fascetta, filo, cerniera, clip, perno, bottone, fibbia, lucchetto
+Oggetti che servono a chiudere: chiave, lucchetto, tappo, coperchio, serratura, catenaccio, cerniera, bottone, fibbia, porta, persiana, cancello, gancio, laccio, sigillo, chiavistello
+Cose che si usano per viaggiare: valigia, zaino, treno, aereo, auto, nave, biglietto, passaporto, mappa, borsa, autobus, bicicletta, moto, guida, soldi, bussola
+Oggetti che servono a scaldare: stufa, camino, termosifone, forno, fornello, coperta, piumone, scaldino, caldaia, maglione, boiler, phon, pentola, braciere, sciarpa, guanti
+Oggetti che servono a raffreddare: frigorifero, congelatore, ventilatore, condizionatore, ghiaccio, ventaglio, borsa termica, freezer, climatizzatore, ghiacciaia, secchiello, abbattitore, radiatore, thermos, gelatiera, ventola, acqua, neve, borraccia, vaschetta, cella frigorifera, aria condizionata
+Oggetti che servono a proteggere: casco, guanti, ombrello, occhiali, maschera, scudo, elmo, grembiule, ditale, cintura, paraurti, tettoia, mascherina, cappello, serratura, recinto
+Oggetti che servono a trasportare: valigia, borsa, zaino, cesta, carriola, carrello, scatola, sacco, secchio, vassoio, camion, carro, barella, passeggino, cassetta, sporta
+Oggetti che servono a legare: corda, spago, laccio, nastro, catena, filo, elastico, cintura, guinzaglio, fune, fiocco, fascetta, cordone, stringa, cinghia, legaccio
+Oggetti che servono a comunicare: telefono, cellulare, lettera, radio, computer, citofono, megafono, campanello, fax, telegramma, cartolina, microfono, televisione, giornale, fischietto, campana
+Oggetti che servono a ricordare: agenda, calendario, fotografia, diario, promemoria, rubrica, sveglia, album, appunti, lista, quaderno, cartolina, medaglia, targa, lapide, biglietto
+Oggetti che servono a coprire: coperta, coperchio, lenzuolo, tovaglia, telo, tenda, cappello, velo, ombrello, tetto, piumone, fodera, copertina, mantello, plaid, tappeto
+Oggetti che servono a sostenere: bastone, stampella, gamba, colonna, trave, mensola, gruccia, cavalletto, piedistallo, treppiede, pilastro, gancio, chiodo, scaffale, impalcatura, bretelle
+Oggetti che servono a bere: bicchiere, tazza, tazzina, calice, boccale, cannuccia, borraccia, bottiglia, biberon, coppa, ciotola, thermos, flute, caraffa, brocca, lattina
+Oggetti che servono per mangiare: forchetta, coltello, cucchiaio, cucchiaino, piatto, scodella, ciotola, bacchette, tovagliolo, bicchiere, tavolo, vassoio, piattino, posate, tovaglia, gavetta
+Cose che si usano per fare il bucato: lavatrice, detersivo, sapone, ammorbidente, candeggina, molletta, stendino, catino, spazzola, secchio, acqua, filo, ferro da stiro, cesta, smacchiatore, bacinella, asciugatrice, ammollo, mastello, amido, varechina, gruccia, centrifuga
+Oggetti che servono a tenere in ordine: armadio, cassetto, scaffale, mensola, scatola, gruccia, cesto, contenitore, cartella, raccoglitore, portapenne, libreria, appendiabiti, baule, cassettiera, portaombrelli, armadietto, ripiano, busta, cassa, schedario, vetrina, comò
+Oggetti che servono ad asciugare: asciugamano, straccio, phon, stendino, accappatoio, spugna, panno, tovagliolo, fazzoletto, carta assorbente, asciugatrice, strofinaccio, canovaccio, stufa, telo, molletta, carta, tovaglia, ventilatore, sole, filo
+Oggetti che servono a sedersi: sedia, poltrona, divano, sgabello, panchina, panca, seggiola, sdraio, seggiolone, sella, sedile, dondolo, pouf, cuscino, banco, seggiolino
+Oggetti che servono a vedere meglio: occhiali, lente, binocolo, cannocchiale, microscopio, telescopio, torcia, lampada, lampadina, specchio, specchietto, periscopio, monocolo, faro, candela, finestra
+Oggetti che servono ad aprire: chiave, apriscatole, cavatappi, apribottiglie, maniglia, pomello, telecomando, grimaldello, tagliacarte, coltello, forbici, leva, pulsante, chiavistello, scheda, piede di porco, tasto, grimaldelli, chiavetta, cacciavite, manovella, interruttore
+Oggetti che servono a lavare: sapone, spugna, detersivo, spazzola, secchio, straccio, lavatrice, lavastoviglie, catino, scopa, spazzolone, lavandino, doccia, spazzolino, pompa, shampoo
+Oggetti che servono a mescolare: cucchiaio, mestolo, frusta, frullatore, forchetta, cucchiaino, paletta, spatola, bastoncino, impastatrice, sbattitore, cannuccia, mixer, betoniera, pala, remo, bastone, frullino, cucchiaione, forchettone
+Oggetti che emettono un suono: campana, campanello, sveglia, telefono, radio, fischietto, tromba, tamburo, clacson, sirena, televisore, orologio, chitarra, pianoforte, citofono, campanaccio
+Oggetti che si trovano in una valigia da viaggio: camicia, maglia, pantaloni, calze, mutande, pigiama, spazzolino, dentifricio, sapone, pettine, ciabatte, scarpe, asciugamano, documenti, libro, costume
+Cose che si indossano solo in inverno: cappotto, sciarpa, guanti, berretto, maglione, stivali, pelliccia, piumino, calzamaglia, dolcevita, paraorecchie, giaccone, colbacco, giubbotto, scarponi, muffole, cuffia, calze di lana, mantella, sciarpone, maglia di lana, passamontagna
+Mestieri che richiedono una divisa: carabiniere, poliziotto, vigile, pompiere, infermiere, soldato, pilota, hostess, cameriere, cuoco, medico, postino, finanziere, autista, marinaio, capostazione
+Cose che si portano in spiaggia: costume, asciugamano, ombrellone, sdraio, crema, occhiali, cappello, ciabatte, secchiello, paletta, palla, borsa, libro, acqua, salvagente, materassino
+Cose che si usano per dipingere: pennello, tela, colori, tavolozza, cavalletto, rullo, vernice, secchio, spatola, acquerelli, tempera, matita, pastelli, tubetto, carta, acquaragia
+Oggetti che si usano per cucire: ago, filo, forbici, ditale, spilli, bottoni, metro, gesso, stoffa, rocchetto, cerniera, elastico, puntaspilli, macchina da cucire, uncinetto, nastro, spille, fettuccia, bottone, centimetro, lana
+Cose che si portano in montagna: scarponi, zaino, giacca, borraccia, bastone, cappello, guanti, maglione, panino, mappa, bussola, corda, occhiali, tenda, sciarpa, binocolo
+Cose che servono per fare una torta: farina, zucchero, uova, burro, latte, lievito, teglia, forno, ciotola, frusta, cucchiaio, cioccolato, vaniglia, bilancia, limone, mattarello
+Cose che servono per una festa di compleanno: torta, candeline, regalo, palloncini, invitati, musica, bicchieri, piatti, spumante, aranciata, tovaglia, festoni, biglietto, patatine, pizzette, fiocco
+Cose di Natale: albero, presepe, stella, palline, luci, regalo, panettone, pandoro, torrone, candela, vischio, agrifoglio, renna, slitta, cenone, capanna
+Cose che si vedono nel cielo: sole, luna, stelle, nuvole, aereo, arcobaleno, uccelli, fulmine, lampo, aquilone, elicottero, mongolfiera, pianeta, cometa, razzo, gabbiano
+Cose che si trovano in una cantina: vino, bottiglia, botte, damigiana, scaffale, salame, patate, cassetta, attrezzi, bicicletta, ragnatela, topo, scala, barattolo, conserve, aceto
+Cose che si trovano in un garage: auto, moto, bicicletta, attrezzi, scala, tanica, pneumatico, martello, cacciavite, scaffale, olio, cric, pompa, scopa, scatola, trapano
+Cose che si trovano in un orto: pomodoro, insalata, zucchina, carota, cipolla, patata, melanzana, peperone, fagiolini, basilico, zappa, terra, annaffiatoio, cavolo, sedano, prezzemolo
+Cose che servono per fare il caffè: caffettiera, moka, acqua, caffè, fornello, tazzina, zucchero, cucchiaino, filtro, macinino, cialda, capsula, gas, latte, piattino, vassoio
+Cose che servono per scrivere una lettera: carta, penna, busta, francobollo, indirizzo, tavolo, matita, inchiostro, gomma, computer, stampante, occhiali, firma, data, foglio, parole
+Cose che servono per andare in bicicletta: bicicletta, ruota, pedali, catena, sella, manubrio, freni, casco, pompa, campanello, fanale, strada, gambe, equilibrio, lucchetto, borraccia
+Cose che servono per fare una gita: zaino, panino, acqua, scarpe, mappa, cappello, macchina fotografica, pullman, biglietto, soldi, giacca, ombrello, guida, occhiali, borraccia, coperta
+Cose che servono per apparecchiare la tavola: tovaglia, tovagliolo, piatto, bicchiere, forchetta, coltello, cucchiaio, bottiglia, caraffa, sale, pane, olio, vassoio, ciotola, centrotavola, cucchiaino
+Cose che si trovano sul balcone: vaso, fiori, pianta, stendino, sedia, tavolino, ringhiera, tenda, scopa, molletta, ombrellone, terriccio, geranio, annaffiatoio, lampada, bandiera, cassetta, filo, secchio, ombrello, tappeto, bicicletta
+Cose che si trovano in un bosco: albero, foglia, funghi, castagne, muschio, sentiero, cespuglio, fragole, ghiande, rami, tronco, scoiattolo, cinghiale, lepre, volpe, ruscello
+Cose che si trovano in un prato: erba, fiori, margherite, farfalle, api, grilli, cavallette, trifoglio, papaveri, lumache, formiche, coccinelle, sassi, terra, pecore, mucche
+Cose che si trovano nello spazio: stelle, pianeti, luna, sole, cometa, asteroide, meteorite, satellite, galassia, astronave, astronauta, razzo, Marte, Venere, Giove, Saturno
+Cose che si trovano in una camera d’albergo: letto, cuscino, coperta, lenzuolo, armadio, comodino, lampada, televisione, telefono, asciugamano, specchio, sapone, chiave, scrivania, sedia, doccia
+Cose che si trovano sott’acqua: pesce, alga, corallo, scoglio, conchiglia, sabbia, polpo, granchio, medusa, spugna, relitto, ancora, sommozzatore, sottomarino, stella marina, ostrica
+Oggetti che contengono un liquido: bottiglia, bicchiere, tazza, caraffa, secchio, pentola, damigiana, botte, tanica, lattina, borraccia, flacone, fiasco, brocca, vasca, boccetta
+Strumenti musicali a corda: chitarra, violino, violoncello, contrabbasso, arpa, mandolino, banjo, viola, pianoforte, liuto, lira, cetra, ukulele, sitar, balalaika, clavicembalo
+Oggetti che si usano per pulire: scopa, straccio, spugna, aspirapolvere, secchio, detersivo, paletta, spazzola, spazzolone, piumino, panno, candeggina, sapone, strofinaccio, spazzolino, battitappeto, acqua, ammoniaca, detergente, carta, lucido
+Animali che vivono in tana: volpe, coniglio, lepre, talpa, tasso, orso, lupo, topo, marmotta, riccio, serpente, ghiro, formica, istrice, castoro, scoiattolo
+Oggetti che contengono altri oggetti: scatola, borsa, valigia, armadio, cassetto, zaino, sacco, cesta, baule, portafoglio, astuccio, busta, cassa, barattolo, contenitore, tasca
+Oggetti di vetro: bicchiere, bottiglia, finestra, specchio, vaso, barattolo, lampadina, lente, caraffa, ampolla, vetrina, acquario, biglia, lampadario, fiala, calice
+Oggetti di legno: tavolo, sedia, armadio, porta, matita, mestolo, botte, cassa, scala, mobile, violino, tagliere, mattarello, panca, stuzzicadenti, cornice
+Oggetti di metallo: chiave, chiodo, forchetta, coltello, pentola, moneta, catena, martello, anello, padella, forbici, rubinetto, lattina, spillo, medaglia, campana
+Oggetti che si accendono: lampadina, candela, fornello, televisore, radio, computer, stufa, forno, fiammifero, accendino, sigaretta, camino, torcia, motore, lampione, lavatrice
+Oggetti che si aprono e si chiudono: porta, finestra, ombrello, cassetto, libro, scatola, borsa, armadio, valigia, rubinetto, ventaglio, cerniera, cancello, forbici, bottiglia, frigorifero
+Oggetti di plastica: bottiglia, secchio, sacchetto, bacinella, cannuccia, giocattolo, penna, spazzolino, contenitore, tappo, pettine, molletta, telecomando, cassetta, bicchiere, vaschetta
+Oggetti di carta: libro, giornale, quaderno, busta, lettera, fazzoletto, tovagliolo, biglietto, sacchetto, rivista, francobollo, calendario, mappa, banconota, manifesto, agenda
+Oggetti di stoffa: tovaglia, lenzuolo, camicia, tenda, fazzoletto, asciugamano, coperta, cuscino, bandiera, sciarpa, vestito, tovagliolo, gonna, grembiule, fodera, cravatta
+Oggetti di ceramica: piatto, tazza, vaso, piastrella, lavandino, ciotola, scodella, statuina, zuppiera, brocca, water, bidet, teiera, tazzina, anfora, soprammobile
+Oggetti di gomma: gomma, pneumatico, guanti, stivali, palla, elastico, tubo, guarnizione, ciabatte, canotto, salvagente, suola, ciuccio, palloncino, tappetino, borsa dell'acqua calda
+Oggetti che funzionano a batteria: telefono, telecomando, orologio, torcia, radio, computer, sveglia, fotocamera, giocattolo, rasoio, calcolatrice, bilancia, auto, tablet, spazzolino, trapano
+Oggetti che si tengono in tasca: chiavi, fazzoletto, portafoglio, monete, telefono, penna, caramella, accendino, biglietto, pettine, coltellino, documenti, orologio, rossetto, fischietto, rosario
+Oggetti che si indossano ai piedi: scarpe, calze, ciabatte, stivali, sandali, pantofole, scarponi, zoccoli, pattini, sci, calzini, infradito, pinne, mocassini, anfibi, ciaspole
+Oggetti che si appendono: quadro, cappotto, giacca, specchio, lampadario, calendario, tenda, orologio, bandiera, chiave, borsa, cappello, mensola, amaca, salame, ritratto
+Oggetti con le ruote: auto, bicicletta, moto, camion, carrello, carriola, passeggino, valigia, treno, autobus, carrozzina, monopattino, carro, trattore, pattini, roulotte
+Oggetti con il manico: pentola, padella, tazza, scopa, ombrello, coltello, martello, borsa, valigia, secchio, cestino, brocca, spazzola, pala, paletta, mestolo
+Oggetti di pelle: borsa, cintura, scarpe, portafoglio, giacca, guanti, divano, poltrona, sella, valigia, stivali, cinturino, pallone, guinzaglio, cartella, giubbotto
+Oggetti che fanno rumore quando cadono: piatto, bicchiere, pentola, coperchio, chiave, moneta, martello, sedia, libro, bottiglia, vaso, forchetta, secchio, campanello, vassoio, scala
+Cose fredde: ghiaccio, neve, gelato, frigorifero, brina, granita, acqua, marmo, ferro, vento, sorbetto, ghiacciolo, inverno, grandine, ghiacciaio, congelatore
+Strumenti a fiato: flauto, tromba, clarinetto, sassofono, trombone, corno, oboe, fagotto, tuba, armonica, ottavino, fischietto, zampogna, cornamusa, piffero, ocarina, organo, clarino, trombetta, sax, flauto traverso
+Animali a sangue freddo: serpente, lucertola, tartaruga, coccodrillo, rana, rospo, pesce, vipera, biscia, geco, iguana, camaleonte, salamandra, tritone, squalo, ramarro, lumaca, coccodrilli, anguilla, trota, ragno, insetto, mosca, ape
+Oggetti rotondi: palla, ruota, moneta, anello, piatto, orologio, bottone, pizza, tappo, coperchio, disco, globo, arancia, biglia, cerchio, salvagente
+Mestieri che si svolgono all’aperto: contadino, muratore, giardiniere, pescatore, pastore, vigile, postino, boscaiolo, asfaltista, spazzino, bagnino, guida, ambulante, marinaio, cacciatore, vendemmiatore, agricoltore, carpentiere, fioraio, venditore
+Mestieri notturni: fornaio, guardiano, infermiere, medico, metronotte, spazzino, camionista, barista, poliziotto, pompiere, pescatore, portiere, tassista, ferroviere, carabiniere, pizzaiolo, autista, attore, musicista
+Cose che volano: aereo, uccello, farfalla, aquilone, elicottero, palloncino, mosca, ape, foglia, pipistrello, drone, mongolfiera, razzo, zanzara, piuma, deltaplano, vespa, gabbiano
+Cose che galleggiano: barca, nave, salvagente, sughero, legno, anatra, zattera, ghiaccio, palla, boa, canoa, gommone, foglia, olio, materassino, cigno
+Cose che pungono: ago, spillo, spina, rosa, chiodo, ape, vespa, zanzara, riccio, cactus, ortica, siringa, scorpione, puntina, filo spinato, calabrone
+Cose calde: fuoco, sole, forno, stufa, caffè, brodo, camino, termosifone, minestra, fornello, sabbia, coperta, tè, pentola, brace, estate
+Cose che si piegano: tovaglia, lenzuolo, carta, camicia, pantaloni, asciugamano, fazzoletto, lettera, giornale, coperta, sdraio, ombrello, maglia, tovagliolo, mappa, ramo
+Animali che vivono in gruppo: formica, ape, pecora, lupo, elefante, scimmia, rondine, storno, sardina, delfino, leone, bisonte, gallina, zebra, oca, fenicottero
+Cose che brillano: sole, stella, oro, diamante, argento, specchio, luna, lampadina, vetro, lucciola, gioiello, neve, fuoco, medaglia, cristallo, faro
+Cose che si sciolgono: ghiaccio, neve, gelato, burro, cioccolato, zucchero, sale, cera, candela, formaggio, pastiglia, grandine, caramella, lardo, ghiacciolo, nodo
+Cose che si rompono facilmente: bicchiere, uovo, piatto, vetro, vaso, specchio, lampadina, bottiglia, occhiali, tazza, biscotto, cristallo, porcellana, grissino, palloncino, statuina, piatti, lente
+Cose che profumano: fiori, rosa, pane, caffè, profumo, sapone, basilico, limone, lavanda, torta, menta, vaniglia, cannella, gelsomino, rosmarino, bucato
+Cose morbide: cuscino, cotone, lana, peluche, coperta, piuma, materasso, panna, seta, spugna, mollica, pelliccia, velluto, budino, poltrona, mozzarella
+Cose dure: sasso, marmo, ferro, legno, diamante, noce, osso, muro, mattone, acciaio, torrone, vetro, roccia, granito, cemento, ghiaccio
+Cose appiccicose: colla, miele, marmellata, nastro, resina, scotch, gomma, caramella, sciroppo, catrame, vernice, adesivo, francobollo, cerotto, torrone, pece
+Cose trasparenti: vetro, acqua, finestra, bicchiere, bottiglia, lente, cristallo, cellophane, aria, ghiaccio, diamante, plastica, acquario, vetrina, occhiali, velo, diamanti, ampolla
+Cose lunghe: corda, fiume, strada, treno, serpente, spaghetti, filo, scala, ponte, tubo, bastone, autostrada, sciarpa, fune, cavo, remo
+Cose rosse: sangue, pomodoro, fragola, ciliegia, fuoco, rosa, papavero, peperone, anguria, semaforo, rossetto, vino, lampone, coccinella, mattone, corallo
+Cose gialle: sole, limone, banana, girasole, mais, pulcino, formaggio, oro, mimosa, senape, tuorlo, canarino, polenta, grano, zafferano, ginestra
+Cose verdi: erba, foglia, prato, insalata, rana, smeraldo, zucchina, basilico, kiwi, oliva, pisello, lucertola, semaforo, prezzemolo, muschio, cetriolo
+Cose che girano: ruota, giostra, trottola, ventilatore, elica, lavatrice, mulino, disco, lancette, terra, chiave, girandola, frullatore, rubinetto, pianeta, vite
+Cose che si gonfiano: palloncino, pallone, canotto, materassino, pneumatico, salvagente, gommone, vela, mongolfiera, bolla, pasta, pane, guancia, caviglia, piscina, airbag
+Cose che si raccolgono: funghi, castagne, uva, olive, mele, fiori, grano, pomodori, francobolli, monete, conchiglie, legna, fragole, noci, offerte, rifiuti
+Cose bianche: latte, neve, zucchero, sale, farina, nuvola, riso, cigno, giglio, lenzuolo, gesso, panna, mozzarella, colomba, carta, camice
+Cose nere: carbone, pece, inchiostro, notte, corvo, caffè, liquirizia, lavagna, pneumatico, pantera, merlo, olive, fumo, tonaca, pepe, mora
+Cose che scottano: fuoco, forno, pentola, padella, stufa, ferro, caffè, brodo, minestra, sole, sabbia, asfalto, brace, fiamma, candela, lampadina
+Cose che si tagliano: pane, carne, salame, torta, capelli, unghie, carta, stoffa, legna, erba, formaggio, frutta, pizza, prosciutto, albero, filo
+Cose che si lavano: piatti, bicchieri, mani, vestiti, lenzuola, pavimento, finestre, auto, capelli, denti, frutta, verdura, pentole, tovaglia, asciugamani, faccia
+Cose che si riempiono: bicchiere, bottiglia, secchio, valigia, borsa, scatola, pentola, vasca, armadio, serbatoio, sacco, cassetto, carrello, zaino, damigiana, piatto, cesto, lavandino
+Cose croccanti: biscotto, patatine, grissino, cracker, pane, torrone, noci, mandorle, carota, sedano, cialda, popcorn, crostini, mela, taralli, frittelle, noce, nocciola, cornetto, pizza, biscotti, patata
+Cose dolci: zucchero, miele, torta, cioccolato, gelato, caramella, marmellata, biscotto, panettone, fragola, fico, uva, budino, crema, torrone, confetto, cioccolatino, pesca
+Cose fragili: vetro, cristallo, uovo, porcellana, specchio, bicchiere, vaso, lampadina, ali, farfalla, petalo, biscotto, bolla, statuina, ceramica, occhiali
+Cose pesanti: piombo, ferro, roccia, masso, armadio, camion, elefante, incudine, cemento, pianoforte, frigorifero, valigia, tronco, marmo, ancora, lavatrice
+Cose leggere: piuma, carta, foglia, palloncino, cotone, farfalla, polvere, paglia, sughero, velo, neve, fumo, seta, aria, bolla, nuvola
+Cose che si trovano in un aeroporto: aereo, valigia, biglietto, passaporto, pista, pilota, hostess, bar, negozio, scala, carrello, tabellone, bagaglio, controllo, torre, passeggeri
+Frutta estiva: pesca, albicocca, ciliegia, anguria, melone, prugna, fico, fragola, susina, lampone, mora, mirtillo, ribes, amarena, nocepesca, gelso
+Verdure a foglia: insalata, lattuga, spinaci, bietola, cavolo, rucola, radicchio, verza, cicoria, indivia, coste, scarola, catalogna, valeriana
+Bevande calde: caffè, tè, latte, camomilla, cioccolata, tisana, infuso, brodo, cappuccino, orzo, punch, decotto, vin brulè, caffellatte
+Cose che si comprano dal pescivendolo: trota, tonno, merluzzo, sardine, acciughe, orata, branzino, sogliola, salmone, cozze, vongole, gamberi, calamari, seppie, polpo, sgombro
+Cose che si trovano in uno zoo: leone, tigre, elefante, giraffa, zebra, scimmia, orso, lupo, gabbia, coccodrillo, ippopotamo, pinguino, foca, pappagallo, serpente, biglietto
+Cereali e legumi: grano, riso, orzo, farro, avena, mais, segale, miglio, fagioli, piselli, ceci, lenticchie, fave, soia, lupini, frumento
+Erbe aromatiche: basilico, prezzemolo, rosmarino, salvia, timo, origano, menta, alloro, maggiorana, erba cipollina, finocchio, aneto, melissa, dragoncello, coriandolo, lavanda
+Spezie: pepe, cannella, zafferano, noce moscata, chiodi di garofano, curry, peperoncino, zenzero, paprika, cumino, vaniglia, anice, curcuma, ginepro, coriandolo, sesamo
+Strumenti a percussione: tamburo, batteria, piatti, triangolo, timpani, xilofono, tamburello, nacchere, maracas, grancassa, gong, campane, bongo, rullante, vibrafono, congas
+Tagli di carne: bistecca, filetto, costata, braciola, fesa, lombata, girello, noce, scamone, spalla, coscia, petto, costine, fettina, ossobuco, coppa
+Mezzi a due ruote: bicicletta, moto, scooter, motorino, monopattino, vespa, ciclomotore, tandem, motocicletta, biciclo, biga, carretto, risciò, calesse
+Fiori primaverili: tulipano, narciso, viola, margherita, primula, mimosa, giacinto, mughetto, iris, glicine, pesco, ciliegio, violetta, fresia
+Formaggi: parmigiano, grana, mozzarella, gorgonzola, pecorino, stracchino, ricotta, fontina, taleggio, provolone, asiago, caciotta, mascarpone, scamorza, emmental, robiola
+Salumi: prosciutto, salame, mortadella, coppa, pancetta, speck, bresaola, culatello, lardo, salsiccia, cotechino, zampone, soppressata, wurstel, guanciale, capocollo
+Tipi di pane: ciabatta, baguette, michetta, rosetta, filone, pagnotta, focaccia, piadina, grissino, pancarrè, casereccio, integrale, carasau, toscano, pugliese, segale, francese, comune, bianco, nero, azzimo, secco
+Verdure invernali: cavolo, verza, zucca, finocchio, carciofo, radicchio, spinaci, broccoli, cavolfiore, porro, carota, patata, cipolla, sedano, bietola, rapa
+Frutta invernale: arancia, mandarino, mela, pera, limone, pompelmo, kiwi, kaki, melagrana, uva, castagna, noce, clementina, banana
+Piante officinali: camomilla, menta, salvia, rosmarino, lavanda, malva, melissa, timo, alloro, aloe, tiglio, ortica, valeriana, arnica, finocchio, liquirizia
+Combustibili: benzina, gasolio, metano, carbone, legna, petrolio, gas, gpl, cherosene, nafta, alcol, pellet, propano, butano, torba, idrogeno
+Parti di una pianta: radice, fusto, foglia, fiore, frutto, seme, ramo, gemma, corteccia, tronco, petalo, stelo, gambo, spina, polline, chioma
+Strumenti per la cura dei capelli: pettine, spazzola, phon, forbici, piastra, shampoo, balsamo, bigodini, forcine, elastico, mollette, lacca, gel, rasoio, asciugamano, tinta
+Articoli per animali domestici: guinzaglio, collare, ciotola, cuccia, gabbia, museruola, lettiera, crocchette, spazzola, giocattolo, trasportino, acquario, mangime, medaglietta
+Tipi di energia: solare, eolica, elettrica, nucleare, termica, idrica, geotermica, cinetica, chimica, meccanica, rinnovabile, potenziale, atomica, luminosa
+Strumenti da cucina: pentola, padella, coltello, mestolo, forchettone, grattugia, frusta, mattarello, colino, scolapasta, tagliere, imbuto, apriscatole, cavatappi, bilancia, frullatore, forbici, mestolo forato, pinza, spremiagrumi, tritacarne, mortaio, frullino, pentolino
+Materiali tessili: cotone, lana, seta, lino, velluto, nylon, poliestere, canapa, juta, cashmere, raso, flanella, pizzo, feltro, viscosa, tela
+Pietre preziose: diamante, rubino, smeraldo, zaffiro, topazio, ametista, opale, turchese, perla, granato, acquamarina, ambra, corallo, giada, onice, agata
+Montagne famose: Everest, Monte Bianco, Cervino, Etna, Vesuvio, Kilimangiaro, Gran Sasso, Marmolada, Monviso, Olimpo, Sinai, Fuji, Ararat, Monte Rosa, Stromboli, Gran Paradiso
+Monti e vulcani italiani: Etna, Vesuvio, Stromboli, Vulcano, Cervino, Monte Bianco, Monte Rosa, Monviso, Gran Sasso, Marmolada, Maiella, Cimone, Falterona, Pollino, Gran Paradiso, Amiata
+Strumenti dell’orchestra: violino, viola, violoncello, contrabbasso, flauto, oboe, clarinetto, fagotto, tromba, trombone, corno, tuba, arpa, timpani, pianoforte, triangolo
+Segni zodiacali: ariete, toro, gemelli, cancro, leone, vergine, bilancia, scorpione, sagittario, capricorno, acquario, pesci
+Piatti della cucina internazionale: paella, sushi, couscous, hamburger, kebab, wurstel, goulash, fondue, crêpes, tacos, involtini, riso alla cantonese, chili, crauti, moussaka, cotoletta, omelette, pizza, lasagne, zuppa di cipolle, curry
+Isole del mondo: Sicilia, Sardegna, Corsica, Creta, Cipro, Malta, Cuba, Islanda, Irlanda, Madagascar, Giamaica, Maiorca, Ibiza, Rodi, Sumatra, Borneo
+Nazionalità: italiana, francese, inglese, tedesca, spagnola, americana, russa, cinese, giapponese, greca, svizzera, austriaca, polacca, araba, brasiliana, indiana
+Professioni sanitarie: medico, infermiere, psicologo, fisioterapista, farmacista, ostetrica, dentista, logopedista, chirurgo, veterinario, radiologo, anestesista, pediatra, dietista, oculista, ortopedico
+Parti dell\u2019auto: volante, ruota, motore, freno, faro, portiera, sedile, finestrino, cofano, bagagliaio, specchietto, frizione, acceleratore, paraurti, marmitta, clacson
+Strumenti da disegno: matita, gomma, righello, squadra, compasso, goniometro, pennarello, pastello, temperino, carta, pennello, colori, china, album, carboncino, tavolo
+Strumenti del medico: stetoscopio, termometro, siringa, bisturi, martelletto, bilancia, pinza, forbici, lettino, ricettario, camice, guanti, abbassalingua, otoscopio, ecografo, lampadina, sfigmomanometro, garza, cerotto, laccio, mascherina, computer
+Luoghi di culto: chiesa, moschea, sinagoga, tempio, cattedrale, duomo, santuario, cappella, basilica, pieve, abbazia, convento, monastero, pagoda, oratorio, battistero
+Attrezzi da pesca: canna, amo, lenza, rete, esca, mulinello, galleggiante, piombo, retino, nassa, arpione, filo, cestino, stivali, barca, fiocina
+Strumenti dell’idraulico: chiave, pinza, tubo, rubinetto, guarnizione, sturalavandini, trapano, saldatore, sega, martello, cacciavite, stoppa, raccordo, valvola, sifone, silicone
+Insegne stradali: stop, precedenza, divieto, pericolo, parcheggio, semaforo, rotonda, curva, limite, direzione, obbligo, uscita, autostrada, ospedale
+Correnti artistiche: rinascimento, barocco, romanticismo, impressionismo, futurismo, cubismo, surrealismo, realismo, espressionismo, neoclassicismo, liberty, gotico, romanico, manierismo, verismo, metafisica
+Attrezzi del calzolaio: martello, chiodi, colla, spago, ago, lesina, tenaglie, forma, coltello, lima, cuoio, pinza, forbici, spazzola, lucido, incudine
+Oggetti del barbiere: forbici, rasoio, pettine, spazzola, schiuma, pennello, asciugamano, specchio, poltrona, phon, lozione, dopobarba, mantellina, lama, talco, lavandino
+Parti di una finestra: vetro, telaio, maniglia, anta, persiana, tapparella, davanzale, tenda, cerniera, imposta, cornice, zanzariera, scuro, serratura, gancio, inferriata
+Parti di una scarpa: suola, tacco, punta, lacci, linguetta, tomaia, soletta, fodera, plantare, cucitura, fibbia, occhiello, cinturino, collo, pianta, gambale, bordo, laccio, chiusura, cerniera, tallone
+Parti di un fiore: petalo, stelo, gambo, pistillo, stame, calice, corolla, sepalo, polline, foglia, bocciolo, ovario, antera, spina, seme, frutto, pistilli, petali, sepali, stami, nettare
+Mezzi di pagamento: contanti, assegno, bancomat, bonifico, carta di credito, moneta, banconota, cambiale, vaglia, bollettino, ricarica, buono, gettone, rata
+Parti di una lettera: data, firma, saluto, indirizzo, busta, francobollo, mittente, destinatario, oggetto, intestazione, testo, paragrafo, timbro, allegato, saluti, luogo
+Tipi di documenti: carta d'identità, passaporto, patente, certificato, contratto, testamento, fattura, ricevuta, bolletta, atto, diploma, referto, tessera, libretto, visto, scontrino
+Oggetti che richiedono precisione nell\u2019uso: ago, forbici, bisturi, pennello, matita, pinzette, compasso, bilancia, coltello, cacciavite, lama, siringa, penna, rasoio, righello, trapano
+Oggetti che servono a incollare: colla, scotch, nastro adesivo, resina, stucco, silicone, adesivo, pennello, etichetta, francobollo, cerotto, pistola, mastice, cemento, saldatore, gomma
+Oggetti che servono a misurare il tempo: orologio, sveglia, cronometro, clessidra, meridiana, calendario, timer, agenda, cipollotto, pendolo, contaminuti, cellulare, campanile, campana, telefono, computer, contatore, orologi, sirena
+Oggetti che si trovano in una farmacia: medicina, sciroppo, cerotto, garza, termometro, pomata, siringa, pastiglie, disinfettante, cotone, bilancia, ricetta, scaffale, bancone, collirio, mascherina
+Oggetti che servono a pesare o misurare: bilancia, metro, righello, termometro, orologio, stadera, misurino, caraffa, calibro, goniometro, contachilometri, barometro, cronometro, squadra, livella, contatore, pesa, clessidra, tachimetro, cucchiaio, bicchiere
+Cose che si trovano in una cassetta del pronto soccorso: cerotto, garza, cotone, disinfettante, forbici, pinzette, guanti, benda, termometro, alcol, pomata, siringa, laccio, ghiaccio, acqua ossigenata, medicine
+Cose che si trovano in un kit da cucito: ago, filo, forbici, ditale, spilli, bottoni, metro, rocchetto, gesso, elastico, cerniera, nastro, uncinetto, stoffa, puntaspilli, spille, centimetro, fettuccia, bottone, lana
+Cose che servono per dipingere una parete: pennello, rullo, vernice, secchio, scala, nastro, telo, stucco, spatola, colore, carta vetrata, acqua, giornali, tempera, guanti, bastone
+Cose che servono per andare a pescare: canna, amo, lenza, esca, rete, mulinello, galleggiante, secchio, stivali, cestino, retino, barca, cappello, vermi, licenza, sedia
+Cose che servono per fare una grigliata: griglia, carbone, fuoco, carne, salsiccia, legna, pinza, sale, piatti, bicchieri, vino, birra, pane, verdure, fiammiferi, tovaglioli
+Oggetti con i denti: pettine, sega, forchetta, rastrello, cerniera, ingranaggio, spazzola, grattugia, forcone, seghetto, ruota, pinza, chiave, lima, dentiera, aratro
+Oggetti con i bottoni: camicia, giacca, cappotto, telecomando, telefono, televisore, radio, ascensore, pigiama, pantaloni, gilet, tastiera, fisarmonica, lavatrice, calcolatrice, divano
+Oggetti di lana: maglione, sciarpa, calze, guanti, berretto, coperta, cappello, gilet, plaid, gomitolo, cardigan, scialle, tappeto, materasso, pantofole, calzini
+Oggetti d’oro: anello, collana, bracciale, orecchini, fede, moneta, orologio, catenina, medaglia, spilla, corona, lingotto, dente, calice, ciondolo, penna
+Oggetti d’argento: posate, vassoio, anello, collana, bracciale, cornice, moneta, candelabro, medaglia, teiera, cucchiaio, orecchini, calice, spilla, catenina, caffettiera
+Oggetti di ferro: chiodo, chiave, catena, martello, cancello, ringhiera, pinza, incudine, zappa, vanga, ancora, tubo, gancio, rete, padella, serratura
+Tipi di zuppe: minestrone, ribollita, brodo, pancotto, vellutata, cipolle, fagioli, farro, lenticchie, pesce, verdure, ceci, funghi, zucca, orzo
+Cose blu: cielo, mare, jeans, mirtillo, zaffiro, inchiostro, oceano, lago, divisa, penna, pavone, fiordaliso, occhi, bandiera, notte, puffo, prugna, uva
+Cose arancioni: arancia, carota, zucca, mandarino, albicocca, tramonto, fuoco, salmone, pesca, melone, kaki, giglio, semaforo, volpe, tigre, pompelmo, aragosta
+Cose a righe: zebra, tigre, maglia, camicia, pigiama, quaderno, tenda, bandiera, cravatta, ombrellone, asciugamano, sdraio, tovaglia, vespa, ape, calze, materasso, strisce pedonali
+Cose che si trovano in un ufficio ma non su una scrivania: armadio, scaffale, sedia, finestra, porta, appendiabiti, stampante, fotocopiatrice, cestino, quadro, tenda, orologio, lampadario, archivio, termosifone, estintore, pianta, tappeto
+Strumenti usati in giardinaggio: zappa, vanga, pala, rastrello, forbici, annaffiatoio, sega, falce, carriola, piccone, forcone, cesoie, tosaerba, pompa, tubo, guanti, secchio
+Cose che si indossano solo in estate: costume, sandali, canottiera, bermuda, pantaloncini, infradito, ciabatte, maglietta, occhiali da sole, pareo, prendisole, bikini, cappellino, short, visiera, zoccoli
+Cose che si trovano in una cassetta degli attrezzi: martello, pinza, cacciavite, chiave, chiodi, viti, metro, sega, lima, tenaglie, trapano, forbici, nastro, bulloni, scalpello, colla
+Oggetti di cotone: maglietta, camicia, calze, lenzuolo, asciugamano, tovaglia, mutande, garza, filo, pigiama, tenda, fazzoletto, canottiera, strofinaccio, federa, jeans
+Oggetti di cartone: scatola, scatolone, cartella, copertina, tubo, contenitore, vassoio, piatto, bicchiere, cartello, raccoglitore, confezione, puzzle, maschera, imballaggio, calendario
+Oggetti di porcellana: piatto, tazza, tazzina, teiera, vaso, statuina, bambola, zuppiera, lavandino, vassoio, scodella, zuccheriera, lampada, soprammobile, piattino, bidet
+Oggetti di terracotta: vaso, anfora, tegola, mattone, brocca, pentola, tegame, ciotola, statua, orcio, piatto, salvadanaio, fischietto, lampada, piastrella, giara
+Oggetti di pietra: statua, muro, colonna, gradino, macina, mortaio, panchina, lapide, fontana, ponte, monumento, scalino, davanzale, pavimento, altare, obelisco
+Oggetti di alluminio: lattina, pentola, pellicola, foglio, scala, finestra, caffettiera, padella, tappo, vassoio, bicicletta, moka, teglia, serramento, sedia, gavetta
+Oggetti che si aprono con una chiave: porta, lucchetto, cassaforte, auto, cassetto, armadio, portone, cancello, valigia, baule, serratura, scrigno, garage, cantina, diario, armadietto
+Oggetti che si ricaricano: telefono, cellulare, computer, tablet, batteria, rasoio, spazzolino, orologio, auto, bicicletta, torcia, trapano, fotocamera, penna, accendino, monopattino
+Oggetti che servono a registrare: telecamera, registratore, microfono, computer, telefono, cellulare, penna, quaderno, agenda, registro, nastro, disco, cassetta, cinepresa, videocamera, fotocamera
+Oggetti che servono a indicare: cartello, freccia, dito, segnale, bussola, mappa, lancetta, semaforo, faro, bandiera, insegna, etichetta, targa, bacchetta, bastone, puntatore
