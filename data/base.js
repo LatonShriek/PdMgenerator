@@ -113,7 +113,7 @@ const SERIE_MAX_LEVEL = SERIE_RULES.length; // 32, come tutti gli altri esercizi
 const SEQUENCE_RULES = [
   {key:"ripeti", label:"Ripeti in avanti", kinds:["letters","digits","alnum"], apply:s=>s},
   {key:"inverti", label:"Inverti", kinds:["letters","digits","alnum"], apply:s=>s.split("").reverse().join("")},
-  {key:"ordina", label:"Riordina (crescente/alfabetico)", kinds:["letters","digits","alnum"], apply:s=>s.split("").sort().join("")},
+  {key:"ordina", label:"Riordina (crescente/alfabetico)", kinds:["letters","digits","alnum"], apply:s=>s.split("").sort((a,b)=>a.toUpperCase().localeCompare(b.toUpperCase())).join("")},
   {key:"somma", label:"Somma le cifre", kinds:["digits"], apply:s=>String(s.split("").reduce((a,c)=>a+Number(c),0))},
   {key:"parita", label:"Solo pari/dispari alternati", kinds:["digits"], apply:s=>{
       let ev=s.split("").filter(c=>Number(c)%2===0);

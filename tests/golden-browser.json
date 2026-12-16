@@ -1,10 +1,10 @@
 {
  "griglie|L1|s11": {
-  "deck": "a2857a10d685def6",
-  "stage": "1eff64c195700e5d",
+  "deck": "54122f7616bdd957",
+  "stage": "adddb408689fbb2b",
   "rule": "8f23a0172c523350",
-  "n": 8865,
-  "h": 17865
+  "n": 8799,
+  "h": 17853
  },
  "griglie|L1|s22": {
   "deck": "233a007bbcfeb489",
@@ -14,11 +14,11 @@
   "h": 17319
  },
  "griglie|L2|s11": {
-  "deck": "ae1f9cd98aa48678",
-  "stage": "0c2bd576fec3309f",
+  "deck": "b5efa7dd3c96a665",
+  "stage": "089574a1481f4bc4",
   "rule": "3c788d29fd2b8391",
-  "n": 8906,
-  "h": 17826
+  "n": 8770,
+  "h": 17811
  },
  "griglie|L2|s22": {
   "deck": "1c215ddba951d1a2",
@@ -28,10 +28,10 @@
   "h": 17313
  },
  "griglie|L3|s11": {
-  "deck": "95f890d99ef157e5",
-  "stage": "038f30435e10ce9e",
+  "deck": "c8fd7a5f8aaf23b3",
+  "stage": "0607c47d338165a1",
   "rule": "b0b3fa27a98af427",
-  "n": 8792,
+  "n": 8797,
   "h": 17765
  },
  "griglie|L3|s22": {
@@ -42,11 +42,11 @@
   "h": 17347
  },
  "griglie|L5|s11": {
-  "deck": "75dad7c2fe60c345",
-  "stage": "49dd960a97fafa1b",
+  "deck": "4ae8f88aadc1e12c",
+  "stage": "6137d32456b0a0c7",
   "rule": "ea63f32257a3a50a",
-  "n": 9434,
-  "h": 10421
+  "n": 9429,
+  "h": 10416
  },
  "griglie|L5|s22": {
   "deck": "58088914eeba9420",
@@ -56,102 +56,102 @@
   "h": 10411
  },
  "griglie|L8|s11": {
-  "deck": "68837a1a828e3a0f",
-  "stage": "db94ed9b661d5261",
+  "deck": "f53a1500aae45d90",
+  "stage": "f93512b531b2258c",
   "rule": "69d04961163101fb",
-  "n": 9420,
-  "h": 10453
+  "n": 9441,
+  "h": 10454
  },
  "griglie|L8|s22": {
-  "deck": "acf4ceb1a8a0e7cd",
-  "stage": "7601b0d136e095a5",
+  "deck": "a5113bc9abdb191b",
+  "stage": "3d360ea6a42b014d",
   "rule": "69d04961163101fb",
-  "n": 9350,
-  "h": 10408
+  "n": 9353,
+  "h": 10409
  },
  "griglie|L12|s11": {
-  "deck": "c21589daccbb2984",
-  "stage": "500846cf4ebe9a69",
+  "deck": "410d9a0c2246bc56",
+  "stage": "50b273c117a4b326",
   "rule": "e3c99cd8692b5355",
-  "n": 13452,
-  "h": 13876
+  "n": 13328,
+  "h": 13884
  },
  "griglie|L12|s22": {
-  "deck": "1a38b9c9c950b4a2",
-  "stage": "6931b65d5e4902bb",
+  "deck": "ddddc6525bb6bf7b",
+  "stage": "85e7f1feec62fb77",
   "rule": "e3c99cd8692b5355",
-  "n": 13477,
-  "h": 13860
+  "n": 13484,
+  "h": 13879
  },
  "griglie|L16|s11": {
-  "deck": "88bf5a7cc8a14d3c",
-  "stage": "783b50d90029d8c5",
+  "deck": "f70938249274da22",
+  "stage": "5c5b4e99706f9101",
   "rule": "8905f9f9a14131fe",
-  "n": 13529,
-  "h": 13905
+  "n": 13537,
+  "h": 14150
  },
  "griglie|L16|s22": {
-  "deck": "697f50a2db653f65",
-  "stage": "8ac7461f937f7936",
+  "deck": "b02782db3b8b856f",
+  "stage": "1f49e35da6b60fe9",
   "rule": "8905f9f9a14131fe",
-  "n": 13378,
-  "h": 13910
+  "n": 13346,
+  "h": 14486
  },
  "griglie|L20|s11": {
-  "deck": "0801b474b1330953",
-  "stage": "54336e2e122879af",
+  "deck": "c8b73fd005531c1f",
+  "stage": "11ff5f628a4b9112",
   "rule": "d3aabd93351d8ecc",
-  "n": 13684,
-  "h": 14275
+  "n": 13686,
+  "h": 14246
  },
  "griglie|L20|s22": {
-  "deck": "8add4a0eee51361a",
-  "stage": "8ced49c05fa6d68a",
+  "deck": "329dfe7ff58f0993",
+  "stage": "7a8388a552fe0aae",
   "rule": "d3aabd93351d8ecc",
-  "n": 13421,
-  "h": 14495
+  "n": 13494,
+  "h": 15097
  },
  "griglie|L24|s11": {
-  "deck": "0a30ee34aea30d30",
-  "stage": "9bb6e6d6747ccfc7",
+  "deck": "d424fbda7cd4c894",
+  "stage": "ecec6c0dfe9b62cd",
   "rule": "95a356a18caead49",
-  "n": 14949,
-  "h": 15500
+  "n": 14898,
+  "h": 15524
  },
  "griglie|L24|s22": {
-  "deck": "8d6e223970eaeff0",
-  "stage": "1c23417304fa8814",
+  "deck": "894c480e65eabfe8",
+  "stage": "b132e1f79046c8c6",
   "rule": "95a356a18caead49",
-  "n": 15120,
-  "h": 15515
+  "n": 15103,
+  "h": 15734
  },
  "griglie|L28|s11": {
-  "deck": "3d1033773e43ce77",
-  "stage": "11ed223ab232911d",
+  "deck": "637e8cb4ed0ba26d",
+  "stage": "d0426c7bb355ad2a",
   "rule": "49d02f2f6c1279b4",
-  "n": 14871,
-  "h": 15520
+  "n": 14850,
+  "h": 15464
  },
  "griglie|L28|s22": {
-  "deck": "187c1f46571e5dc1",
-  "stage": "8a144f004604009e",
+  "deck": "d097f265e1e55e7d",
+  "stage": "133109022741e6a6",
   "rule": "49d02f2f6c1279b4",
-  "n": 15029,
-  "h": 15822
+  "n": 14882,
+  "h": 15504
  },
  "griglie|L32|s11": {
-  "deck": "872a26722111557a",
-  "stage": "c14e9b3f70575d2c",
+  "deck": "f3edbbfa451d359a",
+  "stage": "5dcdcd8358185878",
   "rule": "65cb6e07e74fa329",
-  "n": 15422,
-  "h": 15720
+  "n": 15025,
+  "h": 16127
  },
  "griglie|L32|s22": {
-  "deck": "460a49f262f52a52",
-  "stage": "c76c83a4240d842e",
+  "deck": "f62ac155c9871269",
+  "stage": "05ae0c844b24c503",
   "rule": "65cb6e07e74fa329",
-  "n": 15163,
-  "h": 15845
+  "n": 15099,
+  "h": 16385
  },
  "intruso|L1|s11": {
   "deck": "c585bcd383a17127",
@@ -308,158 +308,158 @@
   "h": 53518
  },
  "inversione|L1|s11": {
-  "deck": "a0bab67fed564bae",
-  "stage": "4c262670a2f57c25",
+  "deck": "641ee272a5e7da63",
+  "stage": "67ec6ccd1f6978d6",
   "rule": "354bc2ac6cfbb590",
   "n": 1976,
   "h": 2224
  },
  "inversione|L1|s22": {
-  "deck": "a5537a0270fc8fb9",
-  "stage": "2c13bb032def5475",
+  "deck": "ce11c52e22465671",
+  "stage": "8c7cfe2c51aec0e4",
   "rule": "354bc2ac6cfbb590",
   "n": 1976,
   "h": 2224
  },
  "inversione|L2|s11": {
-  "deck": "a0bab67fed564bae",
-  "stage": "4c262670a2f57c25",
+  "deck": "641ee272a5e7da63",
+  "stage": "67ec6ccd1f6978d6",
   "rule": "354bc2ac6cfbb590",
   "n": 1976,
   "h": 2224
  },
  "inversione|L2|s22": {
-  "deck": "a5537a0270fc8fb9",
-  "stage": "2c13bb032def5475",
+  "deck": "ce11c52e22465671",
+  "stage": "8c7cfe2c51aec0e4",
   "rule": "354bc2ac6cfbb590",
   "n": 1976,
   "h": 2224
  },
  "inversione|L3|s11": {
-  "deck": "a0bab67fed564bae",
-  "stage": "4c262670a2f57c25",
-  "rule": "354bc2ac6cfbb590",
+  "deck": "5d475e5b237e7c50",
+  "stage": "c85606fb698739d4",
+  "rule": "acb2d58226785748",
   "n": 1976,
   "h": 2224
  },
  "inversione|L3|s22": {
-  "deck": "a5537a0270fc8fb9",
-  "stage": "2c13bb032def5475",
-  "rule": "354bc2ac6cfbb590",
+  "deck": "dbb75fb6c7eeb2d0",
+  "stage": "58fde91798db715a",
+  "rule": "acb2d58226785748",
   "n": 1976,
   "h": 2224
  },
  "inversione|L5|s11": {
-  "deck": "c113922a2d409687",
-  "stage": "c2f49bfc2013d23a",
-  "rule": "cd19b427ca46a54a",
-  "n": 2142,
-  "h": 2572
+  "deck": "92e313897f5d35d1",
+  "stage": "3ba73b1fa55de297",
+  "rule": "0bd41101f79fd5b9",
+  "n": 2420,
+  "h": 3486
  },
  "inversione|L5|s22": {
-  "deck": "b3f7fe4e2ae297ca",
-  "stage": "9a0cec89b6929367",
-  "rule": "cd19b427ca46a54a",
-  "n": 2142,
-  "h": 2572
+  "deck": "f567f73499500af7",
+  "stage": "7ff320560b6a4c10",
+  "rule": "0bd41101f79fd5b9",
+  "n": 2247,
+  "h": 2983
  },
  "inversione|L8|s11": {
-  "deck": "8fb31de8048de2ba",
-  "stage": "5b5b68d3889396e0",
-  "rule": "d02daaaa1a3b6da7",
-  "n": 2358,
-  "h": 2913
+  "deck": "9ce06246f8feff1e",
+  "stage": "728fe9697d4ffd86",
+  "rule": "d0724c623cfb3e8c",
+  "n": 2585,
+  "h": 3566
  },
  "inversione|L8|s22": {
-  "deck": "b6d1a0958c9ebb28",
-  "stage": "fea0a02d59ef1850",
-  "rule": "d02daaaa1a3b6da7",
-  "n": 2392,
-  "h": 2971
+  "deck": "6a17bda77d8d59de",
+  "stage": "19c25e9f632d95f9",
+  "rule": "d0724c623cfb3e8c",
+  "n": 2501,
+  "h": 3691
  },
  "inversione|L12|s11": {
-  "deck": "5118b0d81c92664d",
-  "stage": "e93648462d5a4eae",
-  "rule": "db46ff28f8bfab4f",
-  "n": 2802,
-  "h": 3957
+  "deck": "6b9398c6f29e651f",
+  "stage": "ea2d07ffac618edf",
+  "rule": "f9825f0a8fd17930",
+  "n": 2890,
+  "h": 4466
  },
  "inversione|L12|s22": {
-  "deck": "43d8ffae2ae8cd12",
-  "stage": "cb255d8d0a6451a9",
-  "rule": "db46ff28f8bfab4f",
-  "n": 2745,
-  "h": 3679
+  "deck": "3cc8c877548e5e7d",
+  "stage": "6c95eedf5846d2ef",
+  "rule": "f9825f0a8fd17930",
+  "n": 2894,
+  "h": 4501
  },
  "inversione|L16|s11": {
-  "deck": "97051973edf8d625",
-  "stage": "b4443166abab5a37",
-  "rule": "55bf29da8bc2484c",
-  "n": 4871,
-  "h": 7213
+  "deck": "fd838ac8146e5731",
+  "stage": "337c030dd89b767d",
+  "rule": "084ff648cd445a3f",
+  "n": 5260,
+  "h": 8591
  },
  "inversione|L16|s22": {
-  "deck": "8f5e641247d77423",
-  "stage": "79c2b62dc50dbaea",
-  "rule": "55bf29da8bc2484c",
-  "n": 4844,
-  "h": 7165
+  "deck": "7c2a6b4305a47926",
+  "stage": "7d695d6e2119db62",
+  "rule": "084ff648cd445a3f",
+  "n": 4958,
+  "h": 7735
  },
  "inversione|L20|s11": {
-  "deck": "89856b86de5376c7",
-  "stage": "d6348570ad060c11",
-  "rule": "abe91698cb00cc7e",
-  "n": 5313,
-  "h": 8943
+  "deck": "4225c675eccb4165",
+  "stage": "a2d5b67b24543691",
+  "rule": "e8f4d8b3e53537d6",
+  "n": 5286,
+  "h": 8588
  },
  "inversione|L20|s22": {
-  "deck": "8ff9a5b88de31a1d",
-  "stage": "560deda49507a2f2",
-  "rule": "abe91698cb00cc7e",
-  "n": 5314,
-  "h": 8746
+  "deck": "0a1569abdd1c2e22",
+  "stage": "36191c0f2bb6b849",
+  "rule": "e8f4d8b3e53537d6",
+  "n": 5397,
+  "h": 8769
  },
  "inversione|L24|s11": {
-  "deck": "a0801b92f4688814",
-  "stage": "77ced21fdb0e295d",
-  "rule": "628923b7736b7e0e",
-  "n": 5817,
-  "h": 9916
+  "deck": "1efcbb9a444f3af7",
+  "stage": "2e3b1263d7c62596",
+  "rule": "6fb54336da2ba1b9",
+  "n": 5816,
+  "h": 10039
  },
  "inversione|L24|s22": {
-  "deck": "20307c359de23063",
-  "stage": "becf6e087cb3a413",
-  "rule": "628923b7736b7e0e",
-  "n": 5807,
-  "h": 9831
+  "deck": "e88e355e7f04437f",
+  "stage": "ad1a3c33a69b855b",
+  "rule": "6fb54336da2ba1b9",
+  "n": 5875,
+  "h": 10218
  },
  "inversione|L28|s11": {
-  "deck": "67cc6fab852d861c",
-  "stage": "237828137b540b32",
-  "rule": "2dcb65b9442aed97",
-  "n": 5858,
-  "h": 10336
+  "deck": "1fb7521049e8d803",
+  "stage": "0b657910d995dd0b",
+  "rule": "44c68a2983a187fd",
+  "n": 5860,
+  "h": 10383
  },
  "inversione|L28|s22": {
-  "deck": "a6b01cff90453d01",
-  "stage": "def5b7464423fe27",
-  "rule": "2dcb65b9442aed97",
-  "n": 5876,
-  "h": 10286
+  "deck": "a563198991e3b842",
+  "stage": "2ea887d84fde6324",
+  "rule": "44c68a2983a187fd",
+  "n": 5872,
+  "h": 10440
  },
  "inversione|L32|s11": {
-  "deck": "1c63f085fd0beb10",
-  "stage": "1351e0e631fd10e5",
-  "rule": "20d1cd6224773188",
-  "n": 6174,
-  "h": 11238
+  "deck": "541b97b5b6b4f504",
+  "stage": "f5426f67b0138b88",
+  "rule": "19bc48faa0b2bfa1",
+  "n": 6186,
+  "h": 11271
  },
  "inversione|L32|s22": {
-  "deck": "581fa00a31dde3f4",
-  "stage": "52b2b9f7b8cc9675",
-  "rule": "20d1cd6224773188",
-  "n": 6204,
-  "h": 11276
+  "deck": "a3155a257380205a",
+  "stage": "a4e8571eb20c8f75",
+  "rule": "19bc48faa0b2bfa1",
+  "n": 6188,
+  "h": 11217
  },
  "serie|L1|s11": {
   "deck": "d6f20720c838a992",
@@ -1387,143 +1387,143 @@
  },
  "fascicolo|W1|s11": {
   "deck": "0feed0f2793b22ff",
-  "stage": "d763de46f29de0e1",
+  "stage": "e2c3f703f09833dd",
   "rule": "ef0992dc5b487c37",
   "n": 38837,
-  "h": 144642
+  "h": 145047
  },
  "fascicolo|W2|s11": {
   "deck": "4adb79b045bca165",
-  "stage": "cbc8ff4fe3f3a7a8",
+  "stage": "0b040b94ed6ae683",
   "rule": "ef0992dc5b487c37",
   "n": 44494,
-  "h": 164743
+  "h": 165148
  },
  "fascicolo|W3|s11": {
   "deck": "5e39fe7b00448885",
-  "stage": "50e952c78ceafb2e",
+  "stage": "197ac33ebd46644a",
   "rule": "ef0992dc5b487c37",
   "n": 50450,
-  "h": 186231
+  "h": 186636
  },
  "fascicolo|W4|s11": {
   "deck": "0c1dd2eda431c726",
-  "stage": "3b1a38a093b07fc4",
+  "stage": "68f063a68de8534b",
   "rule": "ef0992dc5b487c37",
   "n": 57159,
-  "h": 209639
+  "h": 210044
  },
  "fascicolo|W5|s11": {
   "deck": "46f79b5193582798",
-  "stage": "74a0eedd91f57db7",
+  "stage": "de231c925e578387",
   "rule": "ef0992dc5b487c37",
   "n": 63336,
-  "h": 234163
+  "h": 234568
  },
  "fascicolo|W6|s11": {
   "deck": "b4e2f4faaee368c0",
-  "stage": "355525d0e194dcdd",
+  "stage": "fbc38672b7eb761b",
   "rule": "ef0992dc5b487c37",
   "n": 70699,
-  "h": 260687
+  "h": 261092
  },
  "fascicolo|W7|s11": {
   "deck": "3156824c8ecf3852",
-  "stage": "3cdc864716fa0341",
+  "stage": "575fb544639cecde",
   "rule": "ef0992dc5b487c37",
   "n": 78900,
-  "h": 288951
+  "h": 289356
  },
  "fascicolo|W8|s11": {
   "deck": "097145a836c946d7",
-  "stage": "ef9b1eb82da49eee",
+  "stage": "0695d4f7af82bb19",
   "rule": "ef0992dc5b487c37",
   "n": 87183,
-  "h": 318976
+  "h": 319381
  },
  "fascicolo|W9|s11": {
   "deck": "f567c8a353183ba1",
-  "stage": "ab338a5bb8a3819d",
+  "stage": "c0b1ce3618c27c9b",
   "rule": "ef0992dc5b487c37",
   "n": 95711,
-  "h": 349869
+  "h": 350274
  },
  "fascicolo|W10|s11": {
   "deck": "db59284ba4691922",
-  "stage": "f7e78c459f43bc20",
+  "stage": "062a9d5a5b752619",
   "rule": "ef0992dc5b487c37",
   "n": 103965,
-  "h": 382689
+  "h": 383094
  },
  "fascicolo|W11|s11": {
   "deck": "8763e47ededd315b",
-  "stage": "c47eb6eb4fa9bc4f",
+  "stage": "2e28a644fda35738",
   "rule": "ef0992dc5b487c37",
   "n": 113220,
-  "h": 417052
+  "h": 417457
  },
  "fascicolo|W12|s11": {
   "deck": "ddc4770b234b6db3",
-  "stage": "851d6d79c07e3b1f",
+  "stage": "f2be1f25f2f5f8a7",
   "rule": "ef0992dc5b487c37",
   "n": 122494,
-  "h": 453046
+  "h": 453451
  },
  "griglie|mat-digits|L10": {
-  "deck": "ca70581753bbdf06",
-  "stage": "fba22fc5ab5e9b1a",
+  "deck": "5d4f7f1f9ea70100",
+  "stage": "a7429e822012318d",
   "rule": "fbf7b631c83cb91c",
-  "n": 10248,
-  "h": 10511
+  "n": 10163,
+  "h": 10481
  },
  "griglie|mat-letters|L10": {
-  "deck": "d5c2af67444f06f6",
-  "stage": "8093f76cde919c24",
+  "deck": "f63e415d23cf88a0",
+  "stage": "3b5e412a985c0342",
   "rule": "fbf7b631c83cb91c",
-  "n": 10251,
-  "h": 10508
+  "n": 10132,
+  "h": 10462
  },
  "griglie|mat-mixed|L10": {
-  "deck": "813014ddcc0e8cb5",
-  "stage": "4913c807622abf45",
+  "deck": "fdcb32a9c10b402a",
+  "stage": "108474e1725d1f24",
   "rule": "fbf7b631c83cb91c",
-  "n": 10208,
-  "h": 10479
+  "n": 10105,
+  "h": 10435
  },
  "griglie|mat-shapes|L10": {
-  "deck": "c49ccd81a674a9d7",
-  "stage": "529816b78eb80124",
+  "deck": "c1cf202de8662fc7",
+  "stage": "c708a8dea0d17954",
   "rule": "fbf7b631c83cb91c",
-  "n": 10527,
-  "h": 19106
+  "n": 10521,
+  "h": 19116
  },
  "griglie|mat-arrows|L10": {
-  "deck": "948067946a27aed1",
-  "stage": "398d3b65628954db",
+  "deck": "17f8b18eb89c79c3",
+  "stage": "a9cd196a830396ab",
   "rule": "fbf7b631c83cb91c",
-  "n": 10325,
-  "h": 10562
+  "n": 10215,
+  "h": 10534
  },
  "griglie|mat-cyrillic|L10": {
-  "deck": "b59c51cd21b350d0",
-  "stage": "4d5f494c1ab5309e",
+  "deck": "02afec7005df21da",
+  "stage": "e16b34372d4162ab",
   "rule": "fbf7b631c83cb91c",
-  "n": 10337,
-  "h": 10538
+  "n": 10101,
+  "h": 10485
  },
  "griglie|mat-cjk|L10": {
-  "deck": "fe6745d60966b47f",
-  "stage": "83ef58bf84bb8659",
+  "deck": "3c0ac846e1f321d2",
+  "stage": "892c8c1938e917a1",
   "rule": "fbf7b631c83cb91c",
-  "n": 10283,
-  "h": 10557
+  "n": 10180,
+  "h": 10522
  },
  "griglie|mat-geez|L10": {
-  "deck": "8e1e3c6a573d3540",
-  "stage": "40a74a8186d94ecd",
+  "deck": "43972abe0d6504a9",
+  "stage": "54865ac934a3d5eb",
   "rule": "fbf7b631c83cb91c",
-  "n": 10337,
-  "h": 10538
+  "n": 10101,
+  "h": 10485
  },
  "intruso|mat-digit|L15": {
   "deck": "7dc85336627d0abc",
@@ -1680,39 +1680,39 @@
   "h": 17093
  },
  "inversione|mat-digits|L12": {
-  "deck": "f7779115d7bfd1c0",
-  "stage": "e98924cf56ed7352",
-  "rule": "db46ff28f8bfab4f",
-  "n": 2467,
-  "h": 3280
+  "deck": "56023933cba9dd49",
+  "stage": "3a551701d252494d",
+  "rule": "f9825f0a8fd17930",
+  "n": 2723,
+  "h": 4306
  },
  "inversione|mat-letters|L12": {
-  "deck": "adf0b8f19153f489",
-  "stage": "2a54ed2aed0788b4",
-  "rule": "db46ff28f8bfab4f",
-  "n": 2623,
-  "h": 3536
+  "deck": "7f17b3c781f4a59a",
+  "stage": "ccc3457e5e15edd9",
+  "rule": "f9825f0a8fd17930",
+  "n": 2704,
+  "h": 4101
  },
  "inversione|mat-mixed|L12": {
-  "deck": "9ac89a94f96780f1",
-  "stage": "67f05c5180b63724",
-  "rule": "db46ff28f8bfab4f",
-  "n": 2476,
-  "h": 3363
+  "deck": "de214e5f2967c7cc",
+  "stage": "992ac5360445b1e4",
+  "rule": "f9825f0a8fd17930",
+  "n": 2567,
+  "h": 3956
  },
  "inversione|alnum|L20": {
-  "deck": "54554b18ef2da08d",
-  "stage": "8ec79f2b72ba9fb9",
-  "rule": "abe91698cb00cc7e",
-  "n": 5351,
-  "h": 8603
+  "deck": "e2941944a91077b7",
+  "stage": "d81bc10b13fc79eb",
+  "rule": "e8f4d8b3e53537d6",
+  "n": 5538,
+  "h": 9262
  },
  "inversione|items6|L8": {
-  "deck": "1d07db5b3761869a",
-  "stage": "e9306b55d97cd897",
-  "rule": "d02daaaa1a3b6da7",
-  "n": 2682,
-  "h": 3202
+  "deck": "196086d603d54032",
+  "stage": "6fd682b10e04c976",
+  "rule": "d0724c623cfb3e8c",
+  "n": 2958,
+  "h": 4323
  },
  "intruso|screens3|L10": {
   "deck": "3ddd7b1bee297ac5",

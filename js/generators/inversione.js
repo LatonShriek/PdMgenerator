@@ -5,12 +5,18 @@
 // Provato con tests/golden-browser.js (materiale prima e dopo identico).
 
 // ---------- INVERSIONE E RIORDINO ----------
-// Contrassegni (scala anticipata il 22 nov 2026, richiesta di Rodrigo): livelli 1-3: 1 solo rosso. Dal 4 compare il verde e i caratteri colorati sono
-// 1 o 2 (quota di "2" in salita, +1/12 a livello dal 5), anche dello STESSO colore (rosso+rosso, verde+verde) o di colori DIVERSI (rosso+verde),
-// in parti uguali. Dal 10 i caratteri SOTTOLINEATI (vedi underlineChars); dal 12 anche il blu (fino a 3 caratteri colorati). Dall'8 grande/piccolo (sizeChars)
-// e maiuscole/minuscole miste (invMixedCaseProb). Le consegne (cosa chiedere a voce) le sceglie il terapista: qui cambia solo la complessità del materiale.
-const INV_MARK_HEX = { red:"#D64545", green:"#3E9B4F", blue:"#2F6FD0" };
-function invMarkPalette(level){ return level>=12 ? ["red","green","blue"] : level>=4 ? ["red","green"] : ["red"]; }
+// Contrassegni (scala anticipata di nuovo il 16 dic 2026, richiesta di Rodrigo). Colori: rosso, verde dal 3, blu dal 7, viola dal 13; 1 carattere colorato
+// fino al 4, 1 o 2 dal 5, fino a 3 dal 12. Caratteri GRANDI e PICCOLI dal 5, maiuscole e minuscole miste (lettere) dal 6, SOTTOLINEATI dal 7: partono già
+// frequenti (25-30% delle stringhe). Per non accumulare troppo presto, in una stessa stringa le caratteristiche (colore compreso) sono al massimo
+// 1 ai livelli 1-4, 2 ai 5-10, 3 agli 11-18, tutte dal 19. Le consegne (cosa chiedere a voce) le sceglie il terapista: qui cambia solo il materiale.
+const INV_MARK_HEX = { red:"#D64545", green:"#3E9B4F", blue:"#2F6FD0", violet:"#8E44AD" };
+function invMarkPalette(level){ return level>=13 ? ["red","green","blue","violet"] : level>=7 ? ["red","green","blue"] : level>=3 ? ["red","green"] : ["red"]; }
+// Rampa di frequenza: 0 prima di `from`, poi da `start` a `mid` (al livello `midAt`), poi fino al 100% (al livello `full`).
+function invRamp(level, from, start, midAt, mid, full){
+  if(level<from) return 0;
+  if(level<=midAt) return start + (mid-start)*(level-from)/(midAt-from);
+  return Math.min(1, mid + (1-mid)*(level-midAt)/(full-midAt));
+}
 function markChars(text, level){
   const positions = [...text].map((_,i)=>i);
   const pal = invMarkPalette(level);
@@ -26,8 +32,8 @@ function markChars(text, level){
   else { const sh = shuffle([...pal]); names = chosen.map((_,k)=>sh[k % sh.length]); }                  // colori diversi
   return chosen.map((idx,k)=>({index:idx, color:INV_MARK_HEX[names[k]]}));
 }
-// Quota di stringhe con caratteri GRANDI e PICCOLI insieme: nessuna fino al livello 7, poi sale fino al 100% al 26 (stessa rampa delle maiuscole miste).
-function invSizeProb(level){ return level<=7 ? 0 : Math.min(1, (level-7)/19); }
+// Quota di stringhe con caratteri GRANDI e PICCOLI insieme: dal 5 (30%), 80% al 16, 100% al 26.
+function invSizeProb(level){ return invRamp(level, 5, 0.3, 16, 0.8, 26); }
 function sizeChars(text, level){
   const n = [...text].length;
   if(n<2 || Math.random() >= invSizeProb(level)) return null;
@@ -37,16 +43,35 @@ function sizeChars(text, level){
   }
   return null;
 }
-// Caratteri SOTTOLINEATI (da livello 10, subito dopo grande/piccolo, quota (livello−9)/19 delle stringhe): 1 o 2 caratteri, mai tutti.
-function invUnderlineProb(level){ return level<=9 ? 0 : Math.min(1, (level-9)/19); }
+// Caratteri SOTTOLINEATI (dal 7: 25%, 60% al 18, 100% al 28): 1 o 2 caratteri, mai tutti.
+function invUnderlineProb(level){ return invRamp(level, 7, 0.25, 18, 0.6, 28); }
 function underlineChars(text, level){
   const n = [...text].length;
   if(n<3 || Math.random() >= invUnderlineProb(level)) return null;
   const k = Math.min(n-1, Math.random()<0.5 ? 1 : 2);
   return shuffle([...Array(n).keys()]).slice(0,k).sort((a,b)=>a-b);
 }
-function withMarks(text, level){
-  return {text, marks: markChars(text, level), sizes: sizeChars(text, level), under: underlineChars(text, level)};
+function invMaxFeatures(level){ return level<=4 ? 1 : level<=10 ? 2 : level<=18 ? 3 : 4; }
+// Maiuscole e minuscole nella stessa stringa (almeno una e una).
+function mixCase(text){
+  for(let tries=0; tries<50; tries++){
+    const t = randCase(text);
+    const letters = t.replace(/[^A-Za-z]/g, "");
+    if(/[a-z]/.test(letters) && /[A-Z]/.test(letters)) return t;
+  }
+  return text;
+}
+// kind: "letters" | "digits" | "alnum". Il colore c'è sempre; fra le altre caratteristiche estratte se ne tengono al massimo quante ne consente il livello.
+function withMarks(text, level, kind){
+  const plain = text.toUpperCase();
+  const found = {
+    size: sizeChars(plain, level),
+    mixed: kind!=="digits" && plain.replace(/[^A-Z]/g, "").length>=2 && Math.random() < invMixedCaseProb(level),
+    under: underlineChars(plain, level)
+  };
+  const keep = shuffle(Object.keys(found).filter(k=>found[k])).slice(0, invMaxFeatures(level)-1);
+  return {text: keep.includes("mixed") ? mixCase(plain) : plain, marks: markChars(plain, level),
+          sizes: keep.includes("size") ? found.size : null, under: keep.includes("under") ? found.under : null};
 }
 
 // Non-parole pronunciabili: sillabe aperte italiane (consonante+vocale, oppure gruppo
@@ -110,8 +135,8 @@ const INV_ALNUM_FROM = 11, INV_LEXICAL_UNTIL = 8;
 // Quota di non-parole PRONUNCIABILI (il resto sono sequenze di lettere casuali): 100% fino al livello 9,
 // poi scende in modo lineare fino al 20% del livello 32.
 function invPronounceProb(level){ return level<=9 ? 1 : Math.max(0.2, 1 - 0.8*(level-9)/23); }
-// Quota di stringhe a maiuscole/minuscole MISTE: nessuna fino al livello 7, poi sale fino al 100% al 26 (prima partiva dal 15).
-function invMixedCaseProb(level){ return level<=7 ? 0 : Math.min(1, (level-7)/19); }
+// Quota di stringhe a maiuscole/minuscole MISTE: dal 6 (30%), 80% al 17, 100% al 26.
+function invMixedCaseProb(level){ return invRamp(level, 6, 0.3, 17, 0.8, 26); }
 // Numero medio di blocchi in modalità automatica a un dato livello, usato solo per mostrare
 // un valore di default sensato nello slider "Numero di stimoli per blocco" (il conteggio
 // reale per blocco viene poi ricalcolato in genInversione in base alle consegne presenti).
@@ -183,7 +208,6 @@ function genInversione(level, excludeKeys){
   // excludeKeys: cronologia del gruppo (elementi già proposti, anche a livelli diversi).
   const ctx = makeAvoidCtx(excludeKeys);
   const lexical = level<=INV_LEXICAL_UNTIL;
-  const pCase = invMixedCaseProb(level);
   const alnum = level>=INV_ALNUM_FROM || state.inversioneForceAlnum; // la spunta anticipa il blocco alfanumerico, la complessità (lunghezza, maiuscole) resta comunque legata al livello vero
   const manualTypes = !!(state.inversioneTipi && ["L","N","A"].some(c=>state.inversioneTipi.includes(c)));
   const manualLens = !!(state.inversioneLunghezze && INV_MANUAL_LENS.some(n=>state.inversioneLunghezze.includes(String(n))));
@@ -267,25 +291,25 @@ function genInversione(level, excludeKeys){
         const firsts = new Set();
         raw = Array.from({length:itemsPer}, ()=>{
           const w = genFresh(
-            ()=>{ const t = nonwordFor(len, level); return Math.random()<pCase ? randCase(t) : t; },
+            ()=> nonwordFor(len, level),
             t=>invKey("L", t), ctx, t=>notTrivial(t) && !firsts.has(t[0].toUpperCase()));
           firsts.add(w[0].toUpperCase());
           return w;
         });
       }
-      const items = raw.map(t=>withMarks(t, level));
+      const items = raw.map(t=>withMarks(t, level, "letters"));
       blocks.push({label:`Lettere — ${len} caratteri`, items, kind:"letters"});
     } else if(spec.kind==="digits"){
       const firstDigits = new Set(); // prime cifre tutte diverse nello stesso blocco, finché possibile
       const items = Array.from({length:itemsPer}, ()=>{
         const d = genFresh(()=>randDigits(len), x=>invKey("D", x), ctx, x=>notTrivial(x) && !firstDigits.has(x[0]));
         firstDigits.add(d[0]);
-        return withMarks(d, level);
+        return withMarks(d, level, "digits");
       });
       blocks.push({label:`Numeri — ${len} cifre`, items, kind:"digits"});
     } else if(spec.kind==="alnum"){
       const items = Array.from({length:itemsPer}, ()=> withMarks(
-        genFresh(()=>randAlnum(len), a=>invKey("A", a), ctx, notTrivial), level));
+        genFresh(()=>randAlnum(len), a=>invKey("A", a), ctx, notTrivial), level, "alnum"));
       blocks.push({label:`Alfanumerico misto — ${len} caratteri`, items, kind:"alnum"});
     }
   });

@@ -117,7 +117,7 @@ function renderFascicolo(deck){
 
   deck.grids.forEach((g,i)=>{
     root.appendChild(fSection(
-      `Cerchiare e contare tutte le sequenze ${g.target.join("")} (orizzontale e verticale)`,
+      `Cerchiare e contare tutte le sequenze ${g.target.join("")} (orizzontale: da sinistra a destra; verticale: dall'alto in basso)`,
       showSolutions ? `Occorrenze presenti nella griglia: ${g.count} — evidenziate in griglia.` : null,
       fGridTable(g.grid, null, showSolutions ? highlightSetFromJS(g.occurrences) : null),
       `grid${i}`
@@ -127,7 +127,7 @@ function renderFascicolo(deck){
   const multiWrap = fEl("div");
   multiWrap.appendChild(fGridTable(deck.multi.grid, null, showSolutions ? highlightSetFromJS(deck.multi.positions.flat()) : null));
   multiWrap.appendChild(fLegend(deck.multi.targets, deck.multi.counts, showSolutions));
-  root.appendChild(fSection("Cerchiare tutte le sequenze indicate", null, multiWrap, "multi"));
+  root.appendChild(fSection("Cerchiare tutte le sequenze indicate", "(orizzontale: da sinistra a destra; verticale: dall'alto in basso; obliquo: dall'alto in basso, verso destra o verso sinistra)", multiWrap, "multi"));
 
   // Crucipuzzle italiano a ricerca libera: nessun elenco bersaglio nel fascicolo bianco —
   // il paziente cerca da solo parole di senso compiuto. Nelle soluzioni si evidenziano
@@ -138,7 +138,7 @@ function renderFascicolo(deck){
   if(showSolutions) cruciWrap.appendChild(fWordList(deck.crucipuzzle.foundWords.map(f=>f.word)));
   root.appendChild(fSection(
     "Cerca nella griglia tutte le parole italiane di senso compiuto che riesci a trovare",
-    `(almeno ${deck.crucipuzzle.minWordsToFind} — orizzontale, verticale e obliquo, in avanti e all'indietro)`,
+    `(almeno ${deck.crucipuzzle.minWordsToFind}. Orizzontale: da sinistra a destra e da destra a sinistra; verticale: dall'alto in basso e dal basso in alto; obliquo: dall'alto in basso e dal basso in alto, verso destra e verso sinistra)`,
     cruciWrap, "crucipuzzle"
   ));
 

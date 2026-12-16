@@ -152,7 +152,9 @@ function levelNote(exId, level){
       const pp = invPronounceProb(level);
       const parts = [level<=INV_LEXICAL_UNTIL ? "Parole reali" : (pp>=1 ? "Non-parole pronunciabili" : `Non-parole (pronunciabili ${Math.round(pp*100)}%)`)];
       parts.push(`lunghezze ${lens.join("-")}`);
-      parts.push(level>=12 ? "1-3 contrassegni rosso/verde/blu (uguali o diversi)" : level>=5 ? "1 o 2 contrassegni rosso/verde (uguali o diversi)" : level>=4 ? "1 contrassegno rosso o verde" : "1 contrassegno rosso");
+      const colors = level>=13 ? "rosso/verde/blu/viola" : level>=7 ? "rosso/verde/blu" : level>=3 ? "rosso/verde" : "rosso";
+      parts.push(`${level>=12 ? "1-3 contrassegni" : level>=5 ? "1 o 2 contrassegni" : "1 contrassegno"} ${colors}`);
+      if(level>=5 && level<=18) parts.push(`al massimo ${invMaxFeatures(level)} caratteristiche per stringa (colore compreso)`);
       const pu = invUnderlineProb(level);
       if(pu>0) parts.push(`caratteri sottolineati nel ${Math.round(pu*100)}% delle stringhe`);
       const ps = invSizeProb(level);

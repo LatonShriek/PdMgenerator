@@ -120,7 +120,12 @@ const INK_POOL = [
 const INK_CONFLICTS = [["blu","viola"]];
 // Sfondi troppo simili tra loro anche se di famiglie di tinta diverse (segnalato da Rodrigo:
 // "giallino" e "arancione chiaro" si confondono) — stessa logica di INK_CONFLICTS, ma per gli sfondi.
-const FILL_CONFLICTS = [["giallo","arancio chiaro"]];
+// (dicembre 2026) anche «arancio» e «rosa» sono troppo vicini: mai nella stessa griglia.
+const FILL_CONFLICTS = [["giallo","arancio chiaro"], ["rosa","arancio chiaro"]];
+// Nome che si LEGGE nelle consegne (il nome interno resta, serve a ritrovare il colore): in una griglia non c'è mai
+// la stessa tinta chiara e scura, quindi «chiaro» non serve.
+const GRID_FILL_WORDS = { "verde chiaro":"verde", "arancio chiaro":"arancione" };
+const gridFillWord = n => GRID_FILL_WORDS[n] || n;
 const COLORS = [...FILL_POOL, ...INK_POOL];
 function colorCombos(arr, k){
   if(k===0) return [[]];
@@ -333,7 +338,13 @@ const GRID_SCORE_SPREAD = [1.0, 2.4];   // semi-ampiezza della rampa dentro la g
 const GRID_COLOR_SHARE = [0.5, 0.7];    // quota minima di consegne che usano sfondo/bordo/colore del simbolo
 const GRID_ABSTRACTION_MAX = [1, 4.2];  // astrazione massima ammessa a livello 1 → 32
 // Quante consegne della stessa forma può avere una griglia (di norma 1; più spazio a eccezioni, somme e differenze).
-const GRID_VAR_CAP = { exclude:3, sum:2, diff:2 };
+const GRID_VAR_CAP = { sum:2, diff:2 };
+// Varietà delle consegne (dicembre 2026, richiesta di Rodrigo: troppi «conta … tranne …»). Su 10 consegne: al massimo
+// 2 eccezioni (la seconda detta «ma non») e 3 con due alternative («o»); le forme diverse dal semplice conteggio
+// ricevono una piccola precedenza.
+const GRID_NEG_CAP = 2, GRID_ALT_CAP = 3, GRID_FORM_BONUS = 0.5;
+const gridIsNeg = r => / tranne /.test(r.text);
+const gridIsAlt = r => !gridIsNeg(r) && / o (quell|«|[a-zà-ù]+[ ,.])|oppure/.test(r.text);
 function gridTierFromScore(sc){ return sc<1.5 ? 1 : sc<3.5 ? 2 : sc<5.5 ? 3 : 4; }
 function gridScoreTargets(effLevel, N=10){
   const t = levelT(effLevel);
@@ -392,15 +403,15 @@ function specToRule(sp){
     text = "Conta " + (sp.pred ? sp.pred.np : "gli elementi " + sp.syms.map(s=>`«${gridSymLabel(s)}»`).join(" o "));
     if(sp.ink) text += ` di colore ${or(sp.ink)}`;
     const withs = [];
-    if(sp.fill) withs.push(`sfondo ${or(sp.fill)}`);
+    if(sp.fill) withs.push(`sfondo ${or(sp.fill.map(gridFillWord))}`);
     else if(sp.fillState) withs.push(sp.fillState==="vuoto" ? "sfondo vuoto" : "sfondo pieno (un colore qualsiasi)");
     if(sp.border || sp.bstyle) withs.push("bordo " + [sp.border ? or(sp.border) : null, sp.bstyle ? or(sp.bstyle.map(n=>GRID_BSTYLE_WORDS[n])) : null].filter(Boolean).join(" "));
     if(sp.size) withs.push(`simbolo ${or(sp.size)}`);
     if(withs.length) text += " con " + (withs.length===1 ? withs[0] : withs.slice(0,-1).join(", ") + " e " + withs[withs.length-1]);
     if(sp.pos) text += `, ${sp.pos.text}`;
-    if(sp.adj) text += `, accanto a una cella con ${sp.adj.kind==="fill" ? "sfondo" : "bordo"} ${sp.adj.name}`;
+    if(sp.adj) text += `, accanto a una cella con ${sp.adj.kind==="fill" ? "sfondo" : "bordo"} ${gridFillWord(sp.adj.name)}`;
     const negs = [];
-    if(sp.notFill) negs.push(`con sfondo ${or(sp.notFill)}`);
+    if(sp.notFill) negs.push(`con sfondo ${or(sp.notFill.map(gridFillWord))}`);
     if(sp.notBorder) negs.push(`con bordo ${or(sp.notBorder)}`);
     if(sp.notInk) negs.push(`di colore ${or(sp.notInk)}`);
     if(negs.length) text += `, tranne quelli ${negs.join(" e ")}`;
@@ -572,7 +583,7 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const attr = () => {
     const opts = [
       () => { const x = pick(symbols); return { axis:"sym", key:"s"+x, np:`«${gridSymLabel(x)}»`, f:c=>c.sym===x }; },
-      () => { const x = pick(F).name; return { axis:"fill", key:"f"+x, np:`con sfondo ${x}`, f:c=>c.fill===x }; },
+      () => { const x = pick(F).name; return { axis:"fill", key:"f"+x, np:`con sfondo ${gridFillWord(x)}`, f:c=>c.fill===x }; },
       () => { const x = pick(B).name; return { axis:"border", key:"b"+x, np:`con bordo ${x}`, f:c=>c.border===x }; },
       () => { const x = pick(I).name; return { axis:"ink", key:"i"+x, np:`di colore ${x}`, f:c=>c.symColor===x }; }
     ];
@@ -822,7 +833,7 @@ function selectRulesByScore(evaluated, effLevel, N=10){
   let best = null;
   for(let rep=0; rep<4; rep++){
     const chosen = [], usedCount = {}, baseUse = {}, ckUse = {}, vks = {};
-    let nPos = 0, nStim = 0, nColor = 0, nA2 = 0, nA3 = 0, nRel = 0, cost = 0;
+    let nPos = 0, nStim = 0, nColor = 0, nA2 = 0, nA3 = 0, nRel = 0, nNeg = 0, nAlt = 0, cost = 0;
     for(let i=0; i<N; i++){
       const need = cmin - nColor, mustColor = need >= N - i;
       let bi = null, bc = Infinity;
@@ -834,6 +845,8 @@ function selectRulesByScore(evaluated, effLevel, N=10){
         if(r.parts.A>=2 && nA2>=capA2) continue;
         if(r.parts.A>=3 && nA3>=capA3) continue;
         if(r.kind==="rel" && nRel>=capRel) continue;
+        if(gridIsNeg(r) && nNeg>=Math.ceil(GRID_NEG_CAP*k)) continue;
+        if(gridIsAlt(r) && nAlt>=Math.ceil(GRID_ALT_CAP*k)) continue;
         if(chosen.some(x=>gridRulesConflict(r,x))) continue;
         let c = Math.abs(r.score - targets[i]) + Math.random()*0.35
               + 0.7*(usedCount[r.count]||0) + (r.base==='any' ? 0 : 3*(baseUse[r.base]||0))
@@ -841,6 +854,7 @@ function selectRulesByScore(evaluated, effLevel, N=10){
         if(r.kind==="pos") c += 0.8*Math.max(0, nPos-nStim);
         else if(r.kind==="stim") c += 0.8*Math.max(0, nStim-nPos);
         if(colored && need>0) c -= 0.6;
+        if(r.vk) c -= GRID_FORM_BONUS;
         if(c < bc){ bc = c; bi = r; }
       }
       if(!bi) break;
@@ -849,6 +863,7 @@ function selectRulesByScore(evaluated, effLevel, N=10){
       baseUse[bi.base] = (baseUse[bi.base]||0)+1;
       bi.ck.forEach(k=>{ ckUse[k] = (ckUse[k]||0)+1; });
       if(bi.vk) vks[bi.vk] = (vks[bi.vk]||0)+1;
+      if(gridIsNeg(bi)) nNeg++; if(gridIsAlt(bi)) nAlt++;
       if(bi.kind==="pos") nPos++; else if(bi.kind==="stim") nStim++; else if(bi.kind==="rel") nRel++;
       if(bi.ck.length) nColor++;
       if(bi.parts.A>=2) nA2++; if(bi.parts.A>=3) nA3++;
@@ -873,7 +888,11 @@ function genOneGrid(symbols, level, category, rows, cols, N=10){
     if(!best || sel.cost < best.cost) best = { cells, rules: sel.chosen, cost: sel.cost };
     if(sel.chosen.length===N && sel.cost < 7*N/10) break;
   }
+  gridVaryNegations(best.rules);
   return best;
+}
+function gridVaryNegations(rules){
+  rules.filter(gridIsNeg).forEach((r,i)=>{ if(i%2) r.text = r.text.replace(", tranne ", ", ma non "); });
 }
 
 function genGriglie(level, excludeKeys){

@@ -64,3 +64,9 @@ Pannello dedicato (per ogni esercizio a livelli, non per il Fascicolo):
 - **Opzioni del lettore HTML** (valori di partenza nel generatore e per profilo/gruppo; modificabili alla schermata di avvio): modo di risposta (tocco/numero), passaggio al tocco dopo un errore, consegna sempre visibile o nascosta appena si risponde con «Rileggi» a numero libero; le riletture compaiono nel riepilogo.
 
 - **Lettore griglie, aggiunte (3 dic 2026, v28):** nuovo modo di risposta «prima il numero, poi tocca le celle» (`contatocca`: finito il numero si toccano comunque le celle; il riepilogo dà l'esito del tocco), e casella per nascondere il pulsante di passaggio tocco↔numero. Entrambi si scelgono nel generatore, per profilo/gruppo e alla schermata di avvio.
+
+## Griglie: varietà delle consegne (16 dic 2026)
+Su 10 consegne: al massimo 2 eccezioni («tranne», la seconda detta «ma non») e 3 con due alternative («o»). Nelle consegne i colori di sfondo si leggono senza «chiaro»; arancione e rosa non stanno mai nella stessa griglia.
+
+## Inversione e riordino: scala anticipata (16 dic 2026)
+Verde dal 3, blu dal 7, viola (nuovo) dal 13. Grande/piccolo dal 5 (30%, 80% al 16), maiuscole/minuscole su lettere e alfanumerico dal 6 (30%, 80% al 17), sottolineato dal 7 (25%, 60% al 18). Caratteristiche per stringa, colore compreso: max 1 (liv. 1-4), 2 (5-10), 3 (11-18), tutte dal 19; con il limite la quota effettiva ai livelli 5-18 è più bassa di quella indicata.
