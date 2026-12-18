@@ -94,28 +94,6 @@
     return set;
   }
 
-  // Matrice di simboli come IMMAGINE di dimensioni fisse (SVG -> PNG, come il labirinto). Una tabella di testo
-  // cambia altezza a seconda del programma che apre il file (Word, Google Documenti, LibreOffice) e del carattere
-  // di ripiego per rune, sillabario e frecce, e le righe in più uscivano dalla pagina. Un'immagine ha sempre la
-  // stessa altezza, quindi la matrice resta nella pagina. Il browser disegna comunque tutti i simboli.
-  function gridImageSvg(grid, opts = {}) {
-    const rows = grid.length, cols = grid[0].length;
-    const cw = opts.cellW || 50, ch = opts.cellH || 33, W = cols * cw + 2, H = rows * ch + 2;
-    const hi = opts.highlight || null;
-    const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    let body = '';
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      const x = 1 + c * cw, y = 1 + r * ch, on = hi && hi.has(r + ',' + c);
-      body += `<rect x="${x}" y="${y}" width="${cw}" height="${ch}" fill="${on ? '#FFE9A8' : '#fff'}" stroke="#000" stroke-width="1"/>`;
-      body += `<text x="${x + cw / 2}" y="${y + ch / 2}" text-anchor="middle" dominant-baseline="central" font-family="Arial, 'Noto Sans Symbols 2', 'Segoe UI Symbol', 'Noto Sans Runic', 'Segoe UI Historic', 'Noto Sans Symbols', 'DejaVu Sans', sans-serif" font-size="${Math.round(ch * 0.7)}" font-weight="bold" fill="${on ? '#8A5A00' : '#000'}">${esc(heavy(grid[r][c]))}</text>`;
-    }
-    return { svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${body}</svg>`, w: W, h: H };
-  }
-  async function gridImageParagraph(docx, rasterize, grid, opts) {
-    const g = gridImageSvg(grid, opts);
-    return imageParagraph(docx, rasterize, g.svg, g.w, g.h);
-  }
-
   function legendTable(docx, sequences, counts) {
     const { Table, TableRow, TableCell, Paragraph, TextRun, WidthType, AlignmentType } = docx;
     const perRow = 3; // 3 per riga: ogni sequenza resta su una sola riga con il carattere più grande possibile
@@ -274,7 +252,7 @@
     // evidenziate direttamente in griglia (tutti i bersagli con lo stesso colore: la
     // legenda sotto dice già quale sequenza conta quanto).
     children.push(heading(docx, 'Cerchiare tutte le sequenze indicate', '(orizzontale: da sinistra a destra; verticale: dall’alto in basso; obliquo: dall’alto in basso, verso destra o verso sinistra. 12 sequenze da trovare)'));
-    children.push(await gridImageParagraph(docx, rasterize, data.multi.grid, { highlight: withSolutions ? highlightSetFrom(data.multi.positions.flat()) : null }));
+    children.push(symbolGridTable(docx, data.multi.grid, { highlight: withSolutions ? highlightSetFrom(data.multi.positions.flat()) : null }));
     children.push(new Paragraph({ spacing: { before: 160 }, children: [] }));
     children.push(legendTable(docx, data.multi.targets, withSolutions ? data.multi.counts : null));
 
