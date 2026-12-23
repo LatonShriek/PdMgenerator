@@ -269,7 +269,17 @@ function familyPredicates(symbols){
   if (symbols.every(s=>FULL.includes(s)||EMPTY.includes(s)) && both(FULL)) out.push(
     mk("le forme piene", c=>FULL.includes(c.sym)),
     mk("le forme vuote (solo contorno)", c=>EMPTY.includes(c.sym)));
-  return out;
+  // (dicembre 2026) Una proprietà vale solo se comprende almeno 2 simboli della griglia e ne esclude almeno uno:
+  // «le cifre pari» con il solo 0 come cifra pari vorrebbe dire «conta gli 0», non è più difficile.
+  return out.filter(p => {
+    const hit = symbols.filter(s => p.f({ sym:s })).length;
+    return hit>=2 && hit<symbols.length;
+  });
+}
+// Stessa forma piena e vuota (● e ○): nominarle insieme equivale a «tutti i cerchi», quindi non si fa mai.
+function gridSameShape(a, b){
+  const x = GRID_SHAPES[a], y = GRID_SHAPES[b];
+  return !!(x && y && a!==b && x.geo===y.geo);
 }
 // Base "neutra" per i criteri relazionali (adiacenza, uguale al vicino): vale per QUALUNQUE materiale,
 // quindi è l'unico caso in cui una regola non parte da un simbolo o da una proprietà della famiglia.
@@ -488,7 +498,10 @@ function sampleSpec(symbols, famPreds, F, B, I, feat){
   }
   else if(r<0.10) sp.pred = ANY_PRED;
   else if(famPreds.length && r<0.30) sp.pred = pick(famPreds);
-  else if(r<0.60 && symbols.length>=2) sp.syms = pickN(symbols, 2);
+  else if(r<0.60 && symbols.length>=2){
+    sp.syms = pickN(symbols, 2);
+    if(gridSameShape(sp.syms[0], sp.syms[1])) sp.syms = [sp.syms[0]];
+  }
   else sp.syms = [pick(symbols)];
   // Vincoli estratti in modo indipendente, con più peso su SFONDO e BORDO (i colori che il
   // paziente vede meglio e che finora erano sfruttati poco), meno sul colore del simbolo,
@@ -582,7 +595,7 @@ const GRID_VAR_MIN_LEVEL = { exclude:8, rows:10, either:12, sum:14, whichrow:16,
 function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const attr = () => {
     const opts = [
-      () => { const x = pick(symbols); return { axis:"sym", key:"s"+x, np:`«${gridSymLabel(x)}»`, f:c=>c.sym===x }; },
+      () => { const x = pick(symbols); return { axis:"sym", key:"s"+x, sym:x, np:`«${gridSymLabel(x)}»`, f:c=>c.sym===x }; },
       () => { const x = pick(F).name; return { axis:"fill", key:"f"+x, np:`con sfondo ${gridFillWord(x)}`, f:c=>c.fill===x }; },
       () => { const x = pick(B).name; return { axis:"border", key:"b"+x, np:`con bordo ${x}`, f:c=>c.border===x }; },
       () => { const x = pick(I).name; return { axis:"ink", key:"i"+x, np:`di colore ${x}`, f:c=>c.symColor===x }; }
@@ -601,7 +614,8 @@ function gridVarRules(cells, rows, cols, symbols, F, B, I, feat, effLevel){
   const A = attr();
   let Bt = attr();
   if(vk==="sum" || vk==="diff" || vk==="cond"){ for(let i=0; i<14 && (Bt.axis!==A.axis || Bt.key===A.key); i++) Bt = attr(); }   // due valori dello stesso attributo
-  if(vk==="sum" || vk==="diff" || vk==="cond"){ if(A.key===Bt.key || A.axis!==Bt.axis) return null; }   // somma e differenza: due valori dello STESSO attributo (gruppi separati)
+  if(vk==="sum" || vk==="diff" || vk==="cond"){ if(A.key===Bt.key || A.axis!==Bt.axis) return null; }
+  if(vk==="sum" && gridSameShape(A.sym, Bt.sym)) return null;   // «cerchi pieni + cerchi vuoti» = tutti i cerchi   // somma e differenza: due valori dello STESSO attributo (gruppi separati)
   else if(vk!=="rows" && vk!=="whichrow" && vk!=="sameNb" && (A.key===Bt.key || A.axis===Bt.axis)) return null;
   const cnt = f => cells.filter(f).length;
   const reading = cells; // già in ordine di lettura (riga per riga, da sinistra a destra)

@@ -70,3 +70,8 @@ Su 10 consegne: al massimo 2 eccezioni («tranne», la seconda detta «ma non»)
 
 ## Inversione e riordino: scala anticipata (16 dic 2026)
 Verde dal 3, blu dal 7, viola (nuovo) dal 13. Grande/piccolo dal 5 (30%, 80% al 16), maiuscole/minuscole su lettere e alfanumerico dal 6 (30%, 80% al 17), sottolineato dal 7 (25%, 60% al 18). Caratteristiche per stringa, colore compreso: max 1 (liv. 1-4), 2 (5-10), 3 (11-18), tutte dal 19; con il limite la quota effettiva ai livelli 5-18 è più bassa di quella indicata.
+
+## Griglie: niente consegne «finte difficili» (23 dic 2026, v36)
+
+- Una proprietà della famiglia (pari/dispari, vocali/consonanti, maggiori/minori di 5, multipli di 3, A–L/M–Z, forme piene/vuote) vale solo se comprende almeno 2 simboli della griglia e ne esclude almeno uno: «le cifre pari» con il solo 0 sarebbe come «conta gli 0».
+- La stessa forma piena e vuota (● e ○) non sta mai nella stessa alternativa o somma: equivale a «tutti i cerchi».

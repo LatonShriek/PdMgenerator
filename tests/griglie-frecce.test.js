@@ -32,3 +32,32 @@ test('consegne generate: tutto ciò che è nominato è presente nella griglia', 
     for (const r of s.rules) if (r.complete) assert.ok(r.complete(s.cells), `livello ${level}: ${r.text}`);
   }
 });
+
+// Consegne «finte difficili»: una proprietà che vale per un solo simbolo, o pieno + vuoto della stessa forma.
+test('proprietà della famiglia: sempre almeno 2 simboli compresi e almeno 1 escluso', () => {
+  for (const [cat, def] of Object.entries(GRID_CATEGORY_POOLS)) {
+    for (const v of def.variants) {
+      if (!Array.isArray(v)) continue;
+      for (const p of familyPredicates(v)) {
+        const hit = v.filter(s => p.f({ sym: s })).length;
+        assert.ok(hit >= 2 && hit < v.length, `${cat} ${v.join('')}: ${p.plain}`);
+      }
+    }
+  }
+});
+
+test('forme: mai la stessa forma piena e vuota nella stessa alternativa o somma', () => {
+  const m = vm.createContext({ MAX_LEVEL: 32, state: { materialOverride: {} }, console, Math });
+  const all = ['js/util.js', 'js/generators/griglie.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
+  vm.runInContext(all + '\nthis.g = genGriglie; this.shapes = GRID_SHAPES;', m);
+  const names = Object.values(m.shapes);
+  for (let i = 0; i < 15; i++) {
+    for (let level = 1; level <= 4; level++) {
+      for (const r of m.g(level, []).slides[0].rules) {
+        const named = names.filter(s => r.text.includes(`«${s.name}»`));
+        if (!/ o «|Somma:/.test(r.text)) continue;
+        assert.strictEqual(new Set(named.map(s => s.geo)).size, named.length, `livello ${level}: ${r.text}`);
+      }
+    }
+  }
+});
